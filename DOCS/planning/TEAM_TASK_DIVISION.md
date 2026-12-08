@@ -6,14 +6,13 @@ Tasks and subtasks are not pre-assigned to specific members. The team agrees who
 
 ## Project Goal
 
-Build an Agentic Retrieval-Augmented Generation (RAG) customer-support assistant for **TechStore**, a fictional online electronics store. Use Python, LangChain, and LangGraph. The system will answer questions using the fictional TechStore knowledge base, route customer intents, retrieve policy or product evidence, evaluate answer quality, retry weak retrieval with a limit, and escalate unresolved or sensitive cases to human support using LangGraph checkpointing and interrupts. An interactive interface must show routes, sources, retries, and escalation status.
+Build an Agentic Retrieval-Augmented Generation (RAG) admissions assistant for the **Arab Academy for Science, Technology and Maritime Transport (AASTMT)**, as a student project built on official AASTMT admission documents. Use Python, LangChain, and LangGraph, with models running locally through Ollama. The system will answer applicants' questions from the English admissions knowledge base, route by intent, retrieve evidence, evaluate answer quality, retry weak retrieval with a limit, and escalate unresolved or sensitive cases to a human using LangGraph checkpointing and interrupts. An interactive interface must show routes, sources, retries, and escalation status.
 
 ### Data Sources and Their Roles
 
-- **Primary retrieval knowledge base:** The team-authored fictional TechStore policies, FAQ, product catalog, and troubleshooting guide. These documents define the store's authoritative answers.
-- **Intent and evaluation dataset:** [Bitext Customer Support Dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset), 26,872 synthetic records across 27 intents and 11 categories (ACCOUNT, ORDER, REFUND, INVOICE, CONTACT, PAYMENT, FEEDBACK, DELIVERY, SHIPPING, SUBSCRIPTION, CANCEL). Use its `instruction`, `category`, `intent`, `response`, and `flags` fields for intent examples, routing tests, and evaluation cases.
-- **Important limitation:** Bitext is synthetic training data, not genuine TechStore customer history and not the authority for TechStore policies. If an example response conflicts with a fictional TechStore policy, follow the policy document.
-- **Known data issues (measured on the committed CSV):** about 13,000 responses and 6,700 instructions contain unfilled `{{placeholders}}` (for example `{{Order Number}}`); 2,237 instructions are duplicates; the `flags` field is made of undocumented letter codes; there are no product, warranty, or troubleshooting examples, so those routes need team-written test cases. Task 5 handles the first three and Task 8 the last.
+- **Knowledge base:** the English documents in `data/knowledge_base/`, translated from the AASTMT admission FAQ and the 2026-2027 fee brochure. They are the only source for answers.
+- **Test questions:** written by the team from those documents, with expected route, source, and facts. No real applicant data.
+- **Limitations:** the translation is AI-assisted and not yet checked by a team member; some items need confirmation (see `data/knowledge_base/_NOTES.md`).
 
 ## Ordered Tasks
 
@@ -26,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: only Task 1 is ready; it is in progress.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: only Task 1 is ready; it is in progress. Draft work for Tasks 2 and 4 exists ahead of order and stays unchecked until reviewed and merged.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -53,33 +52,33 @@ A task counts as finished when all its checkboxes are checked and its checkpoint
 **Subtasks**
 
 - [x] Create the shared GitHub repository, invite everyone, coordinate the domain decision, and open the first issues.
-- [ ] Review the project requirements and propose a practical RAG workflow and technical scope.
-- [ ] Review the Bitext dataset and propose example TechStore customer questions across its support categories.
+- [x] Review the project requirements and propose a practical RAG workflow and technical scope ([proposal](TASK1_PROPOSAL.md)).
+- [x] Review the admission documents and propose example applicant questions across their topics ([proposal](TASK1_PROPOSAL.md)).
 - [x] Create the initial folder structure and `.gitignore`.
-- [ ] Agree that TechStore is the fictional online electronics store, its target users are customers seeking support, and its problem is finding accurate answers across policies and product information; create personal feature branches.
+- [ ] Agree that the project is a student-built AASTMT admissions assistant for applicants and their families, whose problem is finding accurate answers across admission rules and fees; create personal feature branches.
 
-**Checkpoint:** Repository, domain decision, and first issues are ready before document collection begins.
+**Checkpoint:** Repository, domain decision, and first issues are ready before knowledge-base review begins.
 
-### 🔴 Task 2: Find and prepare the domain documents
+### 🔴 Task 2: Prepare and verify the admissions knowledge base
 
-Use the Bitext Customer Support Dataset for synthetic intent examples and evaluation cases. Create a separate fictional TechStore knowledge base from the ten documents listed below; those policy and product documents are the authoritative retrieval source.
+Turn the two Arabic AASTMT sources into the English documents listed in `PROJECT_INSTRUCTIONS.md`. Draft documents exist; they still need checking.
 
 #### Small tasks and checkpoints
 
-- [ ] Coordinate the TechStore policy scope, provide the shared writing template, and write the Escalation Policy covering complaints, exceptions, and unresolved cases.
-- [ ] Write the Return Policy, Refund Policy, and Warranty Policy, keeping their rules consistent and specific enough to retrieve.
-- [ ] Load and inspect the Bitext dataset, verify its fields and license/usage terms, and write the Shipping Policy, Order Management guide, and Customer FAQ. Record the exact license name, its conditions (for example attribution), and the known data issues in the README Data Sources section. The license has been confirmed to allow redistribution, so the committed CSV stays; add the required credit line.
-- [ ] Write the Payment Policy, Product Catalog, and Troubleshooting Guide, including realistic but clearly fictional products and specifications.
-- [ ] Review the ten documents for contradictions, missing details, and clear human-escalation cases.
+- [ ] Check programs, branches, and certificate rules against the admission FAQ.
+- [ ] Check tuition fees, fee categories, and international program fees against the 2026-2027 brochure.
+- [ ] Check discounts, payment dates, refunds, and transfer rules against both sources.
+- [ ] Review the removed conflicts and the items needing confirmation in `data/knowledge_base/_NOTES.md`.
+- [ ] Get permission to publish the admission FAQ content, or decide how to keep it out of the public repository.
 
-**Checkpoint:** The Bitext source and its usage terms are documented, all ten fictional TechStore documents exist, and the team has reviewed them for consistency.
+**Checkpoint:** A team member has verified every document against its source, and the publishing question is settled.
 
 ### 🔴 Task 3: Agree on the architecture and shared data formats
 
 Draft the architecture and define the interfaces that the team will use together:
 
-- A graph state containing the original query, intent, query complexity, required data source, route, retrieved documents, draft/final answer, evaluation result, retry count, and HITL status.
-- A TechStore document representation that preserves text, title, policy section, document version, and source type; Bitext examples retain their instruction/category/intent/response/flags labels separately.
+- A graph state containing the original query, search query, intent, query complexity, required data source, route, retrieved documents, draft/final answer, evaluation result, retry count, and HITL status.
+- A document representation that preserves text, title, section, document version, source type, source pages, and audience.
 - Consistent route and status names.
 - The graph inputs and outputs expected by the UI.
 - A workflow diagram covering routing, retrieval, evaluation, refinement, and human review.
@@ -90,7 +89,7 @@ The team will review the design before implementation. Record the agreed contrac
 
 - [ ] Lead the design discussion and record decisions the team approves in a decision log (`DOCS/architecture/DECISIONS.md`) that states each decision's tradeoffs.
 - [ ] Design the RAG state, retrieval-to-answer flow, graph routes, and retry cycle; draw the state-schema diagram; and document the graph input/output contract (API documentation).
-- [ ] Define the Bitext example fields and TechStore policy metadata needed for intent testing, retrieval, and evaluation, including an `audience` field (customer or internal) that access control can filter on.
+- [ ] Define the document metadata and test-case fields needed for retrieval and evaluation, including the `audience` field (customer or internal) that access control filters on.
 - [ ] Define the graph result fields and HITL statuses the interface needs to display.
 - [ ] Review the shared names and approve the workflow diagram before implementation.
 
@@ -112,7 +111,7 @@ Review the repository setup, check data and vector-store settings, and check gra
 
 - [ ] Create task branches and review repository setup and secret-handling rules. Write the security and privacy checklist from `PROJECT_INSTRUCTIONS.md` (input limits, prompt-injection rules, role-based access, log masking, synthetic-data-only rule) so later tasks can check against it.
 - [ ] List and verify the LangChain, LangGraph, embedding, and vector-store dependencies needed for the RAG workflow.
-- [ ] Specify data-file and dataset-path settings needed by ingestion and evaluation.
+- [ ] Specify knowledge-base and test-case path settings needed by ingestion and evaluation.
 - [ ] Add dependencies, `.env.example`, central configuration, and initial setup instructions.
 - [ ] Install the project in a clean environment and report setup problems.
 
@@ -120,36 +119,36 @@ Review the repository setup, check data and vector-store settings, and check gra
 
 ### 🔴 Task 5: Load and clean the documents
 
-Implement loading for the Bitext dataset and the team's Markdown or text policy files, then normalize their content. Preserve Bitext fields for intent/evaluation use and preserve TechStore document title, section, version, and source type for retrieval. Check the document interface and test representative and malformed inputs.
+Implement loading for the Markdown knowledge-base files, including their front-matter metadata, and skip files starting with `_`. Preserve title, section, version, source type, source pages, and audience for retrieval. Check the document interface and test representative and malformed inputs.
 
 #### Small tasks and checkpoints
 
-- [ ] Confirm the fictional TechStore policies are in scope and record their version/date so the team can reproduce tests.
+- [ ] Confirm which knowledge-base documents are in scope and record their version/date so the team can reproduce tests.
 - [ ] Define the text and metadata format the loader must pass into the RAG pipeline.
-- [ ] Load the Bitext dataset and TechStore policy files, preserving dataset fields and policy metadata.
-- [ ] Clean the Bitext data: handle the `{{placeholder}}` fields, remove duplicate instructions before any train/held-out split, and decode and document the `flags` codes. Document the accepted ingestion formats and metadata (ingestion documentation).
-- [ ] Test the loaders with empty, malformed, and representative customer examples and policy documents, including records that contain placeholders or duplicates.
-- [ ] Review loaded examples and verify that dataset labels and policy source/version metadata remain attached.
+- [ ] Load the knowledge-base files, preserving their metadata.
+- [ ] Document the accepted ingestion format and metadata (ingestion documentation).
+- [ ] Test the loader with empty, malformed, and representative documents, including missing metadata.
+- [ ] Review loaded documents and verify that source, version, and audience metadata remain attached.
 
 **Checkpoint:** Loaded documents contain usable text and traceable source metadata.
 
 ### 🔴 Task 6: Split documents into searchable chunks
 
-Implement chunking for the fictional TechStore knowledge-base documents with configurable size and overlap. Preserve each policy or catalog source and section. Use Bitext instructions and responses as labeled intent/evaluation examples; do not treat them as authoritative TechStore policy chunks.
+Implement chunking for the knowledge-base documents with configurable size and overlap. Preserve each chunk's source and section, and keep fee tables together with their headings.
 
 #### Small tasks and checkpoints
 
 - [ ] Agree with the team on a manageable chunking approach and record the selected settings.
-- [ ] Lead chunk design for the RAG pipeline and implement chunking that keeps each TechStore policy section's meaning intact.
-- [ ] Check sample chunks for lost eligibility, deadline, order, refund, warranty, or escalation rules.
-- [ ] Test short records, missing fields, and chunk-boundary behavior.
-- [ ] Review chunk examples before the full dataset is indexed.
+- [ ] Lead chunk design for the RAG pipeline and implement chunking that keeps each section and table's meaning intact.
+- [ ] Check sample chunks for lost eligibility, deadline, fee, discount, refund, or escalation rules, and for table rows separated from their headers.
+- [ ] Test short documents, missing fields, and chunk-boundary behavior.
+- [ ] Review chunk examples before the full knowledge base is indexed.
 
-**Checkpoint:** TechStore policy chunks retain their source metadata and pass the chunking tests; Bitext examples remain labeled for routing/evaluation.
+**Checkpoint:** Knowledge-base chunks retain their source metadata and pass the chunking tests.
 
 ### 🔴 Task 7: Build embeddings, the vector store, and retrieval
 
-Build the embedding and vector-store pipeline for the TechStore policy and product documents. Keep Bitext examples in the labeled intent/evaluation dataset unless the team explicitly defines a separate, non-authoritative example retriever.
+Build the embedding and vector-store pipeline for the admissions knowledge base.
 
 The pipeline work covers:
 
@@ -164,8 +163,8 @@ Check returned documents against the sample questions and integrate the retrieve
 #### Small tasks and checkpoints
 
 - [ ] Review the model and storage choices and confirm the team can run them with its available resources.
-- [ ] Review the embedding and retriever interface for graph integration; compare results for customer questions against the TechStore knowledge base.
-- [ ] Prepare labeled Bitext examples and check that retrieved TechStore policies support the expected answer.
+- [ ] Review the embedding and retriever interface for graph integration; compare results for applicant questions against the knowledge base.
+- [ ] Prepare labeled test questions and check that retrieved documents support the expected answer.
 - [ ] Configure embedding settings, persist the index, and handle empty-result responses.
 - [ ] Test index creation and retrieval before connecting the full graph.
 
@@ -175,18 +174,18 @@ Check returned documents against the sample questions and integrate the retrieve
 
 Implement the conditional graph logic, with the scope and review coordinated across the team. Route requests by intent, complexity (simple single-fact versus multi-part or multi-document), and required data source through these paths:
 
-- TechStore policy or product questions that need knowledge-base retrieval.
-- Customer-support intents such as order management, payments, delivery, refunds, and account management; use Bitext labels as training/testing examples, then retrieve the matching TechStore policy when an answer needs company information.
-- General conversational questions that do not need policy retrieval.
-- Out-of-scope requests, unresolved complaints, policy exceptions, or cases with insufficient evidence that should receive a safe response or human escalation.
+- Admission, program, and fee questions that need knowledge-base retrieval, including multi-step ones (for example score to fee category to tuition).
+- General conversational questions that do not need retrieval.
+- Out-of-scope requests that receive a safe response.
+- Complaints, exception requests, individual eligibility questions, or cases with insufficient evidence that go to human review.
 
-Review graph state and edges, provide labeled Bitext cases and verify expected intents, and verify conversation, out-of-scope, and escalation status behavior. The route decision, complexity, and route history must be available to the UI.
+Review graph state and edges, provide labeled test questions and verify expected intents, and verify conversation, out-of-scope, and escalation status behavior. The route decision, complexity, and route history must be available to the UI.
 
 #### Small tasks and checkpoints
 
 - [ ] Write the routing rubric (intent, complexity, required data source) and confirm the three branches the course spec requires (retrieval, conversation, out-of-scope) plus the human-escalation path.
 - [ ] Implement and review the LangGraph state updates and conditional edges, prioritizing the retrieval path.
-- [ ] Use Bitext intent/category examples to create customer queries and verify that the expected TechStore intents route correctly. Fill `data/sample_queries.json` with at least one sample query per branch (retrieval, conversation, out-of-scope, escalation) and per complexity level; write product, warranty, and troubleshooting queries by hand because Bitext has none.
+- [ ] Write applicant questions and verify that they route correctly. Fill `data/sample_queries.json` with at least one sample query per branch (retrieval, conversation, out-of-scope, escalation) and per complexity level.
 - [ ] Write general and out-of-scope examples and define the route/status values the UI will show.
 - [ ] Review and test branch examples; record the agreed acceptance results.
 
@@ -194,15 +193,15 @@ Review graph state and edges, provide labeled Bitext cases and verify expected i
 
 ### 🔴 Task 9: Connect retrieval, answer generation, and source display
 
-Connect the retrieval branch to the TechStore vector store and add the generation step that answers from retrieved policy or product context. The answer must not invent a company rule or treat a Bitext response as TechStore policy. Carry source documents through to the graph output. Check policy grounding and UI compatibility, and review the integrated workflow. Prerequisite: the core of the shared LLM client from Task 11 (client plus environment configuration) must be merged before this task starts.
+Connect the retrieval branch to the vector store and add the generation step that answers from retrieved context. The answer must not invent a fee, score, deadline, or rule. Carry source documents through to the graph output. Check grounding and UI compatibility, and review the integrated workflow. Prerequisite: the core of the shared LLM client from Task 11 (client plus environment configuration) must be merged before this task starts.
 
 #### Small tasks and checkpoints
 
-- [ ] Coordinate integration and check the end-to-end path on a sample TechStore customer question. Verify that retrieval applies the `audience` filter so customers never receive internal-only documents, and that retrieved text is treated as data, not instructions.
-- [ ] Lead the core RAG implementation: retrieve relevant TechStore policies or product details, pass evidence to generation, and return source metadata.
-- [ ] Verify that generated order, delivery, refund, or warranty details match the fictional TechStore policies.
+- [ ] Coordinate integration and check the end-to-end path on a sample applicant question. Verify that retrieval applies the `audience` filter so applicants never receive internal-only documents, and that retrieved text is treated as data, not instructions.
+- [ ] Lead the core RAG implementation: retrieve relevant admission rules or fees, pass evidence to generation, and return source metadata.
+- [ ] Verify that generated fees, scores, deadlines, and discounts match the knowledge base.
 - [ ] Connect the generation step to the shared LLM client and make sure answers and citations fit the UI result format.
-- [ ] Test that the answer is grounded in retrieved TechStore documents and sources are visible.
+- [ ] Test that the answer is grounded in retrieved documents and sources are visible.
 
 **Checkpoint:** A domain query produces an answer and the evidence used to generate it.
 
@@ -236,9 +235,9 @@ Review the evaluation and refinement prompts, review the prompts' expected graph
 
 #### Small tasks and checkpoints
 
-- [ ] Review API-key handling and ensure no credentials are committed. Implement input validation (length and content limits on customer queries) and prompt-injection defenses for customer queries and retrieved documents; add log masking so secrets and personal data never reach logs or error reports.
+- [ ] Review API-key handling and ensure no credentials are committed. Implement input validation (length and content limits on applicant queries) and prompt-injection defenses for applicant queries and retrieved documents; add log masking so secrets and personal data never reach logs or error reports.
 - [ ] Specify the graph inputs/outputs and refine the evidence-grounded RAG answer prompt.
-- [ ] Review evaluation and refinement prompts against Bitext intent examples and expected TechStore policy sources.
+- [ ] Review evaluation and refinement prompts against test questions and their expected sources.
 - [ ] Implement the shared LLM client, environment configuration, and prompts for routing, generation, evaluation, refinement, and conversation.
 - [ ] Test representative prompts and document errors or inconsistent outputs.
 
@@ -246,13 +245,13 @@ Review the evaluation and refinement prompts, review the prompts' expected graph
 
 ### 🔴 Task 12: Add human-in-the-loop pause and resume
 
-Integrate LangGraph checkpointing and interrupts for cases requiring human support, such as unresolved complaints, policy exceptions, or answers with insufficient evidence. The workflow must retain enough state to resume. Wire the approve, reject, edit, or clarify actions, supply support cases that should escalate, and test pause and resume.
+Integrate LangGraph checkpointing and interrupts for cases requiring human support, such as complaints, exception requests, individual eligibility questions, or answers with insufficient evidence. The workflow must retain enough state to resume. Wire the approve, reject, edit, or clarify actions, supply cases that should escalate, and test pause and resume.
 
 #### Small tasks and checkpoints
 
 - [ ] Coordinate the review policy, define which reviewer roles may approve, reject, or edit (role-based access control), and lead the end-to-end pause/resume acceptance check.
 - [ ] Implement LangGraph checkpointing and interrupt/resume behavior in the workflow.
-- [ ] Provide an unresolved complaint, policy-exception, or low-evidence support example that should trigger human review, and add it to `data/sample_queries.json` as the sample HITL-interrupt query.
+- [ ] Provide a complaint, exception-request, or low-evidence example that should trigger human review, and add it to `data/sample_queries.json` as the sample HITL-interrupt query.
 - [ ] Add the UI actions for approval, rejection, edits, or clarification and show pending status.
 - [ ] Test approval and at least one change/rejection path, confirming state is preserved.
 
@@ -260,7 +259,7 @@ Integrate LangGraph checkpointing and interrupts for cases requiring human suppo
 
 ### 🔴 Task 13: Build the interactive interface
 
-Build the UI using the team's chosen framework. It must allow customers to submit a TechStore support question and show:
+Build the UI using the team's chosen framework. It must allow applicants to submit an admission question and show:
 
 - The selected route and current workflow status.
 - The answer and its source documents.
@@ -274,15 +273,15 @@ Supply the graph interface, test the integrated application, and check that sour
 
 - [ ] Review the interface against the assignment requirements and coordinate a complete demo.
 - [ ] Provide and integrate the graph invocation/result interface, including route history and resume state.
-- [ ] Check that product/order details, policy citations, and evaluation messages are understandable and accurate.
+- [ ] Check that fee and program details, source citations, and evaluation messages are understandable and accurate.
 - [ ] Build the query input, answer/source views, progress details, and HITL controls.
-- [ ] Run product/policy, customer-support intent, general conversation, out-of-scope, retry, and human-escalation examples through the UI.
+- [ ] Run program, fee, multi-step, general conversation, out-of-scope, retry, and human-escalation examples through the UI.
 
 **Checkpoint:** A user can see and complete each required workflow from the interface.
 
 ### 🔴 Task 14: Create the evaluation set and measure results
 
-Organize a repeatable test set with expected routes, relevant TechStore policy sources, and expected answer facts. Use held-out Bitext instructions and labels for intent/routing tests, plus team-written cases for TechStore policy answers, insufficient evidence, and escalation. Do not treat Bitext's synthetic response as the authoritative answer when testing policy-grounded responses. The team will run tests and report:
+Organize a repeatable test set with expected routes, relevant source documents, and expected answer facts. Write cases for fee and rule lookups, multi-step questions, insufficient evidence, and escalation, and keep some unseen while tuning prompts. The team will run tests and report:
 
 - Route accuracy.
 - Retrieval relevance.
@@ -296,7 +295,7 @@ The report must state how metrics were calculated and note any manual judgments.
 
 - [ ] Review the evaluation plan and ensure report conclusions match the recorded measurements.
 - [ ] Run retrieval and graph-route tests and help diagnose low-quality results.
-- [ ] Lead the test set, expected evidence, metric definitions, and relevance/groundedness assessment. Use only synthetic or anonymized cases; no real customer data.
+- [ ] Lead the test set, expected evidence, metric definitions, and relevance/groundedness assessment. Use only synthetic or anonymized cases; no real applicant data.
 - [ ] Record results in a reproducible format, write the testing and evaluation documentation (methods and actual results), and prepare tables or screenshots for the report.
 - [ ] Run assigned cases and report actual results, including failures and latency.
 
@@ -327,7 +326,7 @@ Coordinate an end-to-end integration pass. Each member tests the branch they imp
 Assemble the README and coordinate screenshots and report formatting. Each contributor supplies and verifies the content for the work they did:
 
 - Project motivation, final architecture rationale, integration process, and team contribution matrix.
-- TechStore document sources and authorship, Bitext dataset and its synthetic-data limitation, ingestion/evaluation methods, measured results, and interpretation.
+- Knowledge-base sources, translation method and AI assistance, ingestion/evaluation methods, measured results, and interpretation.
 - LangGraph state, nodes, conditional edges, retry cycle, HITL checkpoint design, and technical challenges.
 - UI design and screenshots, setup instructions, README, report formatting, limitations, and future work (with team review).
 
@@ -337,7 +336,7 @@ The report must be a PDF (`DOCS/reports/final_report.pdf`) and must include the 
 
 - [ ] Write the problem definition and project motivation (target users, why single-pass RAG is inadequate, how agentic orchestration helps), coordinate the contribution matrix, write the security and privacy section, and review final consistency.
 - [ ] Write the RAG architecture, LangGraph state/routes, retrieval/refinement loop, and workflow diagram explanation; include the state-schema diagram and the technical challenges and solutions for the graph and retrieval.
-- [ ] Write the TechStore knowledge-base and Bitext dataset sections, clearly explain that Bitext is synthetic and not the policy authority, document the data challenges (placeholders, duplicates, flags, license) and how they were handled, and report evaluation methods and measured results.
+- [ ] Write the knowledge-base section, document the data challenges (Arabic translation, conflicting sources, outdated figures, items needing confirmation, publishing permission) and how they were handled, and report evaluation methods and measured results.
 - [ ] Assemble the README (including a sample-queries section with one query per conditional branch and the HITL interrupt, taken from `data/sample_queries.json`), setup instructions, title page with GitHub usernames, UI screenshots, HITL walkthrough, limitations, future work, and the PDF export of the report.
 - [ ] Review the section describing your work and verify the report against the assignment requirements.
 
@@ -373,7 +372,7 @@ Agentic-RAG-System/
 │   ├── streamlit_app.py
 │   └── components/
 ├── data/
-│   ├── raw/
+│   ├── knowledge_base/
 │   ├── processed/
 │   └── sample_queries.json
 ├── DOCS/
@@ -382,6 +381,7 @@ Agentic-RAG-System/
 │   ├── instructions/
 │   │   └── PROJECT_INSTRUCTIONS.md
 │   ├── planning/
+│   │   ├── TASK1_PROPOSAL.md
 │   │   └── TEAM_TASK_DIVISION.md
 │   ├── requirements/
 │   │   └── Agentic RAG System Project.pdf
@@ -449,7 +449,7 @@ docs(report): document architecture and results
 ### Repository and Report
 
 - [ ] README contains architecture, setup, environment, and sample queries for each conditional branch and the HITL interrupt.
-- [ ] The Bitext license name, conditions, and credit line are recorded, and its known data issues are handled.
+- [ ] The knowledge-base sources are credited, verified against the originals, and cleared for publishing.
 - [ ] `.env.example` contains placeholders only; no secrets are committed.
 - [ ] Results include relevance, faithfulness, groundedness, and latency measures.
 - [ ] Screenshots show conditional routing, self-correction, and HITL.
