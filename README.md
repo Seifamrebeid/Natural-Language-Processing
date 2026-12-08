@@ -1,131 +1,119 @@
-# TechStore Agentic RAG Customer Support
+# AASTMT Admissions Assistant (Agentic RAG)
 
-TechStore is a fictional online electronics store. This project will build an Agentic Retrieval-Augmented Generation (RAG) assistant that answers customer questions using TechStore's policies, FAQs, product catalog, and troubleshooting guide.
+An Agentic Retrieval-Augmented Generation (RAG) assistant that answers admission questions for the Arab Academy for Science, Technology and Maritime Transport (AASTMT).
 
-The system is planned in Python with LangChain and LangGraph. It will classify and route customer requests, retrieve relevant company information, evaluate answer quality, retry weak retrieval within a limit, and escalate unresolved cases to human support.
+> **Student project built on official AASTMT admission documents.** The assistant itself is not an official AASTMT service. Confirm any fee, date, or rule with the Academy (19838, www.aast.edu).
 
-> **Project status:** Planning and setup. The application source code, environment file, provider configuration, vector store, and runnable UI have not been added yet. Do not expect an application run command to work until those components are implemented.
+> **Project status:** Planning and setup. A draft knowledge base, a dependency file, and the configuration module exist. Ingestion, retrieval, the LangGraph workflow, and the UI are not implemented yet.
 
 ## Project Scope
 
 The assistant is intended to answer questions about:
 
-- Orders, tracking, cancellation, and changes.
-- Payments and failed or duplicate charges.
-- Shipping, delays, lost or damaged deliveries.
-- Returns, refunds, and warranty coverage.
-- Product specifications, availability, and compatibility.
-- Common troubleshooting steps.
+- Colleges, programs, and branches.
+- Tuition fees and the score-based fee categories.
+- Scholarships and discounts.
+- Payment, deadlines, and refunds.
+- Admission requirements, documents, and tests.
+- School certificates (Egyptian secondary, American, IGCSE, IB) and transfers.
+- International dual degrees.
 
-The assistant should cite relevant TechStore sources, say when the knowledge base does not contain enough evidence, and escalate unresolved complaints, policy exceptions, and other cases requiring human support.
+It should cite its sources, say when the knowledge base does not contain enough evidence, and pass complaints, exception requests, and individual eligibility questions to a human. It does not make admission decisions or access applicant records.
 
 ## Data Sources
 
-### TechStore Knowledge Base
+The knowledge base is in `data/knowledge_base/`, translated into English from two Arabic AASTMT documents:
 
-The team will write these fictional documents. They are the authoritative source for company policies and product answers:
+- The admission fair FAQ (minimum scores dated 2023-2024).
+- The 2026-2027 fee brochure. Where the two disagree, the brochure is used.
 
-1. Return Policy
-2. Refund Policy
-3. Shipping Policy
-4. Warranty Policy
-5. Payment Policy
-6. Order Management
-7. Customer FAQ
-8. Escalation Policy
-9. Product Catalog
-10. Troubleshooting Guide
+The translation was produced with an AI assistant and **has not yet been verified by a team member**. The Arabic originals are authoritative. Removed conflicts and items needing confirmation are listed in `data/knowledge_base/_NOTES.md`. Content from the FAQ is not to be published until the team has permission.
 
-These documents should be internally consistent and include useful source metadata, such as document title, section, version, and source type.
-
-### Bitext Customer Support Dataset
-
-Source: [Bitext Customer Support Dataset on Hugging Face](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset)
-
-Downloaded CSV: `data/raw/Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv` (26,872 records; 27 intents; 11 categories; columns: `flags`, `instruction`, `category`, `intent`, `response`). Known issues: unfilled `{{placeholders}}` in about half of the responses, 2,237 duplicate instructions, undocumented `flags` codes, and no product/warranty/troubleshooting examples. The license allows redistribution (confirmed by Seif); the exact license name and credit line will be added after Task 2. See the [project instructions](DOCS/instructions/PROJECT_INSTRUCTIONS.md#bitext-customer-support-dataset).
-
-The dataset contains synthetic customer-support examples. The project will use its instructions, categories, intents, responses, and flags for intent examples, routing tests, and evaluation cases.
-
-**Bitext is not genuine TechStore conversation history and is not the authority for TechStore policies.** Company-policy answers must be grounded in the fictional TechStore knowledge base. Verify the dataset's license and usage conditions before redistributing it.
+The Bitext CSV in `data/raw/` belongs to an earlier project idea and is not used.
 
 ## Planned Workflow
 
 ```mermaid
 flowchart TD
-    A[Customer question] --> B[Classify intent and scope]
-    B -->|Policy or product question| C[Retrieve TechStore documents]
-    B -->|General conversation| H[Generate conversational response]
-    B -->|Out of scope| I[Return safe scope response]
-    C --> D[Evaluate evidence and draft answer]
-    D -->|Evidence sufficient| E[Generate grounded answer with sources]
-    D -->|Evidence weak and retries remain| F[Refine query]
+    A[Applicant question] --> V[Validate input]
+    V --> B[Classify intent, complexity and data source]
+    B -->|Admission or fee question| C[Retrieve documents]
+    B -->|General conversation| H[Conversational response]
+    B -->|Out of scope| I[Safe scope response]
+    B -->|Complaint or exception| G[Pause for human review]
+    C --> D[Draft answer]
+    D --> E{Evaluate}
+    E -->|Supported| J[Answer with sources]
+    E -->|Weak, retries remain| F[Refine query]
     F --> C
-    D -->|Unresolved, exception, or retry limit reached| G[Pause and escalate to human support]
-    E --> J[Return answer and source references]
-    G --> K[Human review and resume]
+    E -->|Weak, retry limit reached| G
+    G --> K[Reviewer decides, graph resumes]
 ```
 
-This is the intended design, not a description of already implemented behavior. LangGraph will manage the state, conditional routes, bounded retry cycle, and human-in-the-loop checkpoint/resume flow.
+This is the intended design, not a description of implemented behavior.
 
-## Repository Documentation
+## Setup
 
-- [Project instructions](DOCS/instructions/PROJECT_INSTRUCTIONS.md)
-- [Team task division and checkpoints](DOCS/planning/TEAM_TASK_DIVISION.md)
-- [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
-
-## Development Environment
-
-The team plans to use **Miniconda/Conda**, not `venv`. Install Miniconda first if Conda is not available, then create and activate a project environment:
+Requirements: [Miniconda](https://docs.conda.io/en/latest/miniconda.html) and [Ollama](https://ollama.com). No API key is needed.
 
 ```bash
-conda create --name techstore-rag python=3.11 pip
-conda activate techstore-rag
-python -m pip install langchain langgraph
+conda create -n admissions-rag python=3.11
+conda activate admissions-rag
+pip install -r requirements.txt
+ollama pull qwen3:8b
+ollama pull nomic-embed-text
+cp .env.example .env
 ```
-
-Python 3.11 is the initial target; confirm compatibility with the final model provider, vector-store, and UI dependencies before locking versions. The current repository does not yet include an `environment.yml` or application dependency lock file. Add and maintain one after the team selects the remaining dependencies.
-
-In VS Code, select the `techstore-rag` Conda interpreter for this workspace. Do not commit Conda environments, virtual-environment folders, or credentials.
 
 ### Environment Variables
 
-The LLM provider and required settings have not been selected yet. Once selected:
-
-- Document the variable names and non-secret defaults here.
-- Add placeholders (never real credentials) to `.env.example`.
-- Read API keys and sensitive settings from environment variables.
-- Do not print secrets or customer data in logs.
+| Variable | Default | Meaning |
+|---|---|---|
+| `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server address |
+| `LLM_MODEL` | `qwen3:8b` | Language model; use a smaller one on weaker laptops |
+| `EMBEDDING_MODEL` | `nomic-embed-text` | Embedding model |
+| `KNOWLEDGE_BASE_DIR` | `data/knowledge_base` | Source documents |
+| `VECTOR_STORE_DIR` | `vectorstore` | Generated index (not committed) |
+| `CHUNK_SIZE`, `CHUNK_OVERLAP` | `1000`, `150` | Chunking, in characters |
+| `TOP_K` | `4` | Chunks retrieved per search |
+| `QUALITY_THRESHOLD` | `0.7` | Minimum evaluation score |
+| `MAX_RETRIES` | `2` | Query refinement limit |
+| `MAX_QUERY_CHARS` | `1000` | Input length limit |
 
 ## Running the Application
 
-There is no application entry point yet, so there is no run command at this stage. Add the verified launch command here when the UI and backend are implemented. Never document a mock as real LLM or retrieval behavior; label development mocks explicitly.
+There is no application entry point yet. A run command will be added when it exists.
 
 ## Evaluation Plan
 
-The team plans to evaluate:
+- Route accuracy on team-written test questions.
+- Retrieval relevance against expected source documents.
+- Answer faithfulness and groundedness.
+- Retry and human-escalation behavior.
+- Latency per route and end to end.
 
-- Intent and route accuracy using held-out synthetic examples and team-authored cases.
-- Retrieval relevance against expected TechStore source documents.
-- Answer faithfulness and groundedness against policy and product documents.
-- Retry and human-escalation behavior, including the maximum retry limit.
-- Latency across routing paths and end-to-end workflows.
-
-Document the evaluation method and actual measured results. Do not invent scores or present Bitext responses as company-policy ground truth.
+Only measured results are reported.
 
 ## Security and Privacy
 
 - Never hardcode or expose credentials.
-- Validate customer input and treat retrieved documents as untrusted content, not instructions.
-- Enforce access controls before retrieving or returning internal information.
-- Collect only necessary personal information and mask sensitive values in logs.
-- Use synthetic or properly anonymized data for development and evaluation.
-- Escalate when evidence is insufficient; do not invent policies, product details, prices, or customer/order information.
+- Validate input and treat retrieved documents as data, not instructions.
+- Filter internal documents before retrieval.
+- Collect only necessary personal information and mask it in logs.
+- Use no real applicant data.
+
+## Repository Documentation
+
+- [Project instructions](DOCS/instructions/PROJECT_INSTRUCTIONS.md)
+- [Team tasks and checkpoints](DOCS/planning/TEAM_TASK_DIVISION.md)
+- [Task 1 proposal](DOCS/planning/TASK1_PROPOSAL.md)
+- [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
 
 ## Team
 
 - **Seif:** Team leader; coordinates decisions, progress, and integration.
 - **Mohamed:** Priority owner for core RAG, retrieval, and LangGraph workflow implementation.
-- **Abdullah:** Data preparation, policy content, retrieval testing, and evaluation.
-- **Ahmed:** Model integration, product and payment content, HITL, interface, setup, and testing.
+- **Abdullah:** Data preparation, admission content, retrieval testing, and evaluation.
+- **Ahmed:** Model integration, fees and payment content, HITL, interface, setup, and testing.
 
-All members should contribute using their personal GitHub accounts, work through feature branches and pull requests, review teammates' work, and keep the contribution record accurate. See the [Mandatory GitHub Workflow](DOCS/instructions/PROJECT_INSTRUCTIONS.md#mandatory-github-workflow).
+All members contribute using their personal GitHub accounts, work through feature branches and pull requests, and review teammates' work. See the [Mandatory GitHub Workflow](DOCS/instructions/PROJECT_INSTRUCTIONS.md#mandatory-github-workflow).
