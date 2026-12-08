@@ -1,0 +1,10 @@
+# Python 3.11. LLM and embedding models run locally through Ollama (installed separately).
+langchain-core>=1.9,<2
+langchain-ollama>=1.2,<2
+langchain-chroma>=1.2,<2
+langchain-text-splitters>=1.2,<2
+langgraph>=1.3,<2
+streamlit>=1.68,<2
+python-dotenv>=1.2,<2
+PyYAML>=6.0,<7
+pytest>=9.2,<10
