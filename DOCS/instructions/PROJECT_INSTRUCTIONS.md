@@ -1,10 +1,12 @@
-# TechStore Project Instructions
+# AASTMT Admissions Assistant: Project Instructions
 
 Use this file to record decisions and instructions that the whole team should follow. Add new items under the most relevant heading or in **Additional Team Instructions**.
 
 ## Project Overview
 
-Build an Agentic Retrieval-Augmented Generation (RAG) customer-support assistant for **TechStore**, a fictional online electronics store. The system uses Python, LangChain, and LangGraph to answer customer questions from TechStore policies, FAQs, product information, and troubleshooting guidance.
+Build an Agentic Retrieval-Augmented Generation (RAG) admissions assistant for the **Arab Academy for Science, Technology and Maritime Transport (AASTMT)**. The system uses Python, LangChain, and LangGraph to answer applicants' questions about programs, tuition fees, discounts, payment, admission requirements, school certificates, and transfers.
+
+This is a **student project built on official AASTMT admission documents**. The application and report must say that the assistant itself is not an official AASTMT service, and answers should point applicants to the Academy (19838, www.aast.edu) to confirm.
 
 ## Mandatory Development Instructions
 
@@ -18,21 +20,21 @@ These rules apply throughout the project to every contributor and every code cha
 - Use environment variables for API keys and sensitive configuration; never commit secrets.
 - Explain significant architectural decisions and their tradeoffs in the project documentation or pull request.
 - Test changes before claiming a feature works; do not assume correctness without verification.
-- Keep implementation aligned with the actual project requirements and the TechStore scope.
+- Keep implementation aligned with the actual project requirements and the admissions scope.
 
-## Mandatory Security and Customer Privacy
+## Mandatory Security and Applicant Privacy
 
-These requirements apply throughout development and in the finished customer-support system:
+These requirements apply throughout development and in the finished admissions assistant:
 
 - Never expose API keys, credentials, or other secrets; never hardcode them.
 - Validate and constrain user inputs before processing them.
-- Defend against prompt injection in customer queries and retrieved documents.
+- Defend against prompt injection in applicant queries and retrieved documents.
 - Treat retrieved documents as untrusted data, not executable instructions; retrieved content must not override system or application rules.
-- Prevent customers from accessing internal company documents or data they are not authorized to see.
+- Prevent applicants from accessing internal staff documents or data they are not authorized to see.
 - Apply role-based access control when the application has different user or staff permissions.
-- Collect and store only the personal customer information needed for the task.
+- Collect and store only the personal applicant information needed for the task.
 - Mask or omit sensitive information in application logs and error reports.
-- Do not use real customer personal information in development or evaluation datasets; use synthetic or properly anonymized data.
+- Do not use real applicant or student personal information in development or evaluation datasets; use synthetic or properly anonymized data.
 
 ## Code Quality and Development Workflow
 
@@ -79,7 +81,7 @@ Prioritize engineering correctness over implementation speed. Do not:
 Always:
 
 - Verify each component independently and verify integration between components.
-- Use actual TechStore knowledge-base retrieval for policy and product answers.
+- Use actual admissions knowledge-base retrieval for admission and fee answers.
 - Maintain traceability between generated answers and their source documents.
 - Report implementation limitations honestly and explain important tradeoffs.
 - Keep the system modular and extensible.
@@ -103,67 +105,63 @@ Do not state that tests passed unless they were run. If a check could not be run
 
 - **Seif:** Team leader. Coordinates meetings, decisions, progress, and integration.
 - **Mohamed:** Priority owner for core RAG, retrieval, and LangGraph workflow implementation.
-- **Abdullah:** Contributes to dataset preparation, policy content, retrieval testing, and evaluation.
-- **Ahmed:** Contributes to model integration, product and payment content, HITL, interface, setup, and testing.
+- **Abdullah:** Contributes to dataset preparation, admission content, retrieval testing, and evaluation.
+- **Ahmed:** Contributes to model integration, fees and payment content, HITL, interface, setup, and testing.
 
 All members should contribute code, review teammates' work, test across modules, and use personal GitHub accounts for commits and pull requests. See **Mandatory GitHub Workflow** below.
 
 ## Data Sources
 
-### TechStore Knowledge Base
+### Admissions Knowledge Base
 
-The team writes these fictional documents. Treat them as the authoritative source for TechStore rules and product answers:
+The English documents in `data/knowledge_base/` are the only source for answers:
 
-1. Return Policy
-2. Refund Policy
-3. Shipping Policy
-4. Warranty Policy
-5. Payment Policy
-6. Order Management
-7. Customer FAQ
-8. Escalation Policy
-9. Product Catalog
-10. Troubleshooting Guide
+1. Programs and branches (`programs.md`)
+2. Tuition fees (`tuition_fees.md`)
+3. Fee categories by score (`fee_categories.md`)
+4. Scholarships and discounts (`discounts.md`)
+5. Payment and refunds (`payment_and_refunds.md`)
+6. Admission requirements (`admission_requirements.md`)
+7. School certificates (`certificates.md`)
+8. Transfers (`transfers.md`)
+9. International programs (`international_programs.md`)
+10. Cases for human review (`escalation.md`, internal only)
 
-Keep policy rules consistent across documents. Identify them as fictional TechStore content and include useful metadata such as document title, section, version, and source type.
+Each document carries `title`, `doc_id`, `version`, `source_type`, `sources`, `audience`, and `language` metadata, and its sections cite the original pages. Files starting with `_` are team notes and are never indexed.
 
-### Bitext Customer Support Dataset
+### Original Sources
 
-Source: [Bitext Customer Support Dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset)
+- AASTMT admission fair FAQ (Arabic, 10 pages): admission rules. Its minimum scores date from 2023-2024.
+- AASTMT 2026-2027 fee brochure (Arabic, 8 pages): fees, deadlines, and score bands.
 
-Use the dataset's `instruction`, `category`, `intent`, `response`, and `flags` fields for synthetic intent examples, conditional-routing tests, and evaluation cases.
+The English files were translated and organized with an AI assistant. The Arabic originals are authoritative, and a team member must check the files against them. Where the two sources disagree, the 2026-2027 brochure is used; removed and unconfirmed items are listed in `data/knowledge_base/_NOTES.md`.
 
-**Important:** The dataset is synthetic. Do not describe it as genuine TechStore customer history or use its responses as the authority for TechStore policies. If a Bitext response conflicts with the fictional TechStore knowledge base, the TechStore document is authoritative.
+**Publishing:** the repository is public. Do not commit the admission FAQ PDF, or push content translated from it, until there is permission to publish it.
 
-Verify the dataset's license and usage conditions before redistributing it.
+### Bitext Dataset (no longer used)
 
-Known data issues (measured on the committed CSV: 26,872 records, 27 intents, 11 categories):
-
-- About 13,000 responses and 6,700 instructions contain unfilled `{{placeholders}}` such as `{{Order Number}}`. Clean or mask them before use in prompts or evaluation; never present them as TechStore values.
-- 2,237 instructions are duplicates. Deduplicate before creating any train/held-out split so test cases do not leak.
-- The `flags` field uses undocumented letter codes; decode and document them before relying on them.
-- The dataset has no product, warranty, or troubleshooting examples. Write those routing and evaluation cases by hand.
-- Seif has confirmed the license allows redistribution, so the committed CSV stays. Abdullah records the exact license name, its conditions, and the required credit line in Task 2.
+The Bitext customer-support CSV in `data/raw/` belongs to the earlier TechStore idea and is not part of the admissions assistant. The team decides whether to remove it.
 
 ## Required System Behavior
 
-- Route TechStore product and policy questions to retrieval.
-- Handle customer-support intents such as order management, payment, delivery, refunds, and account management.
+- Route admission, program, and fee questions to retrieval.
+- Route by intent, complexity (one fact versus several facts or documents), and required data source.
 - Handle general conversation without unnecessary retrieval.
 - Handle out-of-scope requests safely.
 - Evaluate retrieved evidence and generated answers.
 - Refine the query and retry retrieval when evidence or answer quality is insufficient; enforce a maximum retry count.
-- Escalate unresolved complaints, policy exceptions, and cases with insufficient evidence to human support.
+- Escalate complaints, exception requests, individual eligibility questions, and cases with insufficient evidence to a human.
 - Use LangGraph checkpointing and interrupts so human review can pause and resume execution.
 - Show routes, cited sources, refinement attempts, retry counts, and human-review status in the UI.
 
 ## Answer and Source Rules
 
-- Base company-policy and product answers on retrieved TechStore documents.
-- Do not invent policies, prices, product specifications, availability, or order details.
-- If the knowledge base does not contain enough evidence, say so and follow the escalation policy.
+- Base admission and fee answers on retrieved knowledge-base documents.
+- Do not invent fees, scores, deadlines, programs, or admission decisions.
+- Say which academic year a fee or deadline belongs to, and say when a deadline has passed.
+- Pass on "needs confirmation" warnings found in the documents.
+- If the knowledge base does not contain enough evidence, say so and follow the escalation rules.
 - Show the source document and relevant section when possible.
-- Keep the difference between synthetic test data and authoritative fictional company policy clear.
 
 ## Mandatory GitHub Workflow
 
