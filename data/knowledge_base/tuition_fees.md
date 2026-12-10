@@ -77,3 +77,6 @@ Egyptian students who obtained the Egyptian secondary certificate, or an equival
 
 Source: Fee brochure, page 4.
 
+## Why are fees written in dollars?
+
+AASTMT is an international academy with branches outside Egypt. Source: Admission FAQ, page 7.
