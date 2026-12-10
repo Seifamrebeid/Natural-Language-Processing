@@ -3,7 +3,7 @@ title: International Dual Degrees and Opportunities
 doc_id: international_programs
 version: "2026-2027"
 source_type: translation
-sources: [fee_brochure_2026_2027, admission_faq]
+sources: [fee_brochure_2026_2027, admission_faq, additional_details_2026_12]
 audience: customer
 language: en
 ---
@@ -32,6 +32,14 @@ The extra fee is **added** to the tuition each semester. Values are in US dollar
 | International Transport (Alamein) | Hull | 600 | 5250 | 5135 / 6125 / 6485 |
 | International Transport | Hull | 800 | 5005 / 5905 / 6265 | 5135 / 6125 / 6485 |
 | Art and Design | Cardiff Metropolitan | 600 | 5005 / 5905 / 6265 | 5135 / 6125 / 6485 |
+
+## Type of certificate
+
+Source: Additional details, page 2.
+
+- Computing with the University of Northampton: two separate certificates.
+- Marketing, Finance and Accounting with Hull: dual degree.
+- Artificial Intelligence with Universitat Autonoma de Barcelona: joint certificate.
 
 ## English requirement for the University of Northampton
 

@@ -8,6 +8,7 @@ These notes are for the team. Ingestion must skip files whose names start with `
 |---|---|---|
 | `admission_faq` | `data/Admission.pdf`: admission fair FAQ, minimum scores dated 2023-2024 | 10 |
 | `fee_brochure_2026_2027` | `data/AAST Arabic Fees 2026-2027.pdf`: official fee brochure | 8 |
+| `additional_details_2026_12` | `data/AAST Egypt admission additional details.pdf`: English summary compiled 11 December 2026 from AASTMT pages and fee sheets (not an official document) | 9 |
 
 The English files were translated and reorganized with an AI assistant. The Arabic originals are authoritative. A team member still needs to check the files against them.
 
@@ -37,9 +38,20 @@ Where the sources disagreed, the 2026-2027 brochure was kept.
 | IGCSE grades | AS grade D allowed (clashes with the minimum grade C) |
 | Thanaweya documents | Military form 2 for new applicants (the brochure lists it for transfers) |
 
+## Left out of the additional details file
+
+- 2024/25 partner program prices (the 2026-2027 brochure is used).
+- 2024/25 scholarship list, including "only one official discount, capped at 30%", which differs from the brochure's rule.
+- University rankings (QS, Times Higher Education, edurank), which are not admission information.
+- Not found by that file: spring 2027 or 2027/28 application dates, and international student fees and visa rules.
+
 ## Still needs confirmation
 
-- Engineering study length: the FAQ says four years.
+- Aswan tuition currency: the source says EGP, but the amounts look like USD. Its score thresholds are unreliable.
+- Engineering study length: five years in the additional details, four in the FAQ.
+- English placement test: the additional details (CEPT) differ from the FAQ's score bands.
+- Transfer grades: the additional details require C or higher; the FAQ accepts "Pass" from government universities.
+
 - IGCSE subject requirements (FAQ question 41): the source text is hard to read.
 - Discount percentages that appear only in the FAQ, including what amount the 40% and 20% apply to.
 - The 1000 USD deposit amount, which appears only in the FAQ.

@@ -3,12 +3,19 @@ title: Admission Requirements, Tests and Documents
 doc_id: admission_requirements
 version: "2026-2027"
 source_type: translation
-sources: [fee_brochure_2026_2027, admission_faq]
+sources: [fee_brochure_2026_2027, admission_faq, additional_details_2026_12]
 audience: customer
 language: en
 ---
 
 # Admission Requirements, Tests and Documents
+
+## How to apply
+
+Source: Additional details, page 4.
+
+- Online: aastmtic.aast.edu/admission/application/ui/, or "Apply now" on aast.edu.
+- In person at the Admission Offices, or call 19838.
 
 ## Required documents
 
@@ -51,6 +58,8 @@ It measures the English level to decide whether extra English courses are needed
 - Engineering, Media and Computing: under 40 takes an extra course.
 - Exempt with IELTS 5.5 or higher, or TOEFL 450 or higher.
 
+The Academy uses the Cambridge English Placement Test (CEPT), an online adaptive test. Applicants take it or submit an official TOEFL or IELTS score. English-medium programs need a minimum CEPT score; applicants below it can take a preparatory course and retake the test. Arabic-section programs accept any score but require one English preparatory course. Source: Additional details, page 7. This differs in places from the FAQ rules above, so confirm with admissions.
+
 ## Art and Design aptitude test
 
 Required, and held at the Academy. It decides acceptance or rejection into the college. The government aptitude test or any external test is not needed. Source: Admission FAQ, page 4.
@@ -74,3 +83,5 @@ Source: Admission FAQ, pages 5 and 6.
 - Business Administration: AACSB (United States).
 
 ABET is the Accreditation Board for Engineering and Technology. RIBA is the Royal Institute of British Architects. FIBAA is the Foundation for International Business Administration Accreditation. AACSB is the Association to Advance Collegiate Schools of Business.
+
+Computer Science and Information Systems at the Cairo College of Computing had their ABET accreditation renewed in December 2024. Source: Additional details, page 2.

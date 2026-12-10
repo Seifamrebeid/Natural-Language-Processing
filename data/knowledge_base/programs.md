@@ -3,7 +3,7 @@ title: Colleges, Programs and Branches
 doc_id: programs
 version: "2026-2027"
 source_type: translation
-sources: [admission_faq, fee_brochure_2026_2027]
+sources: [admission_faq, fee_brochure_2026_2027, additional_details_2026_12]
 audience: customer
 language: en
 ---
@@ -84,7 +84,69 @@ The Academy started this specialization early, when renewable energy such as sol
 
 ## How long is Engineering study?
 
-The admission FAQ states four years, with some shared courses between all departments. The department must be chosen when applying and can be changed later. Source: Admission FAQ, page 4. Needs confirmation from admissions.
+Most Engineering disciplines take five years (10 terms). Source: Additional details, page 1. The older admission FAQ states four years. Needs confirmation from admissions.
+
+There are some shared courses between all departments. The department must be chosen when applying and can be changed later. Source: Admission FAQ, page 4.
+
+## How long does each program take?
+
+Source: Additional details, page 1. Confirm with admissions.
+
+| College or program | Duration |
+|---|---|
+| Maritime Transport and Technology; Marine Engineering Technology | 4 years (8 terms) |
+| Engineering and Technology (most disciplines) | 5 years (10 terms) |
+| PharmD and Clinical PharmD | 10 terms plus 1 year of training |
+| Dentistry (Alamein) | 10 terms plus 1 year of training |
+| Human Medicine (Alamein) | 10 terms plus 2 years of training |
+| Computing and Information Technology; Artificial Intelligence | 4 years (8 terms) |
+| Management; International Transport and Logistics; Language and Communication; Fisheries; Law; Archaeology | 4 years (8 terms) |
+
+## Campuses
+
+Alexandria, Cairo, Smart Village (Giza), El Alamein, Port Said, South Valley (Aswan), Sharjah (UAE), and Latakia (Syria). See the Campuses document for the programs at each. Source: Additional details, pages 4 to 7.
+
+## Additional programs
+
+Source: Additional details, pages 1 and 2.
+
+- Engineering also includes Basic and Applied Science.
+- Artificial Intelligence (Alamein): Intelligent Systems, Data Science.
+- Archaeology (South Valley): Egyptian Archaeology, Material Culture Conservation.
+- AASTMT says it offers more than 50 majors and minors.
+
+## Medicine (El Alamein)
+
+Source: Additional details, pages 4 and 5.
+
+- Degree: Bachelor of Medicine and Surgery (MBBCh).
+- Five years (10 semesters) plus two years of training. Clinical clerkship covers the last three years.
+- Open to the science section only.
+- Accreditation: through Egypt's National Authority for Quality Assurance and Accreditation of Education (NAQAEE), which the World Federation for Medical Education recognizes.
+
+## Dentistry (El Alamein)
+
+Source: Additional details, page 5.
+
+- Degree: Bachelor of Oral and Dental Surgery.
+- 10 semesters plus one year of training.
+
+## Foundation year
+
+The Arab Academy International Study Center offers a foundation year for applicants who need academic preparation before their undergraduate program. Source: Additional details, page 7.
+
+## Postgraduate study
+
+Source: Additional details, page 8. Confirm with the Academy.
+
+- Engineering: MSc, MEng and PhD programs.
+- Computing: master's and doctorates in Computer Science and Information Systems.
+- Artificial Intelligence (El Alamein): MSc.
+- Graduate School of Business: MBA (24 months, full-time, in English, May and November intakes), Doctorate of Business Administration, and a Healthcare MBA with 57357 Children's Cancer Hospital.
+
+Business school applicants must not be enrolled in other postgraduate studies. Admission tests include AMAT, the Academy's own test.
+
+Apply at https://aastmtic.aast.edu/PG_admission. Business school contact: student@aagsb.aast.edu, +203 5489763.
 
 ## Can I transfer from Architecture to another specialization?
 
