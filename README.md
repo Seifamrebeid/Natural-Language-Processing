@@ -29,7 +29,7 @@ The knowledge base is in `data/knowledge_base/`, translated into English from tw
 
 It also uses an English summary of additional details (study durations, the Aswan branch, campuses, how to apply), compiled from AASTMT pages and not an official document.
 
-The translation was produced with an AI assistant and **has not yet been verified by a team member**. The Arabic originals are authoritative. Removed conflicts and items needing confirmation are listed in `data/knowledge_base/_NOTES.md`. The team has permission to publish the FAQ content.
+The translation was produced with an AI assistant and **checked against the sources with AI assistance, without a separate line-by-line human review**. The Arabic originals are authoritative. Removed conflicts and items needing confirmation are listed in `data/knowledge_base/_NOTES.md`. The team has permission to publish the FAQ content.
 
 The Bitext CSV in `data/raw/` belongs to an earlier project idea and is not used.
 
