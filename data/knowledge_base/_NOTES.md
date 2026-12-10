@@ -10,7 +10,7 @@ These notes are for the team. Ingestion must skip files whose names start with `
 | `fee_brochure_2026_2027` | `data/AAST Arabic Fees 2026-2027.pdf`: official fee brochure | 8 |
 | `additional_details_2026_12` | `data/AAST Egypt admission additional details.pdf`: English summary compiled 11 December 2026 from AASTMT pages and fee sheets (not an official document) | 9 |
 
-The English files were translated and reorganized with an AI assistant. The Arabic originals are authoritative. A team member still needs to check the files against them.
+The English files were translated and reorganized with an AI assistant. The Arabic originals are authoritative. The files were checked against them with AI assistance in December 2026; there was no separate line-by-line human review.
 
 Seif confirmed there is permission to publish the admission FAQ content.
 

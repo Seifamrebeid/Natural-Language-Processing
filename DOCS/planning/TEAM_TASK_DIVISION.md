@@ -12,7 +12,7 @@ Build an Agentic Retrieval-Augmented Generation (RAG) admissions assistant for t
 
 - **Knowledge base:** the English documents in `data/knowledge_base/`, translated from the AASTMT admission FAQ and the 2026-2027 fee brochure. They are the only source for answers.
 - **Test questions:** written by the team from those documents, with expected route, source, and facts. No real applicant data.
-- **Limitations:** the translation is AI-assisted and not yet checked by a team member; some items need confirmation (see `data/knowledge_base/_NOTES.md`).
+- **Limitations:** the translation and its check against the sources are AI-assisted; some items need confirmation (see `data/knowledge_base/_NOTES.md`).
 
 ## Ordered Tasks
 
@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Task 1 is finished, and Tasks 2 and 3 are ready. Some Task 2 and Task 4 work was done ahead of order and is merged.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 and 2 are finished, and Task 3 is ready. Some Task 2 and Task 4 work was done ahead of order and is merged.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -65,13 +65,15 @@ Turn the two Arabic AASTMT sources into the English documents listed in `PROJECT
 
 #### Small tasks and checkpoints
 
-- [ ] Check programs, branches, and certificate rules against the admission FAQ.
-- [ ] Check tuition fees, fee categories, and international program fees against the 2026-2027 brochure.
-- [ ] Check discounts, payment dates, refunds, and transfer rules against both sources.
-- [ ] Review the removed conflicts and the items needing confirmation in `data/knowledge_base/_NOTES.md`.
+- [x] Check programs, branches, and certificate rules against the admission FAQ.
+- [x] Check tuition fees, fee categories, and international program fees against the 2026-2027 brochure.
+- [x] Check discounts, payment dates, refunds, and transfer rules against both sources.
+- [x] Review the removed conflicts and the items needing confirmation in `data/knowledge_base/_NOTES.md`.
 - [x] Get permission to publish the admission FAQ content, or decide how to keep it out of the public repository.
 
 **Checkpoint:** A team member has verified every document against its source, and the publishing question is settled.
+
+**How it was verified:** the documents were compared with the source PDFs by an AI assistant, and Seif accepted that check. No separate line-by-line human review was done.
 
 ### 🟢 Task 3: Agree on the architecture and shared data formats
 

@@ -138,7 +138,7 @@ Each document carries `title`, `doc_id`, `version`, `source_type`, `sources`, `a
 - AASTMT 2026-2027 fee brochure (Arabic, 8 pages): fees, deadlines, and score bands.
 - Additional admission details (English, 9 pages): an unofficial summary compiled in December 2026 from AASTMT pages, covering study durations, the Aswan branch, campuses, and how to apply.
 
-The English files were translated and organized with an AI assistant. The Arabic originals are authoritative, and a team member must check the files against them. Where the two sources disagree, the 2026-2027 brochure is used; removed and unconfirmed items are listed in `data/knowledge_base/_NOTES.md`.
+The English files were translated and organized with an AI assistant. The Arabic originals are authoritative. The files were checked against them with AI assistance. Where the two sources disagree, the 2026-2027 brochure is used; removed and unconfirmed items are listed in `data/knowledge_base/_NOTES.md`.
 
 **Publishing:** the repository is public. Seif confirmed there is permission to publish the admission FAQ PDF and the content translated from it.
 
