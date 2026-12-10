@@ -103,10 +103,10 @@ Do not state that tests passed unless they were run. If a check could not be run
 
 ## Team
 
-- **Seif:** Team leader. Coordinates meetings, decisions, progress, and integration.
-- **Mohamed:** Priority owner for core RAG, retrieval, and LangGraph workflow implementation.
-- **Abdullah:** Contributes to dataset preparation, admission content, retrieval testing, and evaluation.
-- **Ahmed:** Contributes to model integration, fees and payment content, HITL, interface, setup, and testing.
+- Seif
+- Mohamed
+- Abdullah
+- Ahmed
 
 All members should contribute code, review teammates' work, test across modules, and use personal GitHub accounts for commits and pull requests. See **Mandatory GitHub Workflow** below.
 
