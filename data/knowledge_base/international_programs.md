@@ -33,6 +33,17 @@ The extra fee is **added** to the tuition each semester. Values are in US dollar
 | International Transport | Hull | 800 | 5005 / 5905 / 6265 | 5135 / 6125 / 6485 |
 | Art and Design | Cardiff Metropolitan | 600 | 5005 / 5905 / 6265 | 5135 / 6125 / 6485 |
 
+## Barcelona and Genoa programs
+
+These are priced with the regular tuition plus an extra fee in US dollars each semester. Source: Fee brochure, page 3.
+
+| Program | Partner | Extra fee |
+|---|---|---|
+| Language and Media | Universitat Autonoma de Barcelona | 100 |
+| Law | Universitat Autonoma de Barcelona | 150 |
+| Artificial Intelligence (Alamein) | Universitat Autonoma de Barcelona | 100 |
+| Dentistry (Alamein) | University of Genoa | 150 |
+
 ## Type of certificate
 
 Source: Additional details, page 2.
@@ -54,3 +65,11 @@ Source: Fee brochure, page 7.
 - Joint lectures and seminars with partner universities.
 - Summer training at major international companies.
 - Fully funded European Union scholarships to study abroad can be applied for.
+
+## Outdated 2024-2025 information
+
+**These are old figures. Do not quote them as current fees; use the 2026-2027 tables above.** Source: Additional details, page 2.
+
+- Northampton engineering programs in 2024-2025, per term, supporting countries: 4625 (A), 5705 (B), 6425 (C).
+- Regular Engineering in 2024-2025: 4125 (A), 5205 (B), 5925 (C).
+- The 2024-2025 fee page also listed Cardiff Metropolitan (Architecture), Coventry (Business), the University of Central Lancashire (Alamein Engineering) and University of London programs.

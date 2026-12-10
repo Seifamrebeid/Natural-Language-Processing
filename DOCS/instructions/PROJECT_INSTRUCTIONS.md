@@ -128,6 +128,7 @@ The English documents in `data/knowledge_base/` are the only source for answers:
 10. Cases for human review (`escalation.md`, internal only)
 11. Aswan branch fees and rules (`aswan_branch.md`)
 12. Campuses and their programs (`campuses.md`)
+13. Rankings and official pages (`about_aast.md`)
 
 Each document carries `title`, `doc_id`, `version`, `source_type`, `sources`, `audience`, and `language` metadata, and its sections cite the original pages. Files starting with `_` are team notes and are never indexed.
 

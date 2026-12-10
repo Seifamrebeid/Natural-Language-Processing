@@ -22,7 +22,7 @@ Branches: Smart Village, Heliopolis and Dokki. Source: Additional details, page 
 
 ## Smart Village (Giza)
 
-Opened in 2012. Source: Additional details, pages 5 and 6.
+Opened in 2012 in the Smart Village business technology hub, and hosts three colleges. Its Industrial Advisory Board works with more than 30 multinational companies and national authorities. Source: Additional details, pages 5 and 6.
 
 - Engineering: Architecture, Mechanical, Electrical Energy, Construction, Electronics and Computer Engineering.
 - Computing and Information Technology: Computer Science, Software Engineering, Information Systems, Cybersecurity, Artificial Intelligence.
@@ -45,14 +45,14 @@ Basic and Applied Sciences (Cairo) offers bachelor programs in Mathematics and P
 
 ## El Alamein
 
-Medicine, Dentistry, Pharmacy, Physical Therapy, Artificial Intelligence, Engineering (with the University of Central Lancashire), Management, and International Transport. Source: Additional details, page 5.
+Located in New Alamein City and described as a fourth-generation smart campus. It has Medicine, Dentistry, Pharmacy, Physical Therapy, Artificial Intelligence, Engineering (with the University of Central Lancashire), Management, and International Transport. Source: Additional details, page 5.
 
 - Artificial Intelligence: Intelligent Systems, Data Science, and joint programs with Universitat Autonoma de Barcelona.
 - Engineering: Mechanical or Mechatronics Engineering, among other disciplines.
 
 ## Port Said (Port Fouad)
 
-Maritime Transport Technology, Marine Engineering Technology, and Architecture and Environmental Design. Source: Additional details, pages 5 and 7.
+Located near the Suez Canal and Egypt's maritime and industrial hub. It specializes in Maritime Transport and Technology, including marine navigation, shipbuilding and port operations. Programs: Maritime Transport Technology, Marine Engineering Technology, and Architecture and Environmental Design. Source: Additional details, pages 5 and 7.
 
 ## South Valley (Aswan)
 

@@ -3,14 +3,14 @@ title: Scholarships and Discounts
 doc_id: discounts
 version: "2026-2027"
 source_type: translation
-sources: [fee_brochure_2026_2027, admission_faq]
+sources: [fee_brochure_2026_2027, admission_faq, additional_details_2026_12]
 audience: customer
 language: en
 ---
 
 # Scholarships and Discounts
 
-Scholarships are deducted from the study load (credit hour) fees only. Discount calculations are done by the finance office. Source: Fee brochure, page 2; Admission FAQ, page 7.
+Scholarships are deducted from the study load (credit hour) fees only. Discount calculations are done by the finance office. Source: Fee brochure, page 2; Admission FAQ, page 7. The admission FAQ names two exceptions, the discount for paying in US dollars and the College of Law discount, which it applies to total fees. Needs confirmation from the finance office.
 
 ## Who can get a full or partial scholarship
 
@@ -27,7 +27,7 @@ Medical sector students who qualify for more than one regulatory discount get at
 
 Source: Fee brochure, page 2.
 
-A 10% grant on credit hours, continuing for the whole study period, for holders of equivalent and foreign certificates issued inside Egypt who meet all of these:
+A 10% grant on credit hours, continuing for the whole study period, for holders of equivalent and foreign certificates issued inside the country where the Academy branch is located (the host country) who meet all of these:
 
 - An equivalent score of 95% or higher.
 - The certificate was obtained in the 2026 academic year.
@@ -50,8 +50,8 @@ These are not in the 2026-2027 brochure. Confirm them with the finance office. S
 - Sibling of a graduate: 20%.
 - Petroleum sector, government banks and government companies: 30%.
 - Sports excellence: assessed by the sports activity office.
-- Egyptian students who pay in US dollars: 40% discount, in addition to regulatory discounts. Egyptian nationals only.
-- College of Law: an extra 20% discount in addition to regulatory discounts.
+- Egyptian students who pay in US dollars: 40% off total fees, in addition to regulatory discounts. Egyptian nationals only.
+- College of Law: an extra 20% off total fees, in addition to regulatory discounts.
 - University of London programme: 20% discount. Referred to admissions staff.
 
 ## Conditions and required documents
@@ -72,3 +72,13 @@ Only one of them gets the sibling discount. If a parent works for a government b
 ## A third sibling
 
 A student with two siblings currently enrolled may be an exceptional case. It is referred to the finance office. Source: Admission FAQ, page 7.
+
+## Outdated 2024-2025 scholarship rules
+
+**These are old rules. Check the 2026-2027 rules with the Admission Office.** Source: Additional details, page 2.
+
+- Scholarships applied only to academic load fees.
+- Eligible: top Thanaweya Amma scorers in the same year as admission; children of Arab League, Foreign Ministry or government staff (15 or more years of service), armed forces, police, or Egyptian public university faculty; children of AASTMT graduates; siblings of current students or graduates.
+- Pharmacy and Dentistry applicants meeting several criteria: up to 30% off credit hour fees.
+- 10% scholarship for equivalent international certificates issued in Egypt with 95% or more.
+- Only one official discount was allowed, capped at 30%.
