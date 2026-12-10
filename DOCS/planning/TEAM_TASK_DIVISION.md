@@ -185,6 +185,7 @@ Review graph state and edges, provide labeled test questions and verify expected
 
 - [ ] Write the routing rubric (intent, complexity, required data source) and confirm the three branches the course spec requires (retrieval, conversation, out-of-scope) plus the human-escalation path.
 - [ ] Implement and review the LangGraph state updates and conditional edges, prioritizing the retrieval path.
+- [ ] Build the conversation and out-of-scope reply nodes, using their prompts from Task 11 (fixed placeholder replies, clearly labeled, until those prompts exist).
 - [ ] Write applicant questions and verify that they route correctly. Fill `data/sample_queries.json` with at least one sample query per branch (retrieval, conversation, out-of-scope, escalation) and per complexity level.
 - [ ] Write general and out-of-scope examples and define the route/status values the UI will show.
 - [ ] Review and test branch examples; record the agreed acceptance results.

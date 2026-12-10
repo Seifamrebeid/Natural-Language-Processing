@@ -111,9 +111,9 @@ Only measured results are reported.
 
 ## Team
 
-- **Seif:** Team leader; coordinates decisions, progress, and integration.
-- **Mohamed:** Priority owner for core RAG, retrieval, and LangGraph workflow implementation.
-- **Abdullah:** Data preparation, admission content, retrieval testing, and evaluation.
-- **Ahmed:** Model integration, fees and payment content, HITL, interface, setup, and testing.
+- Seif
+- Mohamed
+- Abdullah
+- Ahmed
 
 All members contribute using their personal GitHub accounts, work through feature branches and pull requests, and review teammates' work. See the [Mandatory GitHub Workflow](DOCS/instructions/PROJECT_INSTRUCTIONS.md#mandatory-github-workflow).
