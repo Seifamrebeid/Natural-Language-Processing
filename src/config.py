@@ -1,0 +1,52 @@
+"""Central settings, read from environment variables (see .env.example)."""
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+
+@dataclass(frozen=True)
+class Settings:
+    ollama_base_url: str
+    llm_model: str
+    embedding_model: str
+    knowledge_base_dir: Path
+    vector_store_dir: Path
+    chunk_size: int
+    chunk_overlap: int
+    top_k: int
+    quality_threshold: float
+    max_retries: int
+    max_query_chars: int
+
+    def __post_init__(self) -> None:
+        if self.chunk_size <= 0 or not 0 <= self.chunk_overlap < self.chunk_size:
+            raise ValueError("CHUNK_OVERLAP must be at least 0 and smaller than CHUNK_SIZE")
+        if self.top_k < 1 or self.max_query_chars < 1:
+            raise ValueError("TOP_K and MAX_QUERY_CHARS must be at least 1")
+        if not 0 <= self.quality_threshold <= 1:
+            raise ValueError("QUALITY_THRESHOLD must be between 0 and 1")
+        if self.max_retries < 0:
+            raise ValueError("MAX_RETRIES cannot be negative")
+
+
+def load_settings() -> Settings:
+    """Build settings from the environment; real variables override the .env file."""
+    load_dotenv(PROJECT_ROOT / ".env")
+    return Settings(
+        ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+        llm_model=os.getenv("LLM_MODEL", "qwen3:8b"),
+        embedding_model=os.getenv("EMBEDDING_MODEL", "nomic-embed-text"),
+        knowledge_base_dir=PROJECT_ROOT / os.getenv("KNOWLEDGE_BASE_DIR", "data/knowledge_base"),
+        vector_store_dir=PROJECT_ROOT / os.getenv("VECTOR_STORE_DIR", "vectorstore"),
+        chunk_size=int(os.getenv("CHUNK_SIZE", "1000")),
+        chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "150")),
+        top_k=int(os.getenv("TOP_K", "4")),
+        quality_threshold=float(os.getenv("QUALITY_THRESHOLD", "0.7")),
+        max_retries=int(os.getenv("MAX_RETRIES", "2")),
+        max_query_chars=int(os.getenv("MAX_QUERY_CHARS", "1000")),
+    )
