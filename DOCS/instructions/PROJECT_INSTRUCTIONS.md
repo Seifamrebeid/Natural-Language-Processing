@@ -126,6 +126,8 @@ The English documents in `data/knowledge_base/` are the only source for answers:
 8. Transfers (`transfers.md`)
 9. International programs (`international_programs.md`)
 10. Cases for human review (`escalation.md`, internal only)
+11. Aswan branch fees and rules (`aswan_branch.md`)
+12. Campuses and their programs (`campuses.md`)
 
 Each document carries `title`, `doc_id`, `version`, `source_type`, `sources`, `audience`, and `language` metadata, and its sections cite the original pages. Files starting with `_` are team notes and are never indexed.
 
@@ -133,6 +135,7 @@ Each document carries `title`, `doc_id`, `version`, `source_type`, `sources`, `a
 
 - AASTMT admission fair FAQ (Arabic, 10 pages): admission rules. Its minimum scores date from 2023-2024.
 - AASTMT 2026-2027 fee brochure (Arabic, 8 pages): fees, deadlines, and score bands.
+- Additional admission details (English, 9 pages): an unofficial summary compiled in December 2026 from AASTMT pages, covering study durations, the Aswan branch, campuses, and how to apply.
 
 The English files were translated and organized with an AI assistant. The Arabic originals are authoritative, and a team member must check the files against them. Where the two sources disagree, the 2026-2027 brochure is used; removed and unconfirmed items are listed in `data/knowledge_base/_NOTES.md`.
 

@@ -3,7 +3,7 @@ title: Transfer Students
 doc_id: transfers
 version: "2026-2027"
 source_type: translation
-sources: [admission_faq]
+sources: [admission_faq, additional_details_2026_12]
 audience: customer
 language: en
 ---
@@ -32,3 +32,19 @@ Source: Admission FAQ, page 10.
 - The school score must meet the college's minimum.
 - Students aged 22 or older must be referred to the military service officer.
 - A certificate of good conduct is always required and is reviewed by the admissions officer.
+
+## Additional transfer rules
+
+Source: Additional details, page 8. Needs confirmation from admissions: the grade rule differs from the FAQ conditions above.
+
+- Submit the official transcript and course descriptions to the Deanery of Admissions and Registration before the deadline.
+- Only grades of C or higher may be considered.
+- At least 50% of the required credits must be completed at AASTMT.
+
+## Re-admission after withdrawal
+
+Students who withdrew may apply within four semesters (two academic years). Approval is not automatic, and re-admitted students pay the current new-student tuition. Source: Additional details, page 9.
+
+## Visiting students
+
+Up to two semesters or 36 credit hours. Source: Additional details, page 8.

@@ -3,7 +3,7 @@ title: Payment, Seat Reservation and Refunds 2026-2027
 doc_id: payment_and_refunds
 version: "2026-2027"
 source_type: translation
-sources: [fee_brochure_2026_2027, admission_faq]
+sources: [fee_brochure_2026_2027, admission_faq, additional_details_2026_12]
 audience: customer
 language: en
 ---
@@ -44,6 +44,7 @@ Source: Fee brochure, page 5.
 
 - Any branch of Qatar National Bank (QNB).
 - Online: http://aastmtic2.aast.edu/QNB/Tution.aspx
+- Bank transfer to AASTMT's account at CIB, Smouha branch, with the student's name and registration number. Get the account numbers from the official AASTMT fee page and verify them before sending money. Source: Additional details, page 3.
 
 ## Egyptian with a certificate from outside Egypt who wants to pay in pounds
 
