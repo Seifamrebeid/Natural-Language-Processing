@@ -38,12 +38,12 @@ Where the sources disagreed, the 2026-2027 brochure was kept.
 | IGCSE grades | AS grade D allowed (clashes with the minimum grade C) |
 | Thanaweya documents | Military form 2 for new applicants (the brochure lists it for transfers) |
 
-## Left out of the additional details file
+## Outdated or weak content from the additional details file
 
-- 2024/25 partner program prices (the 2026-2027 brochure is used).
-- 2024/25 scholarship list, including "only one official discount, capped at 30%", which differs from the brochure's rule.
-- University rankings (QS, Times Higher Education, edurank), which are not admission information.
-- Not found by that file: spring 2027 or 2027/28 application dates, and international student fees and visa rules.
+All of it is included. These parts are labeled in the documents and should be checked in testing:
+
+- 2024-2025 partner prices and scholarship rules (`international_programs.md`, `discounts.md`).
+- University rankings, which are not from an official source (`about_aast.md`).
 
 ## Still needs confirmation
 
@@ -51,10 +51,11 @@ Where the sources disagreed, the 2026-2027 brochure was kept.
 - Engineering study length: five years in the additional details, four in the FAQ.
 - English placement test: the additional details (CEPT) differ from the FAQ's score bands.
 - Transfer grades: the additional details require C or higher; the FAQ accepts "Pass" from government universities.
-
 - IGCSE subject requirements (FAQ question 41): the source text is hard to read.
 - Discount percentages that appear only in the FAQ, including what amount the 40% and 20% apply to.
 - The 1000 USD deposit amount, which appears only in the FAQ.
 - Minimum scores are from 2023-2024.
-- Tuition price for Archaeology and Cultural Heritage is missing.
+- Tuition price for Archaeology and Cultural Heritage is missing from the brochure; only the Aswan figures exist.
+- Whether Aswan's separate fees and discounts replace the brochure's for that branch.
+- Whether "Sheraton" (FAQ) and "Heliopolis" (additional details) are the same branch.
 - The deadlines in the brochure are for the 2026-2027 intake and have passed.

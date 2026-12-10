@@ -64,7 +64,7 @@ Source: Fee brochure, pages 4 and 5.
 - International ranking and classification fees: 200 USD in the second period and 120 USD in the fourth period, paid in US dollars.
 - Maritime Transport students: accommodation and meals of 3270 USD per semester, compulsory for the first four semesters, paid at an exchange rate of 25 EGP per dollar.
 - Fisheries fees do not include sea training.
-- Buses and student housing are available for extra fees.
+- Buses and student housing are available for extra fees (brochure page 2).
 
 ## Paying in Egyptian pounds
 

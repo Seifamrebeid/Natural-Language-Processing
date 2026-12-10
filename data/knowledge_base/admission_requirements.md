@@ -46,9 +46,9 @@ These are older, preliminary figures, pending approval by the Supreme Council of
 | Language and Media; International Transport; Management and Technology; Art and Design | 53% | 58% | 58% |
 | Law | 53% | 58% | 58% |
 
-- Sudanese students with the Sudanese secondary certificate: 58% for all colleges.
-- Sudanese students, and Syrians with a certificate from Egypt, are treated as foreigners for minimum scores.
-- Syrians with a certificate from outside Egypt are referred to admissions staff.
+- Sudanese students with the Sudanese secondary certificate: 58% for all colleges. Source: Admission FAQ, page 5.
+- Sudanese students, and Syrians with a certificate from Egypt, are treated as foreigners for minimum scores. Source: Admission FAQ, page 7.
+- Syrians with a certificate from outside Egypt are referred to admissions staff. Source: Admission FAQ, page 7.
 
 ## English placement test
 
@@ -83,5 +83,7 @@ Source: Admission FAQ, pages 5 and 6.
 - Business Administration: AACSB (United States).
 
 ABET is the Accreditation Board for Engineering and Technology. RIBA is the Royal Institute of British Architects. FIBAA is the Foundation for International Business Administration Accreditation. AACSB is the Association to Advance Collegiate Schools of Business.
+
+The 2026-2027 fee brochure also shows the ZEvA, AQAS and ACPE accreditation logos, without saying which programs they cover. Source: Fee brochure, page 5.
 
 Computer Science and Information Systems at the Cairo College of Computing had their ABET accreditation renewed in December 2024. Source: Additional details, page 2.

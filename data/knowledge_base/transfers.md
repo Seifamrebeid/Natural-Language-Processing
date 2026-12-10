@@ -3,7 +3,7 @@ title: Transfer Students
 doc_id: transfers
 version: "2026-2027"
 source_type: translation
-sources: [admission_faq, additional_details_2026_12]
+sources: [admission_faq, fee_brochure_2026_2027, additional_details_2026_12]
 audience: customer
 language: en
 ---
@@ -21,6 +21,7 @@ Source: Admission FAQ, page 10.
 - Egyptian secondary certificate or its equivalent.
 - Transcript, whether entering the same college or a different one.
 - Course descriptions, which are reviewed by the head of department.
+- Egyptian transfer students also need military service form 2 (Form 2 Gond). Source: Fee brochure, page 5.
 
 ## Conditions
 

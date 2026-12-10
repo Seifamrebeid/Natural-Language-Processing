@@ -76,7 +76,16 @@ Source: Fee brochure, pages 3 and 4. The brochure does not give the full admissi
 - Artificial Intelligence (Alamein)
 - Physiotherapy (Alamein)
 
-A College of Archaeology and Cultural Heritage appears in the fee categories (page 6), but the brochure gives no tuition price for it.
+A College of Archaeology and Cultural Heritage appears in the fee categories (page 6), but the brochure gives no tuition price for it. Fees for the Aswan branch are in the Aswan branch document.
+
+## Other programs listed in the fee brochure
+
+These have 2026-2027 fees; the brochure does not say which branch offers each. Source: Fee brochure, pages 3 and 4.
+
+- Engineering and Technology: Industrial and Management Engineering, Petroleum and Gas Engineering, Chemical and Petrochemical Engineering, Marine Engineering, Electrical Power Engineering.
+- Engineering at El Alamein also includes Biomedical Engineering and Aerospace Engineering.
+- Maritime Transport and Technology: Maritime Transport Technology, Marine Engineering Technology.
+- Management and Technology: Tourism and Hotel Management, Media Management, Political Science.
 
 ## Why is Energy Engineering only in Smart Village?
 
@@ -115,6 +124,10 @@ Source: Additional details, pages 1 and 2.
 - Archaeology (South Valley): Egyptian Archaeology, Material Culture Conservation.
 - AASTMT says it offers more than 50 majors and minors.
 
+## Study system
+
+Study is based on credit hours. Academic load fees are separate from registration and other fees. Source: Additional details, page 9.
+
 ## Medicine (El Alamein)
 
 Source: Additional details, pages 4 and 5.
@@ -122,6 +135,7 @@ Source: Additional details, pages 4 and 5.
 - Degree: Bachelor of Medicine and Surgery (MBBCh).
 - Five years (10 semesters) plus two years of training. Clinical clerkship covers the last three years.
 - Open to the science section only.
+- Score: 85% for supporting countries; 96% for other countries, with a second band from 80% to under 96%.
 - Accreditation: through Egypt's National Authority for Quality Assurance and Accreditation of Education (NAQAEE), which the World Federation for Medical Education recognizes.
 
 ## Dentistry (El Alamein)
@@ -130,6 +144,7 @@ Source: Additional details, page 5.
 
 - Degree: Bachelor of Oral and Dental Surgery.
 - 10 semesters plus one year of training.
+- Score: 88% and above for category A, 84% to under 88% for B, under 84% for C.
 
 ## Foundation year
 
@@ -146,7 +161,7 @@ Source: Additional details, page 8. Confirm with the Academy.
 
 Business school applicants must not be enrolled in other postgraduate studies. Admission tests include AMAT, the Academy's own test.
 
-Apply at https://aastmtic.aast.edu/PG_admission. Business school contact: student@aagsb.aast.edu, +203 5489763.
+Apply at https://aastmtic.aast.edu/PG_admission. Business school contact: student@aagsb.aast.edu, +203 5489763, fax +203 5489764.
 
 ## Can I transfer from Architecture to another specialization?
 
