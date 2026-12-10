@@ -136,7 +136,7 @@ Each document carries `title`, `doc_id`, `version`, `source_type`, `sources`, `a
 
 The English files were translated and organized with an AI assistant. The Arabic originals are authoritative, and a team member must check the files against them. Where the two sources disagree, the 2026-2027 brochure is used; removed and unconfirmed items are listed in `data/knowledge_base/_NOTES.md`.
 
-**Publishing:** the repository is public. Do not commit the admission FAQ PDF, or push content translated from it, until there is permission to publish it.
+**Publishing:** the repository is public. Seif confirmed there is permission to publish the admission FAQ PDF and the content translated from it.
 
 ### Bitext Dataset (no longer used)
 
