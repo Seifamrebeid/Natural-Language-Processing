@@ -11,7 +11,7 @@ These notes are for the team. Ingestion must skip files whose names start with `
 
 The English files were translated and reorganized with an AI assistant. The Arabic originals are authoritative. A team member still needs to check the files against them.
 
-**Do not push these files to the public repository until there is permission to publish the admission FAQ content.**
+Seif confirmed there is permission to publish the admission FAQ content.
 
 ## Conflicts: removed FAQ statements
 

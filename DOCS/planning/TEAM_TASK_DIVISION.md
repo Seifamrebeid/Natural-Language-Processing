@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: only Task 1 is ready; it is in progress. Draft work for Tasks 2 and 4 exists ahead of order and stays unchecked until reviewed and merged.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Task 1 is finished, and Tasks 2 and 3 are ready. Some Task 2 and Task 4 work was done ahead of order and is merged.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -55,11 +55,11 @@ A task counts as finished when all its checkboxes are checked and its checkpoint
 - [x] Review the project requirements and propose a practical RAG workflow and technical scope ([proposal](TASK1_PROPOSAL.md)).
 - [x] Review the admission documents and propose example applicant questions across their topics ([proposal](TASK1_PROPOSAL.md)).
 - [x] Create the initial folder structure and `.gitignore`.
-- [ ] Agree that the project is a student-built AASTMT admissions assistant for applicants and their families, whose problem is finding accurate answers across admission rules and fees; create personal feature branches.
+- [x] Agree that the project is a student-built AASTMT admissions assistant for applicants and their families, whose problem is finding accurate answers across admission rules and fees; create personal feature branches.
 
 **Checkpoint:** Repository, domain decision, and first issues are ready before knowledge-base review begins.
 
-### 🔴 Task 2: Prepare and verify the admissions knowledge base
+### 🟢 Task 2: Prepare and verify the admissions knowledge base
 
 Turn the two Arabic AASTMT sources into the English documents listed in `PROJECT_INSTRUCTIONS.md`. Draft documents exist; they still need checking.
 
@@ -69,11 +69,11 @@ Turn the two Arabic AASTMT sources into the English documents listed in `PROJECT
 - [ ] Check tuition fees, fee categories, and international program fees against the 2026-2027 brochure.
 - [ ] Check discounts, payment dates, refunds, and transfer rules against both sources.
 - [ ] Review the removed conflicts and the items needing confirmation in `data/knowledge_base/_NOTES.md`.
-- [ ] Get permission to publish the admission FAQ content, or decide how to keep it out of the public repository.
+- [x] Get permission to publish the admission FAQ content, or decide how to keep it out of the public repository.
 
 **Checkpoint:** A team member has verified every document against its source, and the publishing question is settled.
 
-### 🔴 Task 3: Agree on the architecture and shared data formats
+### 🟢 Task 3: Agree on the architecture and shared data formats
 
 Draft the architecture and define the interfaces that the team will use together:
 
@@ -112,7 +112,7 @@ Review the repository setup, check data and vector-store settings, and check gra
 - [ ] Create task branches and review repository setup and secret-handling rules. Write the security and privacy checklist from `PROJECT_INSTRUCTIONS.md` (input limits, prompt-injection rules, role-based access, log masking, synthetic-data-only rule) so later tasks can check against it.
 - [ ] List and verify the LangChain, LangGraph, embedding, and vector-store dependencies needed for the RAG workflow.
 - [ ] Specify knowledge-base and test-case path settings needed by ingestion and evaluation.
-- [ ] Add dependencies, `.env.example`, central configuration, and initial setup instructions.
+- [x] Add dependencies, `.env.example`, central configuration, and initial setup instructions.
 - [ ] Install the project in a clean environment and report setup problems.
 
 **Checkpoint:** A fresh environment can install the project without committed secrets.

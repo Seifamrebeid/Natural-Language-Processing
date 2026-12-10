@@ -27,7 +27,7 @@ The knowledge base is in `data/knowledge_base/`, translated into English from tw
 - The admission fair FAQ (minimum scores dated 2023-2024).
 - The 2026-2027 fee brochure. Where the two disagree, the brochure is used.
 
-The translation was produced with an AI assistant and **has not yet been verified by a team member**. The Arabic originals are authoritative. Removed conflicts and items needing confirmation are listed in `data/knowledge_base/_NOTES.md`. Content from the FAQ is not to be published until the team has permission.
+The translation was produced with an AI assistant and **has not yet been verified by a team member**. The Arabic originals are authoritative. Removed conflicts and items needing confirmation are listed in `data/knowledge_base/_NOTES.md`. The team has permission to publish the FAQ content.
 
 The Bitext CSV in `data/raw/` belongs to an earlier project idea and is not used.
 
