@@ -4,7 +4,7 @@ An Agentic Retrieval-Augmented Generation (RAG) assistant that answers admission
 
 > **Student project built on official AASTMT admission documents.** The assistant itself is not an official AASTMT service. Confirm any fee, date, or rule with the Academy (19838, www.aast.edu).
 
-> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, and document ingestion exist. Chunking, retrieval, the LangGraph workflow, and the UI are not implemented yet.
+> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow, the model client and the UI are not implemented yet.
 
 ## Project Scope
 
@@ -31,7 +31,7 @@ It also uses an English summary of additional details (study durations, the Aswa
 
 The translation was produced with an AI assistant and **checked against the sources with AI assistance, without a separate line-by-line human review**. The Arabic originals are authoritative. Removed conflicts and items needing confirmation are listed in `data/knowledge_base/_NOTES.md`. The team has permission to publish the FAQ content.
 
-How the files are loaded, and the accepted format, is described in [Knowledge-base ingestion](DOCS/ingestion/INGESTION.md).
+How the files are loaded, and the accepted format, is described in [Knowledge-base ingestion](DOCS/ingestion/INGESTION.md). How they are indexed and searched is in [Retrieval](DOCS/retrieval/RETRIEVAL.md).
 
 The Bitext CSV in `data/raw/` belongs to an earlier project idea and is not used.
 
@@ -84,6 +84,7 @@ cp .env.example .env
 | `SAMPLE_QUERIES_PATH` | `data/sample_queries.json` | Labeled test questions |
 | `CHUNK_SIZE`, `CHUNK_OVERLAP` | `1000`, `150` | Chunking, in characters |
 | `TOP_K` | `4` | Chunks retrieved per search |
+| `RETRIEVAL_MIN_SCORE` | `0.62` | If the best chunk scores below this similarity, the search returns nothing |
 | `QUALITY_THRESHOLD` | `0.7` | Minimum evaluation score |
 | `MAX_RETRIES` | `2` | Query refinement limit |
 | `MAX_QUERY_CHARS` | `1000` | Input length limit |
@@ -91,6 +92,13 @@ cp .env.example .env
 ## Running the Application
 
 There is no application entry point yet. A run command will be added when it exists.
+
+To build the search index and try a question (Ollama must be running):
+
+```bash
+python -m src.retrieval.store --build
+python -m src.retrieval.store "What is the refund policy?"
+```
 
 ## Evaluation Plan
 
@@ -116,6 +124,8 @@ Only measured results are reported.
 - [Team tasks and checkpoints](DOCS/planning/TEAM_TASK_DIVISION.md)
 - [Architecture and shared contracts](DOCS/architecture/ARCHITECTURE.md)
 - [Architecture decision log](DOCS/architecture/DECISIONS.md)
+- [Knowledge-base ingestion](DOCS/ingestion/INGESTION.md)
+- [Embeddings, vector store and retrieval](DOCS/retrieval/RETRIEVAL.md)
 - [Security and privacy checklist](DOCS/security/CHECKLIST.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
 

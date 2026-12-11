@@ -1,0 +1,173 @@
+"""Embed the chunks, keep them in a persistent Chroma index and search it.
+
+`retrieve()` is the interface the graph uses. It filters by the user's role
+inside the vector-store query, so internal-only text never leaves the store for
+an applicant. See DOCS/retrieval/RETRIEVAL.md. Command line:
+
+    python -m src.retrieval.store --build
+    python -m src.retrieval.store "How much is Law?" [--role reviewer] [--docs a,b]
+"""
+
+import argparse
+import math
+from typing import cast
+
+import httpx
+import ollama
+from langchain_chroma import Chroma
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_ollama import OllamaEmbeddings
+
+from src.config import Settings, load_settings
+from src.ingestion.chunker import chunk_documents
+from src.ingestion.loader import load_knowledge_base
+from src.schemas import ALLOWED_AUDIENCES, ChunkMetadata, RetrievedChunk, UserRole
+
+COLLECTION = "admissions_kb"
+
+
+class RetrievalError(RuntimeError):
+    """The index or the embedding model cannot be used; the message says what to do."""
+
+
+def default_embeddings(settings: Settings | None = None) -> Embeddings:
+    settings = settings or load_settings()
+    return OllamaEmbeddings(model=settings.embedding_model, base_url=settings.ollama_base_url)
+
+
+def indexed_text(chunk: Document) -> str:
+    """The text that is embedded and stored: the chunk with its place and year in front.
+
+    The chunk itself often does not say which year a fee belongs to, so the title
+    path and version go in front, for both search and the answer's evidence.
+    """
+    info = chunk.metadata
+    return f"{info['section']} (version {info['version']})\n\n{chunk.page_content}"
+
+
+def build_index(
+    chunks: list[Document] | None = None,
+    embeddings: Embeddings | None = None,
+    settings: Settings | None = None,
+) -> int:
+    """Embed the chunks and replace the saved index with them; returns the chunk count."""
+    settings = settings or load_settings()
+    if chunks is None:
+        chunks = chunk_documents(load_knowledge_base(settings.knowledge_base_dir))
+    if not chunks:
+        raise RetrievalError("No chunks to index")
+
+    store = _open(embeddings or default_embeddings(settings), settings)
+    try:
+        store.reset_collection()
+        store.add_texts(
+            texts=[indexed_text(chunk) for chunk in chunks],
+            metadatas=[chunk.metadata for chunk in chunks],
+            ids=[chunk.metadata["chunk_id"] for chunk in chunks],
+        )
+    except (ConnectionError, httpx.HTTPError, ollama.ResponseError) as error:
+        raise _model_error(settings, error) from error
+    return len(chunks)
+
+
+def retrieve(
+    query: str,
+    user_role: UserRole | str,
+    doc_hints: list[str] | None = None,
+    top_k: int | None = None,
+    min_score: float | None = None,
+    embeddings: Embeddings | None = None,
+    settings: Settings | None = None,
+) -> list[RetrievedChunk]:
+    """Return the best chunks for `query`, highest score first; [] if nothing is useful.
+
+    Nothing is useful when no chunk is found or the best score is below `min_score`.
+
+    `user_role` decides which audiences may be searched (unknown roles raise
+    ValueError). With `doc_hints`, each hinted document is searched separately so
+    one document cannot crowd out the other. `score` is cosine similarity.
+    """
+    settings = settings or load_settings()
+    audiences = [a.value for a in ALLOWED_AUDIENCES[UserRole(user_role)]]
+    top_k = settings.top_k if top_k is None else top_k
+    min_score = settings.retrieval_min_score if min_score is None else min_score
+    if top_k < 1:
+        raise ValueError("top_k must be at least 1")
+    if not query.strip():
+        return []
+
+    store = _open(embeddings or default_embeddings(settings), settings)
+    if store._collection.count() == 0:
+        raise RetrievalError(
+            "The index is empty or missing. Build it with: python -m src.retrieval.store --build"
+        )
+
+    allowed: dict = {"audience": {"$in": audiences}}
+    if doc_hints:
+        hints = list(dict.fromkeys(doc_hints))
+        per_hint = max(1, math.ceil(top_k / len(hints)))
+        searches = [({"$and": [allowed, {"doc_id": hint}]}, per_hint) for hint in hints]
+    else:
+        searches = [(allowed, top_k)]
+
+    found: dict[str, RetrievedChunk] = {}
+    try:
+        for where, k in searches:
+            for document, distance in store.similarity_search_with_score(query, k=k, filter=where):
+                metadata = cast(ChunkMetadata, document.metadata)
+                found[metadata["chunk_id"]] = RetrievedChunk(
+                    text=document.page_content, metadata=metadata, score=1.0 - distance
+                )
+    except (ConnectionError, httpx.HTTPError, ollama.ResponseError) as error:
+        raise _model_error(settings, error) from error
+
+    ranked = sorted(found.values(), key=lambda chunk: chunk["score"], reverse=True)
+    # Judge the best match only: a needed chunk can score lower than the best one.
+    if not ranked or ranked[0]["score"] < min_score:
+        return []
+    return ranked
+
+
+def _open(embeddings: Embeddings, settings: Settings) -> Chroma:
+    return Chroma(
+        collection_name=COLLECTION,
+        embedding_function=embeddings,
+        persist_directory=str(settings.vector_store_dir),
+        collection_metadata={"hnsw:space": "cosine"},  # score = 1 - cosine distance
+    )
+
+
+def _model_error(settings: Settings, error: Exception) -> RetrievalError:
+    return RetrievalError(
+        f"Cannot use the embedding model '{settings.embedding_model}' at "
+        f"{settings.ollama_base_url}. Start Ollama and run: ollama pull "
+        f"{settings.embedding_model} ({error})"
+    )
+
+
+def _main() -> None:
+    parser = argparse.ArgumentParser(description="Build or search the admissions index.")
+    parser.add_argument("query", nargs="?", help="question to search for")
+    parser.add_argument("--build", action="store_true", help="(re)build the index")
+    parser.add_argument("--role", default="applicant", choices=[r.value for r in UserRole])
+    parser.add_argument("--docs", default="", help="comma-separated doc_ids to search")
+    parser.add_argument("--min-score", type=float, default=None)
+    args = parser.parse_args()
+
+    if args.build:
+        print(f"Indexed {build_index()} chunks into {load_settings().vector_store_dir}")
+    if args.query:
+        hints = [d.strip() for d in args.docs.split(",") if d.strip()]
+        results = retrieve(args.query, args.role, hints, min_score=args.min_score)
+        if not results:
+            print("No useful documents found.")
+        for chunk in results:
+            info = chunk["metadata"]
+            print(f"{chunk['score']:.3f}  {info['chunk_id']}  {info['section']}  [{info['source_pages']}]")
+    if not args.build and not args.query:
+        parser.print_help()
+
+
+if __name__ == "__main__":
+    _main()
