@@ -2,7 +2,7 @@
 
 Each entry records a decision, the options considered, and the tradeoffs. To change an accepted decision, add a new entry that replaces it rather than editing the old one.
 
-**D1 to D14 were accepted by Mohamed on 2026-12-11, without a full team review.** Any member can reopen one by adding a new entry in a pull request.
+**D1 to D14 were written by Mohamed and approved by all four members on 2026-12-11.** Any member can reopen one by adding a new entry in a pull request.
 
 The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
