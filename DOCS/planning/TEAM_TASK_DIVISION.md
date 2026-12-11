@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 5 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 6, 8 and 11 are ready and can run in parallel.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 6 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 7, 8 and 11 are ready and can run in parallel.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -142,15 +142,17 @@ Implement chunking for the knowledge-base documents with configurable size and o
 
 #### Small tasks and checkpoints
 
-- [ ] Agree with the team on a manageable chunking approach and record the selected settings.
-- [ ] Lead chunk design for the RAG pipeline and implement chunking that keeps each section and table's meaning intact.
-- [ ] Check sample chunks for lost eligibility, deadline, fee, discount, refund, or escalation rules, and for table rows separated from their headers.
-- [ ] Test short documents, missing fields, and chunk-boundary behavior.
-- [ ] Review chunk examples before the full knowledge base is indexed.
+- [x] Agree with the team on a manageable chunking approach and record the selected settings.
+- [x] Lead chunk design for the RAG pipeline and implement chunking that keeps each section and table's meaning intact.
+- [x] Check sample chunks for lost eligibility, deadline, fee, discount, refund, or escalation rules, and for table rows separated from their headers.
+- [x] Test short documents, missing fields, and chunk-boundary behavior.
+- [x] Review chunk examples before the full knowledge base is indexed.
 
 **Checkpoint:** Knowledge-base chunks retain their source metadata and pass the chunking tests.
 
-### 🔴 Task 7: Build embeddings, the vector store, and retrieval
+**Done:** `src/ingestion/chunker.py` is merged (settings: 1000 characters, 150 overlap; 101 sections become 105 chunks). A script check found no lost lines and a header on every table chunk; Seif reviewed sample chunks with AI help. No separate review by another member was done.
+
+### 🟢 Task 7: Build embeddings, the vector store, and retrieval
 
 Build the embedding and vector-store pipeline for the admissions knowledge base.
 
