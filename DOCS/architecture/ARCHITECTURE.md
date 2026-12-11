@@ -202,7 +202,7 @@ Rules for ingestion and chunking:
 - Skip files whose names start with `_` (team notes).
 - A file with missing or invalid front matter is an error, not a silent skip.
 - Chroma metadata must be scalar (string, number, boolean), so lists are joined into one string.
-- Split by `##` section first. Keep a section whole when it fits `CHUNK_SIZE`. Three sections are longer than 1000 characters today: *Bachelor tuition per semester* (`tuition_fees.md`), *Dual degree programs and fees per semester* (`international_programs.md`) and *Cairo branch programs* (`programs.md`). Split them between table rows or list items, and repeat the heading and the table header in every piece so no fee row loses its column names.
+- Split by `##` section first. Keep a section whole when it fits `CHUNK_SIZE`. Two sections are longer than 1000 characters today: *Bachelor tuition per semester* (`tuition_fees.md`) and *Dual degree programs and fees per semester* (`international_programs.md`). Split them between table rows or list items, and repeat the heading and the table header in every piece so no fee row loses its column names.
 - Some sections have no `Source:` line of their own (the three tables in `fee_categories.md` and both sections of `escalation.md`); they inherit the nearest one above, as the table says.
 
 ## 9. Graph input and output (API)

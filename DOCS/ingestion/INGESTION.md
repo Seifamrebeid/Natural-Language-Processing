@@ -1,6 +1,6 @@
 # Knowledge-Base Ingestion
 
-`src/ingestion/loader.py` turns the Markdown files in the knowledge base into LangChain `Document`s, one per section. Splitting long sections into chunks is Task 6.
+`src/ingestion/loader.py` turns the Markdown files in the knowledge base into LangChain `Document`s, one per section. `src/ingestion/chunker.py` then splits long sections into chunks (see [Chunking](#chunking)).
 
 ```python
 from src.ingestion.loader import load_knowledge_base
@@ -45,7 +45,29 @@ All fields are required.
 | `source_pages` | The section's citations joined with `"; "`. A section with none takes the nearest one above it, and is empty if there is none |
 | `needs_confirmation` | `true` if the section says "needs confirmation", asks to confirm something with someone ("confirm ... with" in one sentence), or has a heading starting with "Outdated" |
 
-`chunk_id` and `chunk_index` are added by chunking (Task 6).
+`chunk_id` and `chunk_index` are added by chunking.
+
+## Chunking
+
+```python
+from src.ingestion.chunker import chunk_documents
+
+chunks = chunk_documents(documents)  # uses CHUNK_SIZE and CHUNK_OVERLAP
+```
+
+To print every chunk: `python -m src.ingestion.chunker`.
+
+| Section | What happens |
+|---|---|
+| Fits `CHUNK_SIZE` (1000 characters) | Kept whole, as one chunk |
+| Longer, with a table or list | Split between rows or items. Every piece repeats the heading, the notes around the table or list, and the table header |
+| Longer, plain text | Split at paragraph, line or word breaks with `CHUNK_OVERLAP` (150) characters of overlap, repeating the heading |
+
+Every chunk keeps its section's metadata and gets `chunk_index` (position in its document, from 0) and `chunk_id` (`<doc_id>:<chunk_index>`). The same files and settings give the same IDs.
+
+With the default settings the knowledge base's 101 sections become 105 chunks. Only two sections are split, both fee tables, into three pieces each: *Bachelor tuition per semester* (`tuition_fees.md`) and *Dual degree programs and fees per semester* (`international_programs.md`).
+
+A single table row or list item is never cut, so one longer than `CHUNK_SIZE` makes a longer chunk. None does today.
 
 ## Errors
 
@@ -73,7 +95,7 @@ All 13 files below are in scope, as of knowledge-base commit `57d67dd` (11 Decem
 
 ## Checks and known limits
 
-`tests/test_loader.py` covers representative, empty and malformed input, and loads the real knowledge base. Run it with `pytest`.
+`tests/test_loader.py` covers representative, empty and malformed input, and loads the real knowledge base. `tests/test_chunker.py` covers short sections, missing fields and chunk boundaries, and checks that no line or table header of the real knowledge base is lost. Run them with `pytest`.
 
 - `escalation.md` has no page citations, and the introductions of `campuses.md`, `programs.md` and `tuition_fees.md` have none. Their `source_pages` is empty.
 - `needs_confirmation` matches only the wording above. Other phrasings, such as "check with admissions" or "may be out of date", are not flagged.

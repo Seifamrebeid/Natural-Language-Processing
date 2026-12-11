@@ -85,7 +85,7 @@ The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **Options:** fixed-size character splitting; one chunk per document; section-based.
 
-**Tradeoffs:** Fixed-size splitting is simplest but can cut a fee row away from its column names, which turns a correct number into a wrong answer. One chunk per document is too large for precise retrieval. Section-based splitting needs custom code but keeps each fee with its program, category and source page. Three sections are over 1000 characters today and need the table-aware split.
+**Tradeoffs:** Fixed-size splitting is simplest but can cut a fee row away from its column names, which turns a correct number into a wrong answer. One chunk per document is too large for precise retrieval. Section-based splitting needs custom code but keeps each fee with its program, category and source page. Two sections are over 1000 characters today and need the table-aware split.
 
 ## D10: In-memory checkpointer for development
 
