@@ -4,7 +4,7 @@ An Agentic Retrieval-Augmented Generation (RAG) assistant that answers admission
 
 > **Student project built on official AASTMT admission documents.** The assistant itself is not an official AASTMT service. Confirm any fee, date, or rule with the Academy (19838, www.aast.edu).
 
-> **Project status:** Planning and setup. A draft knowledge base, a dependency file, and the configuration module exist. Ingestion, retrieval, the LangGraph workflow, and the UI are not implemented yet.
+> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, and document ingestion exist. Chunking, retrieval, the LangGraph workflow, and the UI are not implemented yet.
 
 ## Project Scope
 
@@ -30,6 +30,8 @@ The knowledge base is in `data/knowledge_base/`, translated into English from tw
 It also uses an English summary of additional details (study durations, the Aswan branch, campuses, how to apply), compiled from AASTMT pages and not an official document.
 
 The translation was produced with an AI assistant and **checked against the sources with AI assistance, without a separate line-by-line human review**. The Arabic originals are authoritative. Removed conflicts and items needing confirmation are listed in `data/knowledge_base/_NOTES.md`. The team has permission to publish the FAQ content.
+
+How the files are loaded, and the accepted format, is described in [Knowledge-base ingestion](DOCS/ingestion/INGESTION.md).
 
 The Bitext CSV in `data/raw/` belongs to an earlier project idea and is not used.
 
