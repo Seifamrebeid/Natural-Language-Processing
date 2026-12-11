@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 and 2 are finished, and Task 3 is ready. Some Task 2 and Task 4 work was done ahead of order and is merged.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 and 2 are finished. Task 3's design is written and accepted by Mohamed ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)); it finishes when the other members approve it. Some Task 2 and Task 4 work was done ahead of order and is merged.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -90,12 +90,14 @@ The team will review the design before implementation. Record the agreed contrac
 #### Small tasks and checkpoints
 
 - [ ] Lead the design discussion and record decisions the team approves in a decision log (`DOCS/architecture/DECISIONS.md`) that states each decision's tradeoffs.
-- [ ] Design the RAG state, retrieval-to-answer flow, graph routes, and retry cycle; draw the state-schema diagram; and document the graph input/output contract (API documentation).
-- [ ] Define the document metadata and test-case fields needed for retrieval and evaluation, including the `audience` field (customer or internal) that access control filters on.
-- [ ] Define the graph result fields and HITL statuses the interface needs to display.
+- [x] Design the RAG state, retrieval-to-answer flow, graph routes, and retry cycle; draw the state-schema diagram; and document the graph input/output contract (API documentation).
+- [x] Define the document metadata and test-case fields needed for retrieval and evaluation, including the `audience` field (customer or internal) that access control filters on.
+- [x] Define the graph result fields and HITL statuses the interface needs to display.
 - [ ] Review the shared names and approve the workflow diagram before implementation.
 
 **Checkpoint:** All four members approve the interfaces before separate modules are implemented.
+
+**Progress:** the design, decision log (D1 to D14) and `src/schemas.py` are merged. The first and last boxes stay open until the other three members review and approve them.
 
 ### 🔴 Task 4: Set up configuration, dependencies, and project instructions
 

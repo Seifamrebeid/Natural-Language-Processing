@@ -1,22 +1,27 @@
 # Architecture Decision Log
 
-Each entry records a decision, the options considered, and the tradeoffs. Status is **Proposed** until all four members approve it; then change it to **Accepted** with the date. To change an accepted decision, add a new entry that replaces it rather than editing the old one.
+Each entry records a decision, the options considered, and the tradeoffs. To change an accepted decision, add a new entry that replaces it rather than editing the old one.
+
+**D1 to D14 were accepted by Mohamed on 2026-12-11, without a full team review.** Any member can reopen one by adding a new entry in a pull request.
 
 The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | ID | Decision | Status |
 |---|---|---|
-| D1 | One LangGraph state graph with a shared typed state | Proposed |
-| D2 | Keep the original question and a separate search query | Proposed |
-| D3 | Model-based classification with structured output, plus input validation in code | Proposed |
-| D4 | Four routes, with human review as its own route | Proposed |
-| D5 | One evaluator after generation, scoring relevance and groundedness | Proposed |
-| D6 | Retry limit counts refinements; limit reached goes to human review | Proposed |
-| D7 | Escalation cases live in policy, not in retrieval | Proposed |
-| D8 | Access control by `audience` metadata and user role | Proposed |
-| D9 | Section-based chunking that keeps table headers | Proposed |
-| D10 | In-memory checkpointer for development | Proposed |
-| D11 | Shared contracts in one standard-library module | Proposed |
+| D1 | One LangGraph state graph with a shared typed state | Accepted 2026-12-11 |
+| D2 | Keep the original question and a separate search query | Accepted 2026-12-11 |
+| D3 | Model-based classification with structured output, plus input validation in code | Accepted 2026-12-11 |
+| D4 | Four routes, with human review as its own route | Accepted 2026-12-11 |
+| D5 | One evaluator after generation, scoring relevance and groundedness | Accepted 2026-12-11 |
+| D6 | Retry limit counts refinements; limit reached goes to human review | Accepted 2026-12-11 |
+| D7 | Escalation cases live in policy, not in retrieval | Accepted 2026-12-11 |
+| D8 | Access control by `audience` metadata and user role | Accepted 2026-12-11 |
+| D9 | Section-based chunking that keeps table headers | Accepted 2026-12-11 |
+| D10 | In-memory checkpointer for development | Accepted 2026-12-11 |
+| D11 | Shared contracts in one standard-library module | Accepted 2026-12-11 |
+| D12 | Skip generation when retrieval returns nothing | Accepted 2026-12-11 |
+| D13 | Answers citing a "needs confirmation" source go to human review | Accepted 2026-12-11 |
+| D14 | No follow-up questions in the core version | Accepted 2026-12-11 |
 
 ---
 
@@ -54,7 +59,7 @@ The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **Options:** grade the documents before generating (corrective RAG); grade only the answer; grade both in one call.
 
-**Tradeoffs:** One call keeps latency lower on local hardware. Grading documents first would skip generation for clearly bad retrievals, but it adds a model call to every question. Requiring `grounded` separately means a high score can never pass an answer with an unsupported fee. The reason feeds `refine_query`, so the rewrite knows what was missing. Open question 1 in ARCHITECTURE.md asks the team to confirm this.
+**Tradeoffs:** One call keeps latency lower on local hardware. Grading documents first would skip generation for clearly bad retrievals, but it adds a model call to every question. Requiring `grounded` separately means a high score can never pass an answer with an unsupported fee. The reason feeds `refine_query`, so the rewrite knows what was missing. D12 adds a free check in code for the case where retrieval finds nothing.
 
 ## D6: Retry limit counts refinements; limit reached goes to human review
 
@@ -95,3 +100,33 @@ The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 **Options:** Pydantic models; plain strings documented in Markdown; one module of typed definitions.
 
 **Tradeoffs:** `TypedDict` is what LangGraph expects for state and adds no dependency, but it does not validate values at runtime. Structured model outputs (classify, evaluate) still need validation in their nodes. Plain strings would be easy to mistype across four people's modules; with one shared module, a misspelled name such as `Route.RETRIVE` raises an error instead of silently taking the wrong branch, and editors can autocomplete the names.
+
+## D12: Skip generation when retrieval returns nothing
+
+Resolves open question 1: is one evaluator call enough, or should documents be graded before generation?
+
+**Decision:** Keep the single evaluator from D5. Add one check in code, not a model call: when `retrieve` returns no documents, it records a failed `evaluation` with the reason "No documents found for the search query", and the graph skips `generate` and `evaluate` and follows the same retry rule as a failed evaluation.
+
+**Options:** a model call that grades every chunk before generation (corrective RAG); one evaluator only; one evaluator plus the empty-result check.
+
+**Tradeoffs:** Grading each chunk with the model would cost an extra call on every question, which is slow on a laptop running `qwen3:8b`. The empty-result check costs nothing, removes the clearest waste (generating an answer from no evidence), and uses the empty-result outcome Task 7 must build anyway. Retrieved chunks that are present but off-topic are still caught by the evaluator. If Task 14 shows many wrong answers from weak chunks, a grading step can be added later between `retrieve` and `generate` without changing the state.
+
+## D13: Answers citing a "needs confirmation" source go to human review
+
+Resolves open question 2: should such answers go to review, or be delivered with a warning only?
+
+**Decision:** Go to review, with reason `needs_confirmation`. The trigger is a **cited** source (one in `sources`) with `needs_confirmation = true`, not any retrieved chunk. The reviewer usually approves the draft, and the applicant receives it with the warning shown.
+
+**Options:** warning only; review for any retrieved chunk marked "needs confirmation"; review only for cited sources.
+
+**Tradeoffs:** A warning alone is faster for the applicant, but it contradicts the team's own escalation policy (`escalation.md` sends "needs confirmation" questions to a human) and the rule to escalate when evidence is uncertain. Checking every retrieved chunk would send too many questions to review, because several documents contain such notes in sections the answer does not use. Limiting it to cited sources keeps review for answers that really depend on unconfirmed facts, such as the Aswan fee currency or the Engineering study length. It also gives the demo a natural human-review example.
+
+## D14: No follow-up questions in the core version
+
+Resolves open question 3: should follow-ups such as "and in Cairo?" be supported now?
+
+**Decision:** Not in the core version. Each question is answered on its own. Follow-ups stay a Level 2 idea (number 8 in `BEST_PROJECT_TARGET.md`).
+
+**Options:** support them now by adding chat history and a step that rewrites the follow-up into a full question; leave them for later.
+
+**Tradeoffs:** Follow-ups make the assistant feel more natural, but they add a state field, a model call and a new class of test cases before the required features exist. The course does not require them. The design leaves room: a later change can add a `chat_history` field and a `condense_question` node before `classify` on the same `thread_id`, without changing the other nodes. Until then, the UI should tell applicants to ask complete questions.
