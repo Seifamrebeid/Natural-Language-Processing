@@ -1,6 +1,6 @@
 # Architecture and Shared Contracts
 
-> **Status: accepted design (Task 3), 2026-12-11.** Accepted by Mohamed without a full team review; any member can reopen a decision through a pull request. Nothing here is implemented yet. The code version of every name below is in [`src/schemas.py`](../../src/schemas.py), and the reasons are in [DECISIONS.md](DECISIONS.md).
+> **Status: accepted design (Task 3).** Approved by all four members on 2026-12-11; any member can reopen a decision through a pull request. Nothing here is implemented yet. The code version of every name below is in [`src/schemas.py`](../../src/schemas.py), and the reasons are in [DECISIONS.md](DECISIONS.md).
 
 ## 1. Overview
 

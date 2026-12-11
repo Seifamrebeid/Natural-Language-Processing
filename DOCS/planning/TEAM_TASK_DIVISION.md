@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 and 2 are finished. Task 3's design is written and accepted by Mohamed ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)); it finishes when the other members approve it. Tasks 4 and 5 are also finished, ahead of order; they keep their 🔴 marker because Task 3 is still open.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 5 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 6, 8 and 11 are ready and can run in parallel.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -89,17 +89,17 @@ The team will review the design before implementation. Record the agreed contrac
 
 #### Small tasks and checkpoints
 
-- [ ] Lead the design discussion and record decisions the team approves in a decision log (`DOCS/architecture/DECISIONS.md`) that states each decision's tradeoffs.
+- [x] Lead the design discussion and record decisions the team approves in a decision log (`DOCS/architecture/DECISIONS.md`) that states each decision's tradeoffs.
 - [x] Design the RAG state, retrieval-to-answer flow, graph routes, and retry cycle; draw the state-schema diagram; and document the graph input/output contract (API documentation).
 - [x] Define the document metadata and test-case fields needed for retrieval and evaluation, including the `audience` field (customer or internal) that access control filters on.
 - [x] Define the graph result fields and HITL statuses the interface needs to display.
-- [ ] Review the shared names and approve the workflow diagram before implementation.
+- [x] Review the shared names and approve the workflow diagram before implementation.
 
 **Checkpoint:** All four members approve the interfaces before separate modules are implemented.
 
-**Progress:** the design, decision log (D1 to D14) and `src/schemas.py` are merged. The first and last boxes stay open until the other three members review and approve them.
+**Done:** the design, decision log (D1 to D14) and `src/schemas.py` are merged, and all four members approved them on 2026-12-11.
 
-### 🔴 Task 4: Set up configuration, dependencies, and project instructions
+### 🟢 Task 4: Set up configuration, dependencies, and project instructions
 
 The setup work covers:
 
@@ -121,7 +121,7 @@ Review the repository setup, check data and vector-store settings, and check gra
 
 **Checkpoint:** A fresh environment can install the project without committed secrets.
 
-### 🔴 Task 5: Load and clean the documents
+### 🟢 Task 5: Load and clean the documents
 
 Implement loading for the Markdown knowledge-base files, including their front-matter metadata, and skip files starting with `_`. Preserve title, section, version, source type, source pages, and audience for retrieval. Check the document interface and test representative and malformed inputs.
 
@@ -136,7 +136,7 @@ Implement loading for the Markdown knowledge-base files, including their front-m
 
 **Checkpoint:** Loaded documents contain usable text and traceable source metadata.
 
-### 🔴 Task 6: Split documents into searchable chunks
+### 🟢 Task 6: Split documents into searchable chunks
 
 Implement chunking for the knowledge-base documents with configurable size and overlap. Preserve each chunk's source and section, and keep fee tables together with their headings.
 
@@ -174,7 +174,7 @@ Check returned documents against the sample questions and integrate the retrieve
 
 **Checkpoint:** Sample questions return relevant chunks with source metadata.
 
-### 🔴 Task 8: Implement intent routing in LangGraph
+### 🟢 Task 8: Implement intent routing in LangGraph
 
 Implement the conditional graph logic, with the scope and review coordinated across the team. Route requests by intent, complexity (simple single-fact versus multi-part or multi-document), and required data source through these paths:
 
@@ -232,7 +232,7 @@ Review the graph cycle and stop condition, test the displayed retry details, and
 
 **Checkpoint:** The workflow recovers from weak retrieval when possible and always stops at the configured limit.
 
-### 🔴 Task 11: Integrate the LLM client and prompts
+### 🟢 Task 11: Integrate the LLM client and prompts
 
 Implement the shared model client and prompts for routing (if model-assisted), answer generation, evaluation, query refinement, conversation, and out-of-scope handling. API keys must load from environment variables, errors must be understandable, and prompts should require evidence-based answers for retrieved content.
 
