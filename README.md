@@ -52,7 +52,7 @@ flowchart TD
     G --> K[Reviewer decides, graph resumes]
 ```
 
-This is the intended design, not a description of implemented behavior.
+This is the intended design, not a description of implemented behavior. The proposed state, routes, data formats and graph interface are in [Architecture](DOCS/architecture/ARCHITECTURE.md), and their tradeoffs in the [decision log](DOCS/architecture/DECISIONS.md). Both await team approval.
 
 ## Setup
 
@@ -108,6 +108,8 @@ Only measured results are reported.
 
 - [Project instructions](DOCS/instructions/PROJECT_INSTRUCTIONS.md)
 - [Team tasks and checkpoints](DOCS/planning/TEAM_TASK_DIVISION.md)
+- [Architecture and shared contracts](DOCS/architecture/ARCHITECTURE.md) (proposed)
+- [Architecture decision log](DOCS/architecture/DECISIONS.md) (proposed)
 - [Task 1 proposal](DOCS/planning/TASK1_PROPOSAL.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
 
