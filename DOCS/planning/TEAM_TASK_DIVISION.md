@@ -52,8 +52,8 @@ A task counts as finished when all its checkboxes are checked and its checkpoint
 **Subtasks**
 
 - [x] Create the shared GitHub repository, invite everyone, coordinate the domain decision, and open the first issues.
-- [x] Review the project requirements and propose a practical RAG workflow and technical scope ([proposal](TASK1_PROPOSAL.md)).
-- [x] Review the admission documents and propose example applicant questions across their topics ([proposal](TASK1_PROPOSAL.md)).
+- [x] Review the project requirements and propose a practical RAG workflow and technical scope.
+- [x] Review the admission documents and propose example applicant questions across their topics.
 - [x] Create the initial folder structure and `.gitignore`.
 - [x] Agree that the project is a student-built AASTMT admissions assistant for applicants and their families, whose problem is finding accurate answers across admission rules and fees; create personal feature branches.
 
@@ -386,7 +386,6 @@ Agentic-RAG-System/
 │   ├── instructions/
 │   │   └── PROJECT_INSTRUCTIONS.md
 │   ├── planning/
-│   │   ├── TASK1_PROPOSAL.md
 │   │   └── TEAM_TASK_DIVISION.md
 │   ├── requirements/
 │   │   └── Agentic RAG System Project.pdf

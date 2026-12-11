@@ -23,7 +23,12 @@ _FRONT_MATTER = re.compile(r"\A---\n(.*?)\n---[ \t]*(?:\n|\Z)", re.DOTALL)
 _HEADING = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*$")
 # A citation such as "Source: Fee brochure, page 2; Admission FAQ, page 7."
 _SOURCE = re.compile(r"Source:\s*(.+?)\.(?=\s|$)", re.MULTILINE)
-_NEEDS_CONFIRMATION = re.compile(r"needs confirmation|confirm with", re.IGNORECASE)
+# Unconfirmed: "needs confirmation", a request to confirm something with someone
+# ("Confirm them with the finance office"), or a section headed "Outdated ...".
+_NEEDS_CONFIRMATION = re.compile(
+    r"needs confirmation|\bconfirm\b[^.\n]*?\bwith\b|^#{2,6}[ \t]+outdated\b",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 
 class IngestionError(ValueError):

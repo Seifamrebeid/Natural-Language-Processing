@@ -117,7 +117,6 @@ Only measured results are reported.
 - [Architecture and shared contracts](DOCS/architecture/ARCHITECTURE.md)
 - [Architecture decision log](DOCS/architecture/DECISIONS.md)
 - [Security and privacy checklist](DOCS/security/CHECKLIST.md)
-- [Task 1 proposal](DOCS/planning/TASK1_PROPOSAL.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
 
 ## Team

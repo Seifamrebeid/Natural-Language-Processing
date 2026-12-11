@@ -76,6 +76,24 @@ def test_needs_confirmation_is_flagged_per_section(tmp_path: Path) -> None:
     assert flags == [False, False, True]
 
 
+@pytest.mark.parametrize(
+    ("section", "flagged"),
+    [
+        ("## Fees\n\nNeeds confirmation from admissions.", True),
+        ("## Fees\n\nConfirm with the Academy.", True),
+        ("## Fees\n\nConfirm them with the finance office.", True),
+        ("## Fees\n\nConfirm that a program is offered at a campus with the Admission Office.", True),
+        ("## Outdated 2024-2025 fees\n\nOld figures.", True),
+        ("## Fees\n\nThe fee is 100 USD. Pay with a bank card.", False),
+        ("## Links\n\n- Fees page (2024-2025, outdated): https://example.com", False),
+    ],
+)
+def test_unconfirmed_wording(tmp_path: Path, section: str, flagged: bool) -> None:
+    (document,) = load_document(write(tmp_path, body=section))
+
+    assert document.metadata["needs_confirmation"] is flagged
+
+
 def test_bom_and_windows_line_endings(tmp_path: Path) -> None:
     path = write(tmp_path)
     path.write_bytes(b"\xef\xbb\xbf" + path.read_text(encoding="utf-8").replace("\n", "\r\n").encode())
