@@ -16,6 +16,7 @@ class Settings:
     embedding_model: str
     knowledge_base_dir: Path
     vector_store_dir: Path
+    sample_queries_path: Path
     chunk_size: int
     chunk_overlap: int
     top_k: int
@@ -43,6 +44,8 @@ def load_settings() -> Settings:
         embedding_model=os.getenv("EMBEDDING_MODEL", "nomic-embed-text"),
         knowledge_base_dir=PROJECT_ROOT / os.getenv("KNOWLEDGE_BASE_DIR", "data/knowledge_base"),
         vector_store_dir=PROJECT_ROOT / os.getenv("VECTOR_STORE_DIR", "vectorstore"),
+        sample_queries_path=PROJECT_ROOT
+        / os.getenv("SAMPLE_QUERIES_PATH", "data/sample_queries.json"),
         chunk_size=int(os.getenv("CHUNK_SIZE", "1000")),
         chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "150")),
         top_k=int(os.getenv("TOP_K", "4")),
