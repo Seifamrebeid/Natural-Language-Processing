@@ -43,7 +43,7 @@ All fields are required.
 | `file_name` | For example `tuition_fees.md` |
 | `section` | Heading path, for example `Tuition Fees 2026-2027 > Other fees` |
 | `source_pages` | The section's citations joined with `"; "`. A section with none takes the nearest one above it, and is empty if there is none |
-| `needs_confirmation` | `true` if the section says "needs confirmation" or "confirm with" |
+| `needs_confirmation` | `true` if the section says "needs confirmation", asks to confirm something with someone ("confirm ... with" in one sentence), or has a heading starting with "Outdated" |
 
 `chunk_id` and `chunk_index` are added by chunking (Task 6).
 
@@ -76,6 +76,6 @@ All 13 files below are in scope, as of knowledge-base commit `57d67dd` (11 Decem
 `tests/test_loader.py` covers representative, empty and malformed input, and loads the real knowledge base. Run it with `pytest`.
 
 - `escalation.md` has no page citations, and the introductions of `campuses.md`, `programs.md` and `tuition_fees.md` have none. Their `source_pages` is empty.
-- `needs_confirmation` matches only the two phrases above. Wording such as "Confirm them with the Admission Office" is not flagged.
+- `needs_confirmation` matches only the wording above. Other phrasings, such as "check with admissions" or "may be out of date", are not flagged.
 - Nothing filters on `audience` yet; retrieval must do that (Task 7).
 - The loader does not check whether the content matches the original PDFs (Task 2 covers that).
