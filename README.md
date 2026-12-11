@@ -54,7 +54,7 @@ flowchart TD
     G --> K[Reviewer decides, graph resumes]
 ```
 
-This is the intended design, not a description of implemented behavior. The state, routes, data formats and graph interface are in [Architecture](DOCS/architecture/ARCHITECTURE.md), and their tradeoffs in the [decision log](DOCS/architecture/DECISIONS.md). They were accepted on 2026-12-11; the team can still reopen any decision.
+This is the intended design, not a description of implemented behavior. The state, routes, data formats and graph interface are in [Architecture](DOCS/architecture/ARCHITECTURE.md), and their tradeoffs in the [decision log](DOCS/architecture/DECISIONS.md). The team approved them on 2026-12-11.
 
 ## Setup
 
