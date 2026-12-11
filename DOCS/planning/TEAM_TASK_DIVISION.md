@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 6 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 7, 8 and 11 are ready and can run in parallel.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 7 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 8 and 11 are ready and can run in parallel.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -168,13 +168,15 @@ Check returned documents against the sample questions and integrate the retrieve
 
 #### Small tasks and checkpoints
 
-- [ ] Review the model and storage choices and confirm the team can run them with its available resources.
-- [ ] Review the embedding and retriever interface for graph integration; compare results for applicant questions against the knowledge base.
-- [ ] Prepare labeled test questions and check that retrieved documents support the expected answer.
-- [ ] Configure embedding settings, persist the index, and handle empty-result responses.
-- [ ] Test index creation and retrieval before connecting the full graph.
+- [x] Review the model and storage choices and confirm the team can run them with its available resources.
+- [x] Review the embedding and retriever interface for graph integration; compare results for applicant questions against the knowledge base.
+- [x] Prepare labeled test questions and check that retrieved documents support the expected answer.
+- [x] Configure embedding settings, persist the index, and handle empty-result responses.
+- [x] Test index creation and retrieval before connecting the full graph.
 
 **Checkpoint:** Sample questions return relevant chunks with source metadata.
+
+**Done:** `src/retrieval/store.py` is merged ([details](../retrieval/RETRIEVAL.md)). With the real `nomic-embed-text` model, 13 of 13 labelled questions found their document in the top 4 and 5 off-topic questions returned nothing; the questions and the 0.62 cut-off were written and tuned by the same person, so this is a development result. Seif checked sample searches; no other member reviewed them.
 
 ### 🟢 Task 8: Implement intent routing in LangGraph
 
