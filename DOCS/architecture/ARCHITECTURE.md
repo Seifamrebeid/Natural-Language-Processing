@@ -1,6 +1,6 @@
 # Architecture and Shared Contracts
 
-> **Status: proposed for team review (Task 3).** Nothing here is implemented yet. The checkpoint needs all four members to approve before separate modules are built. The code version of every name below is in [`src/schemas.py`](../../src/schemas.py), and the reasons are in [DECISIONS.md](DECISIONS.md).
+> **Status: accepted design (Task 3), 2026-12-11.** Accepted by Mohamed without a full team review; any member can reopen a decision through a pull request. Nothing here is implemented yet. The code version of every name below is in [`src/schemas.py`](../../src/schemas.py), and the reasons are in [DECISIONS.md](DECISIONS.md).
 
 ## 1. Overview
 
@@ -33,13 +33,15 @@ flowchart TD
     C -->|route = out_of_scope| O
     C -->|route = human_review| H{{human_review<br/>interrupt}}
 
-    R --> G[generate]
+    R -->|documents found| G[generate]
+    R -->|no documents, retry_count < MAX_RETRIES| RQ
+    R -->|no documents, retry limit reached| H
     G --> E[evaluate]
     E -->|passed| F[finalize]
     E -->|failed, retry_count < MAX_RETRIES| RQ[refine_query]
     RQ -->|retry_count + 1| R
     E -->|failed, retry limit reached| H
-    E -->|passed but needs confirmation| H
+    E -->|passed, a cited source needs confirmation| H
 
     H -->|approve / edit / reject| F
     H -->|clarify| WAIT([Wait for applicant reply]) --> C
@@ -49,7 +51,7 @@ flowchart TD
     F --> END([GraphResult to UI])
 ```
 
-**Loops:** `retrieve → generate → evaluate → refine_query → retrieve` (bounded by `MAX_RETRIES`), and `human_review → clarify → classify` (bounded because each clarification needs a new applicant reply).
+**Loops:** `retrieve → generate → evaluate → refine_query → retrieve`, and the shorter `retrieve → refine_query → retrieve` when nothing is found (both bounded by `MAX_RETRIES`), and `human_review → clarify → classify` (bounded because each clarification needs a new applicant reply).
 
 **Interrupt point:** inside `human_review`, which calls LangGraph's `interrupt()`. The checkpointer saves the state under the conversation's `thread_id`, and the graph resumes with `Command(resume=ReviewDecision)`.
 
@@ -59,7 +61,7 @@ flowchart TD
 |---|---|---|---|
 | `validate_input` | `question` | `status = invalid_input` on failure | No |
 | `classify` | `question` | `intent`, `complexity`, `data_source`, `route`, `doc_hints`, `search_query` | Yes (structured output) |
-| `retrieve` | `search_query`, `user_role`, `doc_hints` | `documents` | Embeddings only |
+| `retrieve` | `search_query`, `user_role`, `doc_hints` | `documents`; when empty, also a failed `evaluation` with reason "No documents found for the search query" | Embeddings only |
 | `generate` | `question`, `documents` | `draft_answer`, `sources`, `warnings` | Yes |
 | `evaluate` | `question`, `documents`, `draft_answer` | `evaluation` | Yes (structured output) |
 | `refine_query` | `question`, `search_query`, `evaluation.reason` | `search_query`, `retry_count + 1`, `refined_queries` | Yes |
@@ -76,7 +78,8 @@ Every node also appends one `Step` (node name, short summary, duration) to `hist
 |---|---|---|
 | `validate_input` | `after_validation` | `status == invalid_input` → `out_of_scope_reply`; else `classify` |
 | `classify` | `route_question` | Follows `route`: `retrieve`, `converse`, `out_of_scope`, `human_review` |
-| `evaluate` | `after_evaluation` | Passed and no "needs confirmation" source → `finalize`. Passed but a source needs confirmation → `human_review` (reason `needs_confirmation`). Failed and `retry_count < MAX_RETRIES` → `refine_query`. Failed at the limit → `human_review` (reason `insufficient_evidence`) |
+| `retrieve` | `after_retrieval` | Documents found → `generate`. None found → the same retry rule as a failed evaluation: `refine_query` while `retry_count < MAX_RETRIES`, otherwise `human_review` (reason `insufficient_evidence`) |
+| `evaluate` | `after_evaluation` | Passed and no "needs confirmation" source → `finalize`. Passed but a **cited** source (in `sources`) has `needs_confirmation` → `human_review` (reason `needs_confirmation`). Failed and `retry_count < MAX_RETRIES` → `refine_query`. Failed at the limit → `human_review` (reason `insufficient_evidence`) |
 | `human_review` | `after_review` | `clarify` → wait for applicant, then `classify`; any other action → `finalize` |
 
 With the default `MAX_RETRIES = 2`, a question gets at most **3 retrievals** (the first try and two refinements).
@@ -257,8 +260,8 @@ This shows the expected shape only; it is not a real system output.
 |---|---|---|
 | Complaint, exception request, one person's eligibility | `complaint`, `exception_request`, `individual_eligibility` | `classify` |
 | A case listed in `escalation.md` (for example discount calculation, transfer equivalency) | `staff_referral` | `classify` |
-| Retry limit reached without a passing answer | `insufficient_evidence` | `evaluate` edge |
-| Passing answer built on a "needs confirmation" source | `needs_confirmation` | `evaluate` edge |
+| Retry limit reached without a passing answer, or with no documents found | `insufficient_evidence` | `retrieve` or `evaluate` edge |
+| Passing answer that cites a "needs confirmation" source | `needs_confirmation` | `evaluate` edge |
 
 Reviewer actions:
 
@@ -295,8 +298,10 @@ Development uses LangGraph's in-memory checkpointer. A paused review is lost whe
 | `split` | `dev` (used while tuning) or `held_out` (kept unseen until the final run) |
 | `notes` | Anything a reviewer should know |
 
-## 13. Open questions for the team
+## 13. Resolved questions
 
-1. Is one evaluator call (relevance and groundedness together) enough, or do we want a separate document-grading step before generation? See D5.
-2. Should a passing answer built on a "needs confirmation" source go to review (current proposal), or be delivered with a warning only?
-3. Should follow-up questions ("and in Cairo?") be supported now, or later as a Level 2 idea?
+| Question | Decision |
+|---|---|
+| One evaluator call, or grade documents before generating? | One evaluator, plus a free code check that skips generation when retrieval finds nothing ([D12](DECISIONS.md#d12-skip-generation-when-retrieval-returns-nothing)) |
+| Answers built on a "needs confirmation" source: review or warning only? | Review, but only when a **cited** source needs confirmation ([D13](DECISIONS.md#d13-answers-citing-a-needs-confirmation-source-go-to-human-review)) |
+| Follow-up questions ("and in Cairo?") now or later? | Later, as a Level 2 idea; each question is answered on its own ([D14](DECISIONS.md#d14-no-follow-up-questions-in-the-core-version)) |
