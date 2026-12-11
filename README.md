@@ -4,7 +4,7 @@ An Agentic Retrieval-Augmented Generation (RAG) assistant that answers admission
 
 > **Student project built on official AASTMT admission documents.** The assistant itself is not an official AASTMT service. Confirm any fee, date, or rule with the Academy (19838, www.aast.edu).
 
-> **Project status:** Planning and setup. A draft knowledge base, a dependency file, and the configuration module exist. Ingestion, retrieval, the LangGraph workflow, and the UI are not implemented yet.
+> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, and document ingestion exist. Chunking, retrieval, the LangGraph workflow, and the UI are not implemented yet.
 
 ## Project Scope
 
@@ -30,6 +30,8 @@ The knowledge base is in `data/knowledge_base/`, translated into English from tw
 It also uses an English summary of additional details (study durations, the Aswan branch, campuses, how to apply), compiled from AASTMT pages and not an official document.
 
 The translation was produced with an AI assistant and **checked against the sources with AI assistance, without a separate line-by-line human review**. The Arabic originals are authoritative. Removed conflicts and items needing confirmation are listed in `data/knowledge_base/_NOTES.md`. The team has permission to publish the FAQ content.
+
+How the files are loaded, and the accepted format, is described in [Knowledge-base ingestion](DOCS/ingestion/INGESTION.md).
 
 The Bitext CSV in `data/raw/` belongs to an earlier project idea and is not used.
 
@@ -60,12 +62,15 @@ Requirements: [Miniconda](https://docs.conda.io/en/latest/miniconda.html) and [O
 
 ```bash
 conda create -n admissions-rag python=3.11
+conda env config vars set -n admissions-rag PYTHONNOUSERSITE=1
 conda activate admissions-rag
 pip install -r requirements.txt
 ollama pull qwen3:8b
 ollama pull nomic-embed-text
 cp .env.example .env
 ```
+
+`PYTHONNOUSERSITE=1` stops the environment from using packages installed in your user folder. Without it, `pip` can skip a requirement that is already there and leave the environment incomplete.
 
 ### Environment Variables
 
@@ -76,6 +81,7 @@ cp .env.example .env
 | `EMBEDDING_MODEL` | `nomic-embed-text` | Embedding model |
 | `KNOWLEDGE_BASE_DIR` | `data/knowledge_base` | Source documents |
 | `VECTOR_STORE_DIR` | `vectorstore` | Generated index (not committed) |
+| `SAMPLE_QUERIES_PATH` | `data/sample_queries.json` | Labeled test questions |
 | `CHUNK_SIZE`, `CHUNK_OVERLAP` | `1000`, `150` | Chunking, in characters |
 | `TOP_K` | `4` | Chunks retrieved per search |
 | `QUALITY_THRESHOLD` | `0.7` | Minimum evaluation score |
@@ -110,6 +116,7 @@ Only measured results are reported.
 - [Team tasks and checkpoints](DOCS/planning/TEAM_TASK_DIVISION.md)
 - [Architecture and shared contracts](DOCS/architecture/ARCHITECTURE.md)
 - [Architecture decision log](DOCS/architecture/DECISIONS.md)
+- [Security and privacy checklist](DOCS/security/CHECKLIST.md)
 - [Task 1 proposal](DOCS/planning/TASK1_PROPOSAL.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
 

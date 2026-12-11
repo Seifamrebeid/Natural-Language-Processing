@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 and 2 are finished. Task 3's design is written and accepted by Mohamed ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)); it finishes when the other members approve it. Some Task 2 and Task 4 work was done ahead of order and is merged.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 and 2 are finished. Task 3's design is written and accepted by Mohamed ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)); it finishes when the other members approve it. Tasks 4 and 5 are also finished, ahead of order; they keep their 🔴 marker because Task 3 is still open.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -113,11 +113,11 @@ Review the repository setup, check data and vector-store settings, and check gra
 
 #### Small tasks and checkpoints
 
-- [ ] Create task branches and review repository setup and secret-handling rules. Write the security and privacy checklist from `PROJECT_INSTRUCTIONS.md` (input limits, prompt-injection rules, role-based access, log masking, synthetic-data-only rule) so later tasks can check against it.
-- [ ] List and verify the LangChain, LangGraph, embedding, and vector-store dependencies needed for the RAG workflow.
-- [ ] Specify knowledge-base and test-case path settings needed by ingestion and evaluation.
+- [x] Create task branches and review repository setup and secret-handling rules. Write the security and privacy checklist from `PROJECT_INSTRUCTIONS.md` (input limits, prompt-injection rules, role-based access, log masking, synthetic-data-only rule) so later tasks can check against it ([checklist](../security/CHECKLIST.md)).
+- [x] List and verify the LangChain, LangGraph, embedding, and vector-store dependencies needed for the RAG workflow.
+- [x] Specify knowledge-base and test-case path settings needed by ingestion and evaluation.
 - [x] Add dependencies, `.env.example`, central configuration, and initial setup instructions.
-- [ ] Install the project in a clean environment and report setup problems.
+- [x] Install the project in a clean environment and report setup problems.
 
 **Checkpoint:** A fresh environment can install the project without committed secrets.
 
@@ -127,12 +127,12 @@ Implement loading for the Markdown knowledge-base files, including their front-m
 
 #### Small tasks and checkpoints
 
-- [ ] Confirm which knowledge-base documents are in scope and record their version/date so the team can reproduce tests.
-- [ ] Define the text and metadata format the loader must pass into the RAG pipeline.
-- [ ] Load the knowledge-base files, preserving their metadata.
-- [ ] Document the accepted ingestion format and metadata (ingestion documentation).
-- [ ] Test the loader with empty, malformed, and representative documents, including missing metadata.
-- [ ] Review loaded documents and verify that source, version, and audience metadata remain attached.
+- [x] Confirm which knowledge-base documents are in scope and record their version/date so the team can reproduce tests.
+- [x] Define the text and metadata format the loader must pass into the RAG pipeline.
+- [x] Load the knowledge-base files, preserving their metadata.
+- [x] Document the accepted ingestion format and metadata (ingestion documentation).
+- [x] Test the loader with empty, malformed, and representative documents, including missing metadata.
+- [x] Review loaded documents and verify that source, version, and audience metadata remain attached.
 
 **Checkpoint:** Loaded documents contain usable text and traceable source metadata.
 
