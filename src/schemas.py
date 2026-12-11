@@ -155,7 +155,7 @@ class ChunkMetadata(TypedDict):
     audience: str  # Audience value; the access filter uses it
     language: str  # "en"
     file_name: str  # e.g. "tuition_fees.md"
-    needs_confirmation: bool  # the section says "needs confirmation" or "confirm with"
+    needs_confirmation: bool  # the section is unconfirmed or outdated; see INGESTION.md
 
 
 class RetrievedChunk(TypedDict):
