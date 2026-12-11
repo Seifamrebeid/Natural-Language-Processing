@@ -195,7 +195,7 @@ Ingestion (Task 5) turns each knowledge-base file into LangChain `Document`s; ch
 | `section` | Markdown heading path | `Tuition Fees 2026-2027 > Other fees` |
 | `source_pages` | the section's `Source:` line; if it has none, the nearest one above it | `Fee brochure, pages 4 and 5` |
 | `file_name` | file | `tuition_fees.md` |
-| `needs_confirmation` | the section contains "needs confirmation" or "confirm with" | `true` |
+| `needs_confirmation` | the section says "needs confirmation" or "confirm ... with", or is headed "Outdated ..." | `true` |
 
 Rules for ingestion and chunking:
 
