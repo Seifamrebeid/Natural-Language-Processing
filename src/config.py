@@ -20,6 +20,7 @@ class Settings:
     chunk_size: int
     chunk_overlap: int
     top_k: int
+    retrieval_min_score: float
     quality_threshold: float
     max_retries: int
     max_query_chars: int
@@ -29,6 +30,8 @@ class Settings:
             raise ValueError("CHUNK_OVERLAP must be at least 0 and smaller than CHUNK_SIZE")
         if self.top_k < 1 or self.max_query_chars < 1:
             raise ValueError("TOP_K and MAX_QUERY_CHARS must be at least 1")
+        if not 0 <= self.retrieval_min_score <= 1:
+            raise ValueError("RETRIEVAL_MIN_SCORE must be between 0 and 1")
         if not 0 <= self.quality_threshold <= 1:
             raise ValueError("QUALITY_THRESHOLD must be between 0 and 1")
         if self.max_retries < 0:
@@ -49,6 +52,7 @@ def load_settings() -> Settings:
         chunk_size=int(os.getenv("CHUNK_SIZE", "1000")),
         chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "150")),
         top_k=int(os.getenv("TOP_K", "4")),
+        retrieval_min_score=float(os.getenv("RETRIEVAL_MIN_SCORE", "0.62")),
         quality_threshold=float(os.getenv("QUALITY_THRESHOLD", "0.7")),
         max_retries=int(os.getenv("MAX_RETRIES", "2")),
         max_query_chars=int(os.getenv("MAX_QUERY_CHARS", "1000")),
