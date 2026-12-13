@@ -1,0 +1,100 @@
+"""Nodes for the retrieval branch: retrieve, generate (Task 9), evaluate and
+refine_query (Task 10)."""
+
+import re
+import time
+from collections.abc import Callable
+
+from langchain_core.language_models import BaseChatModel
+
+from src.llm.client import ask, ask_json
+from src.nodes.routing import step
+from src.prompts import templates
+from src.schemas import Evaluation, GraphState, Node, RetrievedChunk, SourceRef
+
+# retrieve(query, user_role, doc_hints) -> chunks; src.retrieval.store.retrieve fits.
+Retriever = Callable[..., list[RetrievedChunk]]
+
+NO_DOCUMENTS = "No documents found for the search query"
+
+
+def retrieve_documents(state: GraphState, retriever: Retriever) -> dict:
+    started = time.perf_counter()
+    # The audience filter is applied inside the retriever, by user_role (decision D8).
+    documents = retriever(state["search_query"], state["user_role"], state["doc_hints"])
+    update: dict = {
+        "documents": documents,
+        "history": step(Node.RETRIEVE, f"{len(documents)} chunks for '{state['search_query']}'", started),
+    }
+    if not documents:
+        # Decision D12: skip generate and evaluate, record a failed evaluation.
+        update["evaluation"] = Evaluation(
+            score=0.0, retrieval_relevant=False, grounded=False, passed=False, reason=NO_DOCUMENTS
+        )
+    return update
+
+
+def generate(state: GraphState, llm: BaseChatModel) -> dict:
+    started = time.perf_counter()
+    documents = state["documents"]
+    user = f"<question>\n{state['question']}\n</question>\n\n{templates.documents_block(documents)}"
+    answer = ask(llm, templates.GENERATE, user)
+
+    # Sources are the chunks the answer cites as [n]; if it cites none, all of them.
+    cited = {int(n) for n in re.findall(r"\[(\d+)\]", answer) if 1 <= int(n) <= len(documents)}
+    used = [documents[n - 1] for n in sorted(cited)] or documents
+    sources: list[SourceRef] = []
+    for chunk in used:
+        info = chunk["metadata"]
+        source = SourceRef(
+            doc_id=info["doc_id"], title=info["title"], section=info["section"],
+            source_pages=info["source_pages"], version=info["version"],
+            needs_confirmation=bool(info["needs_confirmation"]),
+        )
+        if source not in sources:
+            sources.append(source)
+    warnings = [f"Needs confirmation: {s['title']} > {s['section']}" for s in sources if s["needs_confirmation"]]
+    return {
+        "draft_answer": answer,
+        "sources": sources,
+        "warnings": warnings,
+        "history": step(Node.GENERATE, f"{len(sources)} sources cited", started),
+    }
+
+
+def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
+    started = time.perf_counter()
+    user = (
+        f"<question>\n{state['question']}\n</question>\n\n"
+        f"{templates.documents_block(state['documents'])}\n\n"
+        f"<answer>\n{state['draft_answer']}\n</answer>"
+    )
+    reply = ask_json(llm, templates.EVALUATE, user)
+    score = min(max(float(reply.get("score", 0)), 0.0), 1.0)
+    grounded = bool(reply.get("grounded", False))
+    evaluation = Evaluation(
+        score=score,
+        retrieval_relevant=bool(reply.get("retrieval_relevant", False)),
+        grounded=grounded,
+        passed=score >= threshold and grounded,  # decision D5
+        reason=str(reply.get("reason", "")),
+    )
+    summary = f"score={score:.2f}, passed={evaluation['passed']}"
+    return {"evaluation": evaluation, "history": step(Node.EVALUATE, summary, started)}
+
+
+def refine_query(state: GraphState, llm: BaseChatModel) -> dict:
+    started = time.perf_counter()
+    reason = state["evaluation"]["reason"] if state["evaluation"] else ""
+    user = (
+        f"<question>\n{state['question']}\n</question>\n"
+        f"Last search query: {state['search_query']}\n"
+        f"Why it failed: {reason}"
+    )
+    new_query = ask(llm, templates.REFINE, user).splitlines()[0].strip() or state["question"]
+    return {
+        "search_query": new_query,
+        "retry_count": state["retry_count"] + 1,
+        "refined_queries": [new_query],
+        "history": step(Node.REFINE_QUERY, f"retry {state['retry_count'] + 1}: '{new_query}'", started),
+    }
