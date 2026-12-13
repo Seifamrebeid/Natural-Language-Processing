@@ -4,7 +4,7 @@ An Agentic Retrieval-Augmented Generation (RAG) assistant that answers admission
 
 > **Student project built on official AASTMT admission documents.** The assistant itself is not an official AASTMT service. Confirm any fee, date, or rule with the Academy (19838, www.aast.edu).
 
-> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow, the model client and the UI are not implemented yet.
+> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow (routing, retrieval to answer, evaluation and retries) and the model client exist and are tested with a stand-in model ([details](DOCS/graph/GRAPH.md)). Human-review pause/resume and the UI are not implemented yet.
 
 ## Project Scope
 
@@ -91,7 +91,11 @@ cp .env.example .env
 
 ## Running the Application
 
-There is no application entry point yet. A run command will be added when it exists.
+There is no UI yet. To ask the graph one question from the command line (Ollama running, index built):
+
+```bash
+python -m src.graph.workflow "How much is Law per semester?"
+```
 
 To build the search index and try a question (Ollama must be running):
 
