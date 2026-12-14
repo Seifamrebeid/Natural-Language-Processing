@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 is in progress: pause and resume are built and tested, and the team accepted the review policy on 2026-12-14; Ahmed will run the real-model acceptance check, and the UI actions wait for Task 13. Task 13 has started: the FastAPI layer is built and tested; the React app is next.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 is in progress: pause and resume are built and tested, and the team accepted the review policy on 2026-12-14; Ahmed will run the real-model acceptance check, and the UI actions wait for Task 13. Task 13 has started: the FastAPI layer and the React app are built and tested; the real-model demo through the UI and the team's approval of D17 and D18 are open. Task 14 has started ahead of its prerequisites: the held-out test set, the measuring script and the method page ([EVALUATION.md](../evaluation/EVALUATION.md)) are built and tested with a stand-in model; no real-model results exist yet, and Ahmed will make the first run.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -405,7 +405,7 @@ Agentic-RAG-System/
 │       └── final_report.pdf
 ├── results/
 │   ├── screenshots/
-│   └── evaluation_results.csv
+│   └── evaluation/          # one folder per run: run.json, cases.csv, summary.md
 ├── src/
 │   ├── config.py
 │   ├── schemas.py

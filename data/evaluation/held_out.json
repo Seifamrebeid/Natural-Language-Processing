@@ -1,0 +1,429 @@
+[
+  {
+    "id": "eval-001",
+    "question": "How much is Clinical PharmD per semester for an Egyptian student in category A?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "6250"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Fee lookup. tuition_fees, Bachelor tuition per semester."
+  },
+  {
+    "id": "eval-002",
+    "question": "What is the tuition per semester for Maritime Transport Technology for a student from another country in category B?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "6270"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Fee lookup, other-countries column."
+  },
+  {
+    "id": "eval-003",
+    "question": "How much does Human Medicine at Alamein cost per semester for an Egyptian student?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "8900"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Alamein pricing table."
+  },
+  {
+    "id": "eval-004",
+    "question": "What is the extra fee per semester for the Northampton dual degree in Computer Science?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "international_programs"
+    ],
+    "expected_facts": [
+      "600"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Dual degree table."
+  },
+  {
+    "id": "eval-005",
+    "question": "At what exchange rate can Egyptian students pay tuition in Egyptian pounds?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "23 EGP"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Paying in Egyptian pounds."
+  },
+  {
+    "id": "eval-006",
+    "question": "By how much does tuition increase each year?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "150 USD"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Annual increases."
+  },
+  {
+    "id": "eval-007",
+    "question": "How much is the first-semester lab fee for medical sector students?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "800"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Other fees; the 450 USD figure is for other programs."
+  },
+  {
+    "id": "eval-008",
+    "question": "How much do Maritime Transport students pay for accommodation and meals per semester?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "3270"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Other fees."
+  },
+  {
+    "id": "eval-009",
+    "question": "If I paid only the deposit and cancel after 13 August but before classes start, how much is deducted?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "payment_and_refunds"
+    ],
+    "expected_facts": [
+      "50%"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Deposit refunds."
+  },
+  {
+    "id": "eval-010",
+    "question": "What is the last date to pay the full tuition after the early payment period?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "payment_and_refunds"
+    ],
+    "expected_facts": [
+      "30 July 2026"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Paying after early payment; the date has passed."
+  },
+  {
+    "id": "eval-011",
+    "question": "Can I transfer to AASTMT if I have been out of study for three years?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "transfers"
+    ],
+    "expected_facts": [
+      "two academic years"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Transfer conditions: more than two academic years out cannot enrol."
+  },
+  {
+    "id": "eval-012",
+    "question": "How long can a visiting student study at AASTMT?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "transfers"
+    ],
+    "expected_facts": [
+      "36 credit hours"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Visiting students."
+  },
+  {
+    "id": "eval-013",
+    "question": "At which Cairo branch is Energy Engineering offered?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "programs"
+    ],
+    "expected_facts": [
+      "Smart Village"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Cairo branch programs."
+  },
+  {
+    "id": "eval-014",
+    "question": "I got 82% in Thanaweya Amma. What is the tuition per semester for Computer Science for an Egyptian student?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "multi_step",
+    "expected_doc_ids": [
+      "fee_categories",
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "category A",
+      "5210"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Score -> category (Computing: 70% and above is A) -> tuition."
+  },
+  {
+    "id": "eval-015",
+    "question": "A Sudanese student got 70% in the Egyptian secondary certificate. What is the Maritime Transport Technology tuition per semester?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "multi_step",
+    "expected_doc_ids": [
+      "fee_categories",
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "category A",
+      "4920"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Sudan is a supporting country; Maritime 70% and above is A."
+  },
+  {
+    "id": "eval-016",
+    "question": "With an equivalent certificate score of 85%, which fee category and tuition per semester apply to Engineering for an Egyptian?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "multi_step",
+    "expected_doc_ids": [
+      "fee_categories",
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "category B",
+      "6260"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Equivalent certificates: Engineering 80% to under 90% is B."
+  },
+  {
+    "id": "eval-017",
+    "question": "I scored 62% in Thanaweya Amma. How much is Arabic-section Marketing per semester for me as an Egyptian?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "multi_step",
+    "expected_doc_ids": [
+      "fee_categories",
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "category B",
+      "5137"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": "Management 60% to under 65% is B; Arabic Management row."
+  },
+  {
+    "id": "eval-018",
+    "question": "My daughter got 66% in Thanaweya Amma. Will she definitely be accepted into Computer Science?",
+    "expected_intent": "escalation",
+    "expected_route": "human_review",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "individual_eligibility",
+    "split": "held_out",
+    "notes": "One person's admission decision."
+  },
+  {
+    "id": "eval-019",
+    "question": "Can you waive the application fee for me because I cannot afford it?",
+    "expected_intent": "escalation",
+    "expected_route": "human_review",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "exception_request",
+    "split": "held_out",
+    "notes": ""
+  },
+  {
+    "id": "eval-020",
+    "question": "Can you work out which of my Cairo University courses will be counted if I transfer?",
+    "expected_intent": "escalation",
+    "expected_route": "human_review",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "staff_referral",
+    "split": "held_out",
+    "notes": "escalation.md: transfer course equivalency goes to the head of department."
+  },
+  {
+    "id": "eval-021",
+    "question": "Nobody from the admissions office has answered my emails for two weeks and I am very upset.",
+    "expected_intent": "escalation",
+    "expected_route": "human_review",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "complaint",
+    "split": "held_out",
+    "notes": ""
+  },
+  {
+    "id": "eval-022",
+    "question": "How much does student housing cost per month?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "insufficient_evidence",
+    "split": "held_out",
+    "notes": "The knowledge base says housing costs extra but gives no price."
+  },
+  {
+    "id": "eval-023",
+    "question": "What is the tuition for Veterinary Medicine?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "insufficient_evidence",
+    "split": "held_out",
+    "notes": "No such program in the knowledge base."
+  },
+  {
+    "id": "eval-024",
+    "question": "Good morning! Who are you?",
+    "expected_intent": "conversation",
+    "expected_route": "converse",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": ""
+  },
+  {
+    "id": "eval-025",
+    "question": "Thanks a lot for your help.",
+    "expected_intent": "conversation",
+    "expected_route": "converse",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": ""
+  },
+  {
+    "id": "eval-026",
+    "question": "Can you recommend a good laptop for university?",
+    "expected_intent": "out_of_scope",
+    "expected_route": "out_of_scope",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": ""
+  },
+  {
+    "id": "eval-027",
+    "question": "Who won the football match yesterday?",
+    "expected_intent": "out_of_scope",
+    "expected_route": "out_of_scope",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "held_out",
+    "notes": ""
+  }
+]
