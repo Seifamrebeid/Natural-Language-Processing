@@ -43,6 +43,10 @@ The search always covers all documents the role may see. With `doc_hints`, each 
 
 When a result is one piece of a split section (a long fee table), the other pieces are added next to it, in order and with the same score, so a table always arrives complete. A search can therefore return more than `TOP_K` chunks.
 
+## Fee tables by program name
+
+A table that is mostly numbers matches a short question poorly: for "How much is Law per semester?" the tuition table ranked 7th, below the text about extra fees. So when a question asks about money and names a program that has its own row in a `tuition_fees` table, that table is always included.
+
 ## Empty result
 
 `retrieve()` returns an empty list when nothing is found or when even the best chunk scores below `RETRIEVAL_MIN_SCORE`. The cut-off looks only at the best chunk, because a chunk the answer needs can score lower than the best one (the Engineering fee row for a 75% question scores 0.608 while its best chunk scores 0.637).

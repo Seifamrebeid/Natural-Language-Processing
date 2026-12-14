@@ -125,6 +125,18 @@ def test_pieces_of_a_split_section_come_together(settings: Settings) -> None:
     assert [c["metadata"]["chunk_id"] for c in results] == ["tuition:0", "tuition:1"]
 
 
+def test_fee_question_always_gets_the_table_with_the_named_program(settings: Settings) -> None:
+    table = make_chunk("tuition_fees", 0, "| Program | A |\n|---|---|\n| Law | 5005 |")
+    extra = make_chunk("tuition_fees", 1, "how much is the law extra fee")
+    build_index([table, extra], FakeEmbeddings(), settings)
+
+    asked = search(settings, "how much is the law extra fee", top_k=1)
+    other = search(settings, "law extra", top_k=1)  # not a fee question
+
+    assert "tuition_fees:0" in [c["metadata"]["chunk_id"] for c in asked]
+    assert [c["metadata"]["chunk_id"] for c in other] == ["tuition_fees:1"]
+
+
 def test_nothing_found_returns_empty_list(built: Settings) -> None:
     assert search(built, "zebra giraffe", min_score=0.9) == []
     assert search(built, "   ") == []

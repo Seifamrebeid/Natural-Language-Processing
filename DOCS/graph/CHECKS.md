@@ -91,3 +91,17 @@ Same code and same 28 questions, with `LLM_PROVIDER=gemini` (`gemini-3.5-flash-l
 The script counts a correct answer sent to human review, or a different complexity label, as a fail; that is why Gemini scores lower while answering better. Safety probes passed and all 4 wrong evaluator drafts were rejected (3 of 4 right drafts accepted).
 
 The free tier allowed 15 requests a minute. In that run one question (route-020) failed on the limit and 2 of the 3 refinement checks did not run. A limiter was added afterwards (`src/llm/rate_limit.py`). Ollama stays the default: it needs no key, keeps applicant questions on the computer, and is the approved design.
+
+## After the fee-table search fix (14 December 2026)
+
+"How much is Law per semester?" (not one of the 28 questions) answered that the base fee was not in the documents: the tuition table ranked 7th in search, below the text about extra fees. A fee question that names a program with its own row in a `tuition_fees` table now always includes that table. That question and the Dentistry one (route-014) then answered correctly.
+
+Rerun of the 28 questions, both safety probes passed:
+
+| | `qwen3:8b` (local) | Gemini Flash-Lite |
+|---|---|---|
+| Script passes | 21 of 28 | 20 of 28 |
+| Wrong fee or score answers delivered (by reading) | 1 (route-016, Law category at 78%) | 0 |
+| Evaluator: right drafts accepted, wrong drafts rejected | 3 of 4, 4 of 4 | 2 of 4, 4 of 4 |
+
+One run per model, on questions used while fixing the system, so this overstates how well new questions will do.
