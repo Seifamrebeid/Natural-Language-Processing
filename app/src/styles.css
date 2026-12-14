@@ -934,26 +934,9 @@ input:focus {
   background: #e7ebf2;
 }
 
-.seg-sub {
-  margin-left: 6px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  opacity: 0.7;
-}
-
 .seg:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.privacy-note {
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--wait-soft);
-  color: var(--wait);
-  animation: pop 0.25s var(--ease);
 }
 
 .messages {
@@ -1572,4 +1555,112 @@ input:focus {
     flex-direction: column;
   }
 
+}
+
+/* Model answers (components/Answer.tsx) */
+.formatted p,
+.formatted ul,
+.formatted ol {
+  margin: 0 0 8px;
+}
+
+.formatted ul,
+.formatted ol {
+  padding-left: 22px;
+}
+
+.formatted li {
+  margin-bottom: 4px;
+}
+
+.formatted > :last-child,
+.formatted li:last-child {
+  margin-bottom: 0;
+}
+
+/* Suggestion labels: one line, equal width, so the questions line up */
+.suggestion .example-tag {
+  flex: 0 0 104px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* A short chat sits just above the message box */
+.messages > :first-child {
+  margin-top: auto;
+}
+
+/* Status, route and model stay visible under each reply's name, but quietly */
+.bubble-head .badge,
+.bubble-head .tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+/* The model switch belongs to the message box */
+.composer .chat-bar {
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.composer .seg {
+  font-size: 0.8rem;
+  padding: 4px 12px;
+}
+
+/* Solid behind the model switch, so messages do not show through it */
+.composer {
+  background: linear-gradient(to bottom, rgba(243, 245, 249, 0), var(--bg) 12px);
+}
+
+/* No scroll bounce: it pulls the header away from the top of the window */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+/* Applicant chat: the window itself does not scroll, only the messages do, so
+   the header stays on top and the message box stays at the bottom */
+.shell:not(.shell-staff) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.shell:not(.shell-staff) .content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-width: none;
+  padding: 0;
+}
+
+.shell:not(.shell-staff) .chat {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Full width, so the scrollbar is at the window's edge; the text stays centred */
+.shell:not(.shell-staff) .messages,
+.shell:not(.shell-staff) .composer {
+  padding-inline: max(20px, calc((100% - 920px) / 2));
+}
+
+.shell:not(.shell-staff) .messages {
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 24px;
+}
+
+.shell:not(.shell-staff) .composer {
+  position: static;
+}
+
+/* A little room above the message the chat scrolls to */
+.msg-user {
+  scroll-margin-top: 16px;
 }

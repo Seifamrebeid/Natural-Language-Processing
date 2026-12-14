@@ -73,10 +73,11 @@ export function ResultCard({ result, firstTab, className = "" }: ResultCardProps
 // tab closes it again. Used under each chat reply.
 export function DetailTabs({ result, idPrefix }: { result: GraphResult; idPrefix: string }) {
   const [tab, setTab] = useState<string | null>(null);
+  // Only the tabs that have something to show; the route trace always does.
   const items = [
-    { id: "sources", label: "Sources", count: result.sources.length },
-    { id: "evaluation", label: "Evaluation" },
-    { id: "retries", label: "Self-correction", count: result.retry_count },
+    ...(result.sources.length ? [{ id: "sources", label: "Sources", count: result.sources.length }] : []),
+    ...(result.evaluation ? [{ id: "evaluation", label: "Evaluation" }] : []),
+    ...(result.retry_count ? [{ id: "retries", label: "Self-correction", count: result.retry_count }] : []),
     { id: "trace", label: "Route trace" },
   ];
   return (
