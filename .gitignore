@@ -36,3 +36,10 @@ data/processed/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# React app (app/)
+node_modules/
+app/dist/
+
+# Applicant accounts and saved chats (decision D18): personal data, never committed
+*.sqlite3

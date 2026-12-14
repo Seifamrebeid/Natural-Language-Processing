@@ -24,8 +24,11 @@ Use this list when building and reviewing later tasks. It turns the rules under 
 - [x] Only the reviewer role can approve, edit, reject or ask for clarification. (`check_decision`, `tests/test_human_loop.py`)
 - [x] Draft answers are shown to reviewers only. (`to_result` in `src/graph/workflow.py`; the UI must use `get_result(..., "reviewer")` for reviewers)
 - [x] The API sets the role itself; a `user_role` or `reviewer_role` sent by the browser has no effect. (`src/api/app.py`, `tests/test_api.py`)
-- [ ] Reviewer endpoints refuse a missing or wrong reviewer key, and refuse everything when no key is configured. The key is not in the frontend code or in the repository. (API side done and tested in `tests/test_api.py`; the frontend part is checked when the React app exists)
+- [x] Reviewer endpoints refuse a missing or wrong reviewer key, and refuse everything when no key is configured. The key is not in the frontend code or in the repository. (`tests/test_api.py`; the React app only sends the key the reviewer types and keeps it in memory, `app/src/api.ts`; `.env` is git-ignored)
 - [x] The API allows browser requests only from the React app's origin (CORS). (`API_ALLOWED_ORIGINS`, `tests/test_api.py`)
+- [x] Applicant accounts (D18, proposed) store a salted scrypt hash, never the password; the session is an HttpOnly, SameSite=Lax cookie whose token is stored only as a hash; 5 wrong passwords lock the username for a minute; logout ends the session on the server. (`src/api/accounts.py`, `tests/test_accounts.py`)
+- [x] An applicant can read and delete only their own saved chat, and saved replies never contain a reviewer's draft. (`tests/test_accounts.py`)
+- [ ] Saved chats (`data/accounts.sqlite3`) contain what applicants typed: kept out of the repository (`.gitignore`), and to be described in the report's privacy section.
 
 ## Log masking (Tasks 11 and 13)
 

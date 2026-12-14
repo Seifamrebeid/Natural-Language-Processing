@@ -4,7 +4,7 @@ An Agentic Retrieval-Augmented Generation (RAG) assistant that answers admission
 
 > **Student project built on official AASTMT admission documents.** The assistant itself is not an official AASTMT service. Confirm any fee, date, or rule with the Academy (19838, www.aast.edu).
 
-> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow (routing, retrieval to answer, evaluation and retries) and the model client exist and are tested with a stand-in model ([details](DOCS/graph/GRAPH.md)). Human review pauses the graph and resumes it after a reviewer's decision (tested with a stand-in model). The FastAPI service in front of the graph exists and is tested; the React interface is not implemented yet.
+> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow (routing, retrieval to answer, evaluation and retries) and the model client exist and are tested with a stand-in model ([details](DOCS/graph/GRAPH.md)). Human review pauses the graph and resumes it after a reviewer's decision (tested with a stand-in model). The React interface and the FastAPI service in front of the graph exist; the API is tested, and the interface has been checked against the real model.
 
 ## Project Scope
 
@@ -58,7 +58,7 @@ This is the intended design, not a description of implemented behavior. The stat
 
 ## Setup
 
-Requirements: [Miniconda](https://docs.conda.io/en/latest/miniconda.html) and [Ollama](https://ollama.com). No API key is needed for the default local model. The optional Gemini model needs one, and sends questions and retrieved text to Google.
+Requirements: [Miniconda](https://docs.conda.io/en/latest/miniconda.html), [Ollama](https://ollama.com) and, for the interface, [Node.js](https://nodejs.org) 20 or newer. No API key is needed for the default local model. The optional Gemini model needs one, and sends questions and retrieved text to Google.
 
 ```bash
 conda create -n admissions-rag python=3.11
@@ -95,16 +95,33 @@ cp .env.example .env
 | `MAX_QUERY_CHARS` | `1000` | Input length limit |
 | `REVIEWER_API_KEY` | none | Shared key for the reviewer endpoints; keep it in `.env`. Empty refuses every reviewer request |
 | `API_ALLOWED_ORIGINS` | `http://localhost:5173` | Browser origins allowed to call the API, comma-separated; `*` is refused |
+| `ACCOUNTS_DB_PATH` | `data/accounts.sqlite3` | SQLite file for applicant accounts and saved chats (git-ignored) |
+| `SESSION_DAYS` | `7` | How long a login lasts |
+| `SESSION_COOKIE_SECURE` | `false` | Set `true` when the API is served over HTTPS |
 
 ## Running the Application
 
-The React interface is not built yet. The HTTP API it will use runs with (Ollama running, index built):
+The interface is a React app (`app/`) that talks to a FastAPI service (`src/api/`). Run both, each in its own terminal (Ollama running, index built):
 
 ```bash
+# 1. The API. Put a long random REVIEWER_API_KEY in .env first, or the staff review tab stays locked.
 uvicorn src.api.app:app --port 8000
+
+# 2. The interface
+cd app
+npm install        # first time only
+npm run dev
 ```
 
-Interactive API documentation is then at http://localhost:8000/docs. The endpoints are listed in [section 9 of the architecture](DOCS/architecture/ARCHITECTURE.md#9-graph-input-and-output-api).
+Open http://localhost:5173 for the **applicant chat**: each reply shows its route and status, and tabs under it show the sources, evaluation, retries and route trace. A question passed to staff is checked again every few seconds, and a staff question switches the message box to reply mode. The **Model** switch above the chat sends new questions to the local model or to Gemini; Gemini is available only when `GOOGLE_API_KEY` is set, and sends questions and retrieved text to Google. The chat shows the "confirm with AASTMT (19838, www.aast.edu)" advice once under the message box rather than at the end of every answer.
+
+Applicants can chat as guests, or **log in** (username and password only) to have their chat saved and shown again on their next visit. The account menu has **Delete my history**. Saved chats live in `data/accounts.sqlite3`, which is git-ignored; see [D18](DOCS/architecture/DECISIONS.md#d18-optional-applicant-accounts-with-saved-chat-history).
+
+Staff use a separate page, http://localhost:5173/staff, which the applicant chat does not link to. It asks for the reviewer key, lists the questions waiting for review with their draft answers, and offers approve, edit, reject or clarify. It checks the queue every 5 seconds; a question that arrives while it is open shows a message, plays a short sound, puts the count in the browser tab title, highlights the card and, if staff allow it, sends a desktop notification while the tab is in the background.
+
+The app expects the API at `http://localhost:8000`; set `VITE_API_BASE_URL` to change that. It must run on port 5173, the origin the API allows by default (`API_ALLOWED_ORIGINS`).
+
+Interactive API documentation is at http://localhost:8000/docs. The endpoints are listed in [section 9 of the architecture](DOCS/architecture/ARCHITECTURE.md#9-graph-input-and-output-api).
 
 To ask the graph one question from the command line (Ollama running, index built):
 
