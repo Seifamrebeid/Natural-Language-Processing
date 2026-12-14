@@ -82,7 +82,8 @@ def build_graph(
     graph.add_edge(Node.OUT_OF_SCOPE_REPLY, Node.FINALIZE)
     graph.add_edge(Node.HUMAN_REVIEW, Node.REVIEW_DECISION)  # pauses inside review_decision
     graph.add_conditional_edges(Node.REVIEW_DECISION, after_review)
-    graph.add_edge(Node.AWAIT_CLARIFICATION, Node.VALIDATE_INPUT)  # the reply is checked like a new question
+    # answer_clarification() has already checked the reply; checking the combined text again would refuse it.
+    graph.add_edge(Node.AWAIT_CLARIFICATION, Node.CLASSIFY)
     graph.add_edge(Node.FINALIZE, END)
     return graph.compile(checkpointer=InMemorySaver())  # decision D10
 
