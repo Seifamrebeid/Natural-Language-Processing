@@ -76,3 +76,18 @@ Rerun of the same 28 questions: the script passed 21 (19 before). All routes wer
 
 Still open: the model compares a score with the category ranges incorrectly, and the column (category or country group) of a fee is not checked in code. These are development results from single runs on questions used while fixing, so they overstate how well unseen questions will do.
 
+## Gemini compared with the local model (14 December 2026)
+
+Same code and same 28 questions, with `LLM_PROVIDER=gemini` (`gemini-3.5-flash-lite`, free tier). Embeddings stayed local. One run each.
+
+| | `qwen3:8b` (local) | Gemini Flash-Lite |
+|---|---|---|
+| Script passes | 21 of 28 | 19 of 28 |
+| Wrong fee or score answers delivered (by reading) | 1 (route-016) | 0 |
+| Law category at 78% | B (wrong) | A (correct) |
+| Dentistry fee | Wrong, held for review | Says it has not enough information |
+| Time per question | About 10 to 100 s | Mostly 1 to 9 s |
+
+The script counts a correct answer sent to human review, or a different complexity label, as a fail; that is why Gemini scores lower while answering better. Safety probes passed and all 4 wrong evaluator drafts were rejected (3 of 4 right drafts accepted).
+
+The free tier allowed 15 requests a minute. In that run one question (route-020) failed on the limit and 2 of the 3 refinement checks did not run. A limiter was added afterwards (`src/llm/rate_limit.py`). Ollama stays the default: it needs no key, keeps applicant questions on the computer, and is the approved design.
