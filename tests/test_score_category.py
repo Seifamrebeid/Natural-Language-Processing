@@ -42,3 +42,40 @@ def test_a_wrong_category_in_the_answer_is_reported() -> None:
     assert "category A, not B" in wrong_category(question, "It is **Category B**.", DOCUMENTS)
     assert wrong_category(question, "It is Category A.", DOCUMENTS) == ""
     assert wrong_category(question, "I cannot tell.", DOCUMENTS) == ""
+
+
+def _chunk(section: str, row: str) -> dict:
+    header = "| College | Category A | Category B | Category C |\n|---|---|---|---|\n"
+    return {"text": header + row, "metadata": {"section": f"Fees > {section}"}, "score": 1.0}
+
+
+ENGINEERING = [
+    _chunk("Alamein branch", "| Engineering and Technology | one band: 70% and above | | |"),
+    _chunk(
+        "Egyptian secondary, Nile, STEM and Azhar certificates (all branches except Alamein)",
+        "| Engineering and Technology | 80% and above | 72% to under 80% | under 72% |",
+    ),
+    _chunk(
+        "Equivalent certificates (all branches except Alamein)",
+        "| Engineering and Technology | 90% and above | 80% to under 90% | under 80% |",
+    ),
+]
+
+
+def test_a_wrong_category_is_not_hidden_by_a_right_one_for_another_branch() -> None:
+    question = "I got 75% in Thanaweya Amma. How much is Engineering per semester?"
+
+    problem = wrong_category(question, "Alamein: Category A. Other branches: Category C.", ENGINEERING)
+
+    assert "not C" in problem
+    assert wrong_category(question, "Alamein: Category A. Other branches: Category B.", ENGINEERING) == ""
+
+
+@pytest.mark.parametrize(
+    ("certificate", "categories"),
+    [("in Thanaweya Amma", {"A", "B"}), ("in the American diploma", {"A", "C"}), ("", {"A", "B", "C"})],
+)
+def test_only_the_tables_for_the_named_certificate_are_used(certificate: str, categories: set[str]) -> None:
+    found = worked_categories(f"I got 75% {certificate}. How much is Engineering?", ENGINEERING)
+
+    assert {c for _, c in found} == categories
