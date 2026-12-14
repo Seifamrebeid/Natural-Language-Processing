@@ -1,0 +1,401 @@
+// The applicant's chat. Each message is a new question with its own thread
+// (decision D16) and is answered on its own, without memory of earlier
+// messages (decision D14), so the composer asks for complete questions.
+//
+// When staff ask a clarifying question, the composer switches to reply mode:
+// the next message goes to answer_clarification() for that thread.
+// Replies waiting for staff are checked again every few seconds.
+
+import { useEffect, useRef, useState } from "react";
+import { api } from "../api";
+import { PROVIDER_LABELS, REASON_LABELS, ROUTE_LABELS, label, withoutConfirmLine } from "../labels";
+import type { GraphResult, HistoryItem, ProvidersInfo } from "../types";
+import { Logo } from "./Header";
+import { DetailTabs, ReviewSummary, StatusBadge, Warnings } from "./ResultView";
+import { useToast } from "./Toast";
+
+const MAX_CHARS = 1000; // the server enforces MAX_QUERY_CHARS; this only guides the applicant
+const POLL_MS = 5000;
+
+// Demo questions, one per branch of the graph (from data/sample_queries.json).
+const SUGGESTIONS = [
+  { tag: "Fee", text: "What is the application fee?" },
+  { tag: "Multi-step", text: "I got 75% in Thanaweya Amma. How much is Engineering per semester?" },
+  { tag: "Conversation", text: "Hello, what can you help me with?" },
+  { tag: "Out of scope", text: "What is the weather in Cairo today?" },
+  { tag: "Staff review", text: "I missed the payment deadline. Can you make an exception for me?" },
+];
+
+type Entry =
+  | { id: number; role: "user"; text: string; replyTo?: string }
+  | { id: number; role: "assistant"; result: GraphResult; expired?: boolean }
+  | { id: number; role: "failed"; text: string };
+
+let nextId = 1;
+
+// Saved messages from GET /api/history, shown as chat entries.
+function fromHistory(items: HistoryItem[]): Entry[] {
+  return items.flatMap((item): Entry[] => {
+    if (item.role === "user") return [{ id: nextId++, role: "user", text: item.text ?? "", replyTo: item.reply_to ?? undefined }];
+    return item.result ? [{ id: nextId++, role: "assistant", result: item.result, expired: item.expired }] : [];
+  });
+}
+
+// The parent re-mounts this view (a new `key`) when the applicant logs in or
+// out or deletes their history, so each of those starts from a clean state.
+export function ChatView({ username }: { username: string | null }) {
+  const toast = useToast();
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(!!username);
+  const [draft, setDraft] = useState("");
+  const [working, setWorking] = useState(false);
+  const [replyTo, setReplyTo] = useState<GraphResult | null>(null);
+  const [providers, setProviders] = useState<ProvidersInfo | null>(null);
+  const [provider, setProvider] = useState<string>("");
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    api
+      .providers()
+      .then((info) => {
+        setProviders(info);
+        setProvider(info.available.includes(info.default) ? info.default : info.available[0]);
+      })
+      .catch(() => undefined); // the switch stays hidden; questions use the server default
+  }, []);
+
+  useEffect(() => {
+    if (!username) return;
+    api
+      .history()
+      .then((items) => {
+        const restored = fromHistory(items);
+        setEntries(restored);
+        // If staff were waiting for this applicant's reply, go back to reply mode.
+        const latest = new Map<string, Entry & { role: "assistant" }>();
+        for (const entry of restored) if (entry.role === "assistant") latest.set(entry.result.thread_id, entry);
+        const pending = [...latest.values()].reverse().find((e) => !e.expired && e.result.status === "awaiting_applicant");
+        if (pending) setReplyTo(pending.result);
+      })
+      .catch((err) => toast(`Could not load your saved chat: ${(err as Error).message}`, "error"))
+      .finally(() => setLoadingHistory(false));
+  }, [username, toast]);
+
+  // The newest assistant entry of a thread shows its live result.
+  const updateThread = (result: GraphResult) =>
+    setEntries((current) => {
+      const index = current.findLastIndex((e) => e.role === "assistant" && e.result.thread_id === result.thread_id);
+      if (index < 0) return current;
+      const copy = [...current];
+      copy[index] = { ...copy[index], result } as Entry;
+      return copy;
+    });
+
+  const latest = new Map<string, GraphResult>();
+  for (const entry of entries) {
+    if (entry.role !== "assistant") continue;
+    if (entry.expired) latest.delete(entry.result.thread_id); // lost in a restart: nothing to wait for
+    else latest.set(entry.result.thread_id, entry.result);
+  }
+  const waitingKey = [...latest.values()]
+    .filter((r) => r.status === "awaiting_review")
+    .map((r) => r.thread_id)
+    .join(",");
+
+  useEffect(() => {
+    if (!waitingKey) return;
+    const timer = setInterval(() => {
+      for (const id of waitingKey.split(",")) {
+        api
+          .get(id)
+          .then((result) => {
+            if (result.status === "awaiting_review") return;
+            updateThread(result);
+            if (result.status === "awaiting_applicant") {
+              setReplyTo(result);
+              toast("Staff asked you a question.", "info");
+            } else {
+              toast("Staff replied to your question.", "success");
+            }
+          })
+          .catch(() => undefined); // try again on the next tick
+      }
+    }, POLL_MS);
+    return () => clearInterval(timer);
+  }, [waitingKey, toast]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [entries.length, working]);
+
+  async function send(text: string) {
+    const message = text.trim();
+    if (!message || working) return;
+    const target = replyTo;
+    setEntries((current) => [
+      ...current,
+      { id: nextId++, role: "user", text: message, replyTo: target?.answer },
+    ]);
+    setDraft("");
+    setWorking(true);
+    try {
+      // A reply continues on the model that started the thread; the server knows which.
+      const result = target
+        ? await api.clarify(target.thread_id, message)
+        : await api.ask(message, provider || undefined);
+      if (target) setReplyTo(null);
+      setEntries((current) => [...current, { id: nextId++, role: "assistant", result }]);
+    } catch (err) {
+      setEntries((current) => [...current, { id: nextId++, role: "failed", text: (err as Error).message }]);
+    } finally {
+      setWorking(false);
+      inputRef.current?.focus();
+    }
+  }
+
+  return (
+    <div className="chat">
+      {providers && (
+        <div className="chat-bar">
+          <span className="muted">Model</span>
+          <div className="segmented" role="radiogroup" aria-label="Model">
+            {(["ollama", "gemini"] as const).map((name) => {
+              const available = providers.available.includes(name);
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  role="radio"
+                  aria-checked={provider === name}
+                  disabled={!available}
+                  title={available ? providers.models[name] : "Not configured: set GOOGLE_API_KEY in the server's .env"}
+                  className={provider === name ? "seg active" : "seg"}
+                  onClick={() => setProvider(name)}
+                >
+                  {PROVIDER_LABELS[name]}
+                  <span className="seg-sub">{providers.models[name]}</span>
+                </button>
+              );
+            })}
+          </div>
+          {provider === "gemini" && (
+            <span className="privacy-note">Sent to Google: use made-up questions only.</span>
+          )}
+        </div>
+      )}
+
+      <div className="messages" aria-live="polite">
+        {loadingHistory && (
+          <div className="msg msg-assistant">
+            <div className="bubble bubble-assistant typing-bubble">
+              <span className="typing" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="muted">Loading your saved chat…</span>
+            </div>
+          </div>
+        )}
+
+        {entries.length === 0 && !loadingHistory && (
+          <div className="welcome">
+            <div className="avatar avatar-lg" aria-hidden="true">
+              <Logo />
+            </div>
+            <h2>Ask about AASTMT admissions</h2>
+            <p className="muted">
+              Programs, tuition fees, fee categories, discounts, payment, requirements and transfers. Every answer shows
+              its sources and how it was checked.
+            </p>
+            <div className="suggestions">
+              {SUGGESTIONS.map((s) => (
+                <button key={s.text} type="button" className="suggestion" onClick={() => send(s.text)}>
+                  <span className="example-tag">{s.tag}</span>
+                  {s.text}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {entries.map((entry) => {
+          if (entry.role === "user") {
+            return (
+              <div key={entry.id} className="msg msg-user">
+                <div className="bubble bubble-user">
+                  {entry.replyTo && <div className="reply-quote">Reply to staff: “{entry.replyTo}”</div>}
+                  {entry.text}
+                </div>
+              </div>
+            );
+          }
+          if (entry.role === "failed") {
+            return (
+              <div key={entry.id} className="msg msg-assistant">
+                <Avatar />
+                <div className="bubble bubble-assistant bubble-error">{entry.text}</div>
+              </div>
+            );
+          }
+          return (
+            <AssistantMessage
+              key={entry.id}
+              entryId={entry.id}
+              result={entry.result}
+              expired={!!entry.expired}
+              onReply={() => {
+                setReplyTo(entry.result);
+                inputRef.current?.focus();
+              }}
+            />
+          );
+        })}
+
+        {working && (
+          <div className="msg msg-assistant">
+            <Avatar />
+            <div className="bubble bubble-assistant typing-bubble" aria-label="The assistant is working">
+              <span className="typing" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="muted">Searching the documents and checking the answer… up to a minute</span>
+            </div>
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <form
+        className="composer"
+        onSubmit={(event) => {
+          event.preventDefault();
+          send(draft);
+        }}
+      >
+        {replyTo && (
+          <div className="reply-banner">
+            <span>
+              <strong>Replying to staff:</strong> “{replyTo.answer}”
+            </span>
+            <button type="button" className="link" onClick={() => setReplyTo(null)}>
+              Cancel
+            </button>
+          </div>
+        )}
+        <div className="composer-row">
+          <textarea
+            ref={inputRef}
+            aria-label={replyTo ? "Your reply to staff" : "Your admissions question"}
+            value={draft}
+            rows={1}
+            maxLength={MAX_CHARS}
+            placeholder={
+              replyTo ? "Type your reply to staff…" : "Ask a complete question, e.g. How much is Law per semester?"
+            }
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                send(draft);
+              }
+            }}
+          />
+          <button type="submit" className="send" disabled={working || !draft.trim()} aria-label="Send">
+            {working ? (
+              <span className="spinner" />
+            ) : (
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            )}
+          </button>
+        </div>
+        <p className="composer-note">
+          Answers can be wrong: confirm fees, deadlines and rules with AASTMT (19838, www.aast.edu). Each message is
+          answered on its own, so include the program and your details. {draft.length}/{MAX_CHARS}
+        </p>
+      </form>
+    </div>
+  );
+}
+
+function AssistantMessage({
+  entryId,
+  result,
+  expired,
+  onReply,
+}: {
+  entryId: number;
+  result: GraphResult;
+  expired: boolean;
+  onReply: () => void;
+}) {
+  const hasDetails = result.history.length > 0 && result.status !== "awaiting_applicant";
+  if (expired) {
+    return (
+      <div className="msg msg-assistant">
+        <Avatar />
+        <div className="bubble bubble-assistant">
+          <div className="bubble-head">
+            <span className="who">Assistant</span>
+            <span className="badge badge-error">Expired</span>
+          </div>
+          <p className="bubble-text">
+            This question was waiting for staff when the server restarted, so the review was lost. Please ask it again
+            or call AASTMT on 19838.
+          </p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="msg msg-assistant">
+      <Avatar />
+      <div className="bubble bubble-assistant">
+        <div className="bubble-head">
+          <span className="who">Assistant</span>
+          <StatusBadge status={result.status} />
+          {result.route && <span className={`tag tag-route-${result.route}`}>{label(ROUTE_LABELS, result.route)}</span>}
+          {result.provider && <span className="tag tag-subtle">{label(PROVIDER_LABELS, result.provider)}</span>}
+        </div>
+
+        {result.status === "awaiting_review" && (
+          <p className="bubble-text">
+            I passed your question to a staff member ({label(REASON_LABELS, result.review.reason).toLowerCase()}). Their
+            reply will appear here. You can also call AASTMT on 19838.
+          </p>
+        )}
+
+        {result.status === "awaiting_applicant" ? (
+          <>
+            <p className="bubble-text">
+              <strong>A staff member asks:</strong> {result.answer}
+            </p>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={onReply}>
+              Reply
+            </button>
+          </>
+        ) : (
+          result.answer && <p className="bubble-text">{withoutConfirmLine(result.answer)}</p>
+        )}
+
+        {result.error && <p className="alert alert-error">{result.error}</p>}
+        <Warnings result={result} />
+        <ReviewSummary result={result} />
+        {hasDetails && <DetailTabs result={result} idPrefix={`m-${entryId}`} />}
+      </div>
+    </div>
+  );
+}
+
+function Avatar() {
+  return (
+    <div className="avatar" aria-hidden="true">
+      <Logo />
+    </div>
+  );
+}

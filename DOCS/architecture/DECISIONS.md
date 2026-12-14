@@ -2,7 +2,7 @@
 
 Each entry records a decision, the options considered, and the tradeoffs. To change an accepted decision, add a new entry that replaces it rather than editing the old one.
 
-**D1 to D14 were written by Mohamed and approved by all four members on 2026-12-11.** Any member can reopen one by adding a new entry in a pull request. D15 and D16 were added by Mohamed for Task 12 and accepted by the team on 2026-12-14; D16 replaces the "one `thread_id` per conversation" part of D10. D17 (React interface) is proposed and waits for the team.
+**D1 to D14 were written by Mohamed and approved by all four members on 2026-12-11.** Any member can reopen one by adding a new entry in a pull request. D15 and D16 were added by Mohamed for Task 12 and accepted by the team on 2026-12-14; D16 replaces the "one `thread_id` per conversation" part of D10. D17 (React interface) and D18 (applicant accounts) are proposed and wait for the team.
 
 The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -25,6 +25,7 @@ The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 | D15 | A clarification reply is added to the question and the run starts again | Accepted 2026-12-14 |
 | D16 | Pause in a separate node, one shared graph, one thread per question | Accepted 2026-12-14 |
 | D17 | React interface with a FastAPI service in front of the graph | Proposed 2026-12-14 |
+| D18 | Optional applicant accounts with saved chat history | Proposed 2026-12-14 |
 
 ---
 
@@ -162,3 +163,12 @@ Closes the gap noted in `DOCS/planning/HANDOFF.md`: nothing carried the applican
 **Options:** Streamlit; Gradio; React with a FastAPI service.
 
 **Tradeoffs:** React gives full control over how routes, retries and the review panel look. The cost is a second toolchain (Node.js), an HTTP API with its own tests, and new dependencies (FastAPI, Uvicorn, React, Vite), all of which Streamlit would have avoided because it calls the graph directly. A browser can send any request, so D8's "the UI sets the role" no longer holds: the key stops applicants from reading drafts or deciding reviews, but it is one shared secret, not a login, and the report must say so. The project stays Python with LangChain and LangGraph, as the course requires; only the interface is TypeScript.
+
+## D18: Optional applicant accounts with saved chat history
+
+**Decision:** Applicants may create an account with only a username and a password, and log in to have their chat saved; guests chat as before. `src/api/accounts.py` keeps accounts, sessions and saved messages in one SQLite file (`ACCOUNTS_DB_PATH`, git-ignored). Passwords are hashed with scrypt and a random salt; the session is a random token in an HttpOnly, SameSite=Lax cookie, and only its SHA-256 hash is stored. Five wrong passwords lock a username for a minute. For a signed-in applicant the API saves each question and the applicant's view of its reply (never a reviewer's draft), updates the saved reply when staff decide, and offers "Delete my history". A saved run that was waiting for staff when the server restarted is shown as expired (D10).
+
+**Options:** no accounts (each visit starts empty); keep the chat only in the browser (`localStorage`); username and password accounts on the server; email or Google sign-in.
+
+**Tradeoffs:** Saving chats means storing what applicants type, which can include personal details, so it is opt-in, collects no email or name, lets the applicant delete it, and stays out of the repository and the logs. Browser-only storage would keep nothing on the server but would not follow the applicant to another device and could not show staff decisions made after the tab closed. Email or Google sign-in would allow password reset but collects more personal data and needs an email service or OAuth setup; without it, a forgotten password means a new account. The store uses only Python's standard library (sqlite3, hashlib), so it adds no dependency. Saved history does not change D14: each question is still answered on its own. Paused runs are still lost on restart (D10); a SQLite checkpointer would fix that and could share the same file later.
+

@@ -32,6 +32,10 @@ class Settings:
     # repr=False keeps the key out of any printed or logged Settings.
     reviewer_api_key: str = field(default="", repr=False)
     api_allowed_origins: tuple[str, ...] = ("http://localhost:5173",)
+    # Applicant accounts and saved chat history (decision D18, proposed).
+    accounts_db_path: Path = PROJECT_ROOT / "data" / "accounts.sqlite3"
+    session_days: int = 7
+    session_cookie_secure: bool = False  # set true when the API is served over HTTPS
 
     def __post_init__(self) -> None:
         if self.chunk_size <= 0 or not 0 <= self.chunk_overlap < self.chunk_size:
@@ -50,6 +54,8 @@ class Settings:
             raise ValueError("QUALITY_THRESHOLD must be between 0 and 1")
         if self.max_retries < 0:
             raise ValueError("MAX_RETRIES cannot be negative")
+        if self.session_days < 1:
+            raise ValueError("SESSION_DAYS must be at least 1")
         if "*" in self.api_allowed_origins:
             raise ValueError("API_ALLOWED_ORIGINS must list origins; '*' would let any website call the API")
 
@@ -82,4 +88,7 @@ def load_settings() -> Settings:
             for origin in os.getenv("API_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
             if origin.strip()
         ),
+        accounts_db_path=PROJECT_ROOT / os.getenv("ACCOUNTS_DB_PATH", "data/accounts.sqlite3"),
+        session_days=int(os.getenv("SESSION_DAYS", "7")),
+        session_cookie_secure=os.getenv("SESSION_COOKIE_SECURE", "false").strip().lower() in ("1", "true", "yes"),
     )
