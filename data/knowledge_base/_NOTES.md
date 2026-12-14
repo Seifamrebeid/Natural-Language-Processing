@@ -45,6 +45,10 @@ All of it is included. These parts are labeled in the documents and should be ch
 - 2024-2025 partner prices and scholarship rules (`international_programs.md`, `discounts.md`).
 - University rankings, which are not from an official source (`about_aast.md`).
 
+## Interpretation: Engineering tuition at Alamein
+
+The brochure's general table (page 3) has no Alamein price for Engineering. The only one is in the dual-degree table (page 4, University of Lancashire): 5810 USD (Egypt/Sudan) and 6455 USD (other countries), plus 550 USD a semester. Alamein Engineering also has a single score band (page 6). On 15 December 2026 Seif decided to present 5810 / 6455 as the Alamein Engineering price. Not confirmed with AASTMT: the brochure does not say whether the program can be taken without the dual degree.
+
 ## Still needs confirmation
 
 - Aswan tuition currency: the source says EGP, but the amounts look like USD. Its score thresholds are unreliable.
