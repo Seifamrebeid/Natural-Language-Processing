@@ -23,6 +23,9 @@ Use this list when building and reviewing later tasks. It turns the rules under 
 - [ ] A document with a missing or unknown `audience` is rejected at ingestion, never treated as public.
 - [x] Only the reviewer role can approve, edit, reject or ask for clarification. (`check_decision`, `tests/test_human_loop.py`)
 - [x] Draft answers are shown to reviewers only. (`to_result` in `src/graph/workflow.py`; the UI must use `get_result(..., "reviewer")` for reviewers)
+- [ ] The API sets the role itself; a `user_role` or `reviewer_role` sent by the browser has no effect.
+- [ ] Reviewer endpoints refuse a missing or wrong reviewer key, and refuse everything when no key is configured. The key is not in the frontend code or in the repository.
+- [ ] The API allows browser requests only from the React app's origin (CORS).
 
 ## Log masking (Tasks 11 and 13)
 

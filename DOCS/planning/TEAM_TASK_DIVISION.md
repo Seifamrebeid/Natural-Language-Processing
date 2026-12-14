@@ -274,7 +274,7 @@ Integrate LangGraph checkpointing and interrupts for cases requiring human suppo
 
 ### 🔴 Task 13: Build the interactive interface
 
-Build the UI using the team's chosen framework. It must allow applicants to submit an admission question and show:
+Build the UI in React, served by a FastAPI layer over the graph ([D17](../architecture/DECISIONS.md#d17-react-interface-with-a-fastapi-service-in-front-of-the-graph), [API](../architecture/ARCHITECTURE.md#9-graph-input-and-output-api)). It must allow applicants to submit an admission question and show:
 
 - The selected route and current workflow status.
 - The answer and its source documents.
@@ -288,6 +288,7 @@ Supply the graph interface, test the integrated application, and check that sour
 
 - [ ] Review the interface against the assignment requirements and coordinate a complete demo.
 - [ ] Provide and integrate the graph invocation/result interface, including route history and resume state.
+- [ ] Build the FastAPI endpoints with the reviewer key and allowed-origin checks, and test them.
 - [ ] Check that fee and program details, source citations, and evaluation messages are understandable and accurate.
 - [ ] Build the query input, answer/source views, progress details, and HITL controls.
 - [ ] Run program, fee, multi-step, general conversation, out-of-scope, retry, and human-escalation examples through the UI.
@@ -384,8 +385,9 @@ Lead a final checklist review with all members. Confirm that:
 ```text
 Agentic-RAG-System/
 ├── app/
-│   ├── streamlit_app.py
-│   └── components/
+│   ├── package.json
+│   └── src/
+│       └── components/
 ├── data/
 │   ├── knowledge_base/
 │   ├── processed/
@@ -407,6 +409,7 @@ Agentic-RAG-System/
 ├── src/
 │   ├── config.py
 │   ├── schemas.py
+│   ├── api/
 │   ├── ingestion/
 │   ├── retrieval/
 │   ├── graph/
