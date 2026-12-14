@@ -64,7 +64,7 @@ flowchart TD
 |---|---|---|---|
 | `validate_input` | `question` | `status = invalid_input` on failure | No |
 | `classify` | `question` | `intent`, `complexity`, `data_source`, `route`, `doc_hints`, `search_query` | Yes (structured output) |
-| `retrieve` | `search_query`, `user_role`, `doc_hints` | `documents`; when empty, also a failed `evaluation` with reason "No documents found for the search query" | Embeddings only |
+| `retrieve` | `question`, `search_query`, `user_role`, `doc_hints` | `documents` (without Aswan branch chunks unless the question names Aswan, and without the score table for a certificate the question rules out); when empty, also a failed `evaluation` with reason "No documents found for the search query" | Embeddings only |
 | `generate` | `question`, `documents` | `draft_answer`, `sources`, `warnings` | Yes |
 | `evaluate` | `question`, `documents`, `draft_answer` | `evaluation` | Yes (structured output) |
 | `refine_query` | `question`, `search_query`, `evaluation.reason` | `search_query`, `retry_count + 1`, `refined_queries` | Yes |
@@ -262,7 +262,7 @@ The React app cannot call Python, so `src/api/app.py` wraps the four functions (
 
 Every successful call returns a `GraphResult` (a list of them for `GET /api/reviews`) plus a `provider` field naming the model that answered. A run that ends in `invalid_input` or `error` is still a `200` response; its `status` and `error` say what happened.
 
-**Model choice.** The chat can send each new question to the local model (`ollama`) or to Gemini. The server keeps one compiled graph per provider and remembers which one each thread used, because a paused run lives in its graph's checkpointer: a review decision or clarification reply always continues on the provider that started the thread. Gemini is offered only when `GOOGLE_API_KEY` is set (otherwise `400`), and the UI warns that it sends the question and retrieved text to Google. Without a `provider`, the server's `LLM_PROVIDER` is used.
+**Model choice.** The chat can send each new question to the local model (`ollama`) or to Gemini. The server keeps one compiled graph per provider and remembers which one each thread used, because a paused run lives in its graph's checkpointer: a review decision or clarification reply always continues on the provider that started the thread. Gemini is offered only when `GOOGLE_API_KEY` is set (otherwise `400`). It sends the question and retrieved text to Google; the UI does not warn the applicant about this. Without a `provider`, the server's `LLM_PROVIDER` is used.
 
 | HTTP status | When |
 |---|---|

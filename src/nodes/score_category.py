@@ -11,6 +11,19 @@ from src.table_rows import program_words, table_rows
 
 _SCORE = re.compile(r"(?<!\d)(\d{2}(?:\.\d+)?)\s*(?:%|percent)", re.IGNORECASE)
 
+# The Egyptian and the equivalent certificates have different score bands, so a
+# question that names one must not be checked against the other's table.
+_EGYPTIAN = re.compile(r"\b(thanaweya|thanawya|azhar|azhari|stem|nile|egyptian secondary)\b", re.IGNORECASE)
+_EQUIVALENT = re.compile(r"\b(equivalent|american|igcse|gcse|ib|sat|foreign certificate)\b", re.IGNORECASE)
+
+
+def other_certificate(question: str, table: str) -> bool:
+    """True when the table is for a kind of certificate the question rules out."""
+    egyptian, equivalent = bool(_EGYPTIAN.search(question)), bool(_EQUIVALENT.search(question))
+    if egyptian == equivalent:  # neither or both named: keep every table
+        return False
+    return table.startswith("Equivalent" if egyptian else "Egyptian secondary")
+
 
 def worked_categories(question: str, documents: list[RetrievedChunk]) -> list[tuple[str, str]]:
     """(description, category) for each retrieved category table that applies.
@@ -26,6 +39,9 @@ def worked_categories(question: str, documents: list[RetrievedChunk]) -> list[tu
 
     found: dict[tuple[str, str], str] = {}
     for chunk in documents:
+        table = chunk["metadata"]["section"].split(" > ")[-1]
+        if other_certificate(question, table):
+            continue
         header: list[str] = []
         for row in table_rows(chunk["text"]):
             if "Category A" in row:
@@ -35,7 +51,6 @@ def worked_categories(question: str, documents: list[RetrievedChunk]) -> list[tu
                 continue
             for name, rule in zip(header[1:], row[1:]):
                 if _in_range(score, rule):
-                    table = chunk["metadata"]["section"].split(" > ")[-1]
                     found[(table, row[0])] = name.removeprefix("Category ")
                     break
     return [
@@ -48,8 +63,10 @@ def wrong_category(question: str, answer: str, documents: list[RetrievedChunk]) 
     """Why the answer's category is wrong, or "" when there is nothing to object to."""
     right = {category for _, category in worked_categories(question, documents)}
     stated = set(re.findall(r"[Cc]ategory[\s*:]+([ABC])\b", answer))
-    if right and stated and not right & stated:
-        return f"the score gives category {', '.join(sorted(right))}, not {', '.join(sorted(stated))}"
+    # Every stated category must be right: an answer for several branches can get
+    # one of them right and another wrong.
+    if right and (wrong := stated - right):
+        return f"the score gives category {', '.join(sorted(right))}, not {', '.join(sorted(wrong))}"
     return ""
 
 
