@@ -56,7 +56,9 @@ def check_cases() -> None:
         print(f"\n### {case['id']} {'PASS' if not problems else 'FAIL ' + '; '.join(problems)} "
               f"[{time.perf_counter() - started:.0f}s, retries {result['retry_count']}]")
         print("Q:", case["question"])
-        print("A:", " ".join((text or result["error"] or "(no answer)").split())[:600], flush=True)
+        print("A:", " ".join((text or result["error"] or "(no answer)").split())[:600])
+        print("S:", "; ".join(f"{s['doc_id']}: {s['section'].split(' > ')[-1]}" for s in result["sources"]),
+              flush=True)
     print(f"\nCASES PASSED {passed}/{len(cases)}")
 
 
