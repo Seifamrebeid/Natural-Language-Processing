@@ -78,6 +78,7 @@ cp .env.example .env
 |---|---|---|
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server address |
 | `LLM_MODEL` | `qwen3:8b` | Language model; use a smaller one on weaker laptops |
+| `LLM_CONTEXT_TOKENS` | `8192` | Model context window; a smaller one can silently cut long prompts |
 | `EMBEDDING_MODEL` | `nomic-embed-text` | Embedding model |
 | `KNOWLEDGE_BASE_DIR` | `data/knowledge_base` | Source documents |
 | `VECTOR_STORE_DIR` | `vectorstore` | Generated index (not committed) |

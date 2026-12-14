@@ -9,7 +9,6 @@ an applicant. See DOCS/retrieval/RETRIEVAL.md. Command line:
 """
 
 import argparse
-import math
 from typing import cast
 
 import httpx
@@ -106,8 +105,8 @@ def retrieve(
     allowed: dict = {"audience": {"$in": audiences}}
     if doc_hints:
         hints = list(dict.fromkeys(doc_hints))
-        per_hint = max(1, math.ceil(top_k / len(hints)))
-        searches = [({"$and": [allowed, {"doc_id": hint}]}, per_hint) for hint in hints]
+        # Each document gets the full top_k: sharing it out dropped needed tables.
+        searches = [({"$and": [allowed, {"doc_id": hint}]}, top_k) for hint in hints]
     else:
         searches = [(allowed, top_k)]
 
