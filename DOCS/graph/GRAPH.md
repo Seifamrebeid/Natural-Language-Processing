@@ -27,6 +27,7 @@ python -m src.graph.workflow "How much is Law per semester?"   # Ollama running,
 - `generate` numbers the retrieved chunks; the answer cites them as `[1]`, `[2]`. `sources` are the cited chunks (all chunks if none is cited). Each cited "needs confirmation" source adds a warning.
 - `evaluate` passes when `score >= QUALITY_THRESHOLD` and `grounded` is true (D5).
 - `evaluate` also fails an answer when `src/nodes/fee_check.py` finds a fee from another program's table row, or an Aswan fee that is not in the Aswan document. It does not check the column.
+- When a question gives a score and names a program, `src/nodes/score_category.py` works out the fee category from the retrieved tables, gives it to `generate`, and fails an answer that states only other categories.
 - `refine_query` rewrites `search_query` and adds the **new** query to `refined_queries`, so the UI can list every query that was tried after the first.
 - Errors from the model or the index end the run with `status = error` and a readable message.
 
