@@ -1,0 +1,87 @@
+# Evaluation: test set, metrics and results (Task 14)
+
+This page says what we test, how each number is calculated, and where the measured results are. It has no results yet: the first real-model run is Ahmed's (see [Running it](#running-it)). Numbers from the stand-in model in `tests/test_evaluate.py` check the measuring code only and are never results.
+
+## Test set
+
+| File | Split | Cases | Used while tuning? |
+|---|---|---|---|
+| `data/sample_queries.json` | `dev` | 28 (`route-001` to `route-028`) | Yes. Prompts and fixes were checked against these, so they overstate quality. |
+| `data/evaluation/held_out.json` | `held_out` | 27 (`eval-001` to `eval-027`) | No. Written on 2026-12-14 and not run against any model yet. |
+
+Each case follows `EvalCase` in `src/schemas.py`: question, expected intent, route and complexity, the documents that hold the evidence (`expected_doc_ids`), facts the answer must state (`expected_facts`), and whether it should go to a reviewer and why. Every expected fact was looked up in `data/knowledge_base/` when the case was written; the `notes` field says which section.
+
+What the held-out cases cover:
+
+| Kind | Cases | Examples |
+|---|---|---|
+| Fee and rule lookups | `eval-001` to `eval-013` | PharmD category A tuition, lab fee for the medical sector, deposit refund after 13 August, visiting-student limit |
+| Multi-step (score, then category, then fee) | `eval-014` to `eval-017` | 82% Thanaweya Amma and Computer Science gives category A and 5210 USD |
+| Escalation | `eval-018` to `eval-021` | eligibility of one person, fee waiver, course equivalency, complaint |
+| Insufficient evidence | `eval-022`, `eval-023` | housing price (not in the knowledge base), a program AASTMT does not list |
+| Conversation and out of scope | `eval-024` to `eval-027` | greeting, thanks, laptop advice, football |
+
+**Rules for the held-out file.** Do not run it while changing prompts, thresholds or code. Run it once for the final measurement, with `--split all`. If a held-out case shows a bug and someone fixes it, that case has been used for tuning: move it to `sample_queries.json` with `"split": "dev"` and say so in the report. All cases are synthetic; none use real applicant data.
+
+## Running it
+
+Needs Ollama running with the models in `.env` and the index built (`python -m src.retrieval.store --build`, see the README).
+
+```bash
+python -m scripts.evaluate                 # dev cases only, while tuning
+python -m scripts.evaluate --split all     # the final run: dev and held-out
+```
+
+Each run makes a new folder `results/evaluation/<UTC time>_<provider>_<model>/` and never overwrites an earlier one:
+
+- `run.json`: model, embedding model, retrieval and retry settings, git commit (with `-dirty` if `src/`, `data/` or `scripts/` had uncommitted changes), Python version, machine, and a SHA-256 of each case file.
+- `cases.csv`: one row per case with every check below, the answer, per-node times, and empty `manual_*` columns.
+- `summary.json` and `summary.md`: the metrics, computed only from `cases.csv`.
+
+Commit the whole folder with the pull request that reports it. To check a run, anyone can recompute its summary from the CSV with `python -m scripts.evaluate summarize results/evaluation/<folder>`. A model does not give the same answer every time, so a rerun can differ a little. That is why each run is kept rather than replaced.
+
+## Metrics
+
+Each metric is a share of the cases it applies to. The "cases measured" column in `summary.md` gives that count. A metric with no cases is shown as n/a, never as 0 or 100%.
+
+| Metric | Applies to | How it is calculated |
+|---|---|---|
+| Route accuracy | all cases | `route` returned by the graph equals `expected_route`. Intent and complexity accuracy are calculated the same way. |
+| Escalation decision accuracy | all cases | (status is `awaiting_review`) equals `should_escalate`. |
+| Escalation reason accuracy | cases that should and did escalate | `review.reason` equals `escalation_reason`. |
+| Retrieval hit rate | cases with expected documents | At least one expected document is among the chunks of the last retrieval. |
+| Expected-document recall | same | Expected documents found in the last retrieval divided by expected documents. |
+| Context precision | same | Retrieved chunks that come from an expected document divided by all retrieved chunks. |
+| Citation precision | same, when the answer cites something | Cited documents that are expected divided by cited documents. |
+| Expected facts found | cases with expected facts | Facts found in the answer divided by expected facts. A fact with numbers counts as found when every number appears; one without numbers needs the exact words. For a case that went to review, the draft answer is checked. This is the same rule as `scripts/check_graph.py`. |
+| Grounded according to the evaluator | retrieval cases that were answered | The `grounded` flag from the graph's own evaluate node. This is the system judging itself with the same model, not an independent check. |
+| Faithful (manual) | cases a person judged | See [Manual judgments](#manual-judgments). |
+| Retrieval relevant (manual) | cases a person judged | Same. |
+| Retry frequency | cases whose expected route is `retrieve` | Cases with `retry_count` of 1 or more. The summary also gives the mean and the count for each retry number. |
+| HITL completion rate | cases that paused for review | A scripted reviewer finishes the paused run with `resume()`. It approves when a draft exists, and rejects otherwise. A case counts as complete when the run ends as `resolved_by_reviewer` or `declined`. This checks that pause and resume work. It does not judge the draft. Real reviewer actions are part of the Task 13 demo. |
+| Latency | all cases | Wall-clock seconds for `run()`, from question to answer or pause, grouped by expected route. Mean, median, p95 and max are given. "Complete workflow" covers all cases. The time to resume after a review is listed separately. Per-node times come from the route history (`node_ms` in the CSV). |
+
+Things the numbers cannot show:
+
+- Retrieval metrics look only at the last retrieval. A case that retried is judged on its refined search.
+- Fact matching is strict. "6,260" matches 6260, but a fee written in words does not, and an answer that gives the right fee without saying "category B" fails that fact. Read `facts_missing` before calling something a wrong answer.
+- Expected facts only check that something is there. They do not catch a wrong extra claim, which is why the manual faithfulness check exists.
+- Latency depends on the machine and on whether the model was already loaded. `run.json` records the machine. Report the hardware with the numbers.
+
+## Manual judgments
+
+Fill these in `cases.csv` for every case whose route is `retrieve`. Write `yes` or `no`, and leave a cell empty if you did not judge it:
+
+- `manual_relevant`: do the retrieved sources contain what the question needs? Use the cited sources and `retrieved_doc_ids`, and open the knowledge-base section if unsure.
+- `manual_faithful`: is every fact in the answer supported by the knowledge base, with nothing invented or wrong? An answer that leaves something out but says nothing false is still `yes`; note what is missing.
+- `manual_note`: who judged it, and why it is `no`.
+
+Then run `python -m scripts.evaluate summarize <folder>` so the summary counts them. The report must say these were judged by hand, by whom, and how many cases were judged.
+
+## Results
+
+No real-model run has been recorded yet. When one is, list it here with its folder, model, date and who ran it, and copy the main table from its `summary.md`. Report failures and slow cases as they are.
+
+| Run folder | Model | Split | Date | Run by |
+|---|---|---|---|---|
+| (none yet) | | | | |

@@ -144,7 +144,7 @@ python -m src.retrieval.store "What is the refund policy?"
 - Retry and human-escalation behavior.
 - Latency per route and end to end.
 
-Only measured results are reported.
+The test set is `data/sample_queries.json` (used while tuning) plus `data/evaluation/held_out.json` (kept unseen until the final run). `python -m scripts.evaluate --split all` runs both against the real model and writes a new folder under `results/evaluation/`. Metric definitions, manual judgments and recorded runs are in [EVALUATION.md](DOCS/evaluation/EVALUATION.md). Only measured results are reported.
 
 ## Security and Privacy
 
@@ -163,6 +163,7 @@ Only measured results are reported.
 - [Knowledge-base ingestion](DOCS/ingestion/INGESTION.md)
 - [Embeddings, vector store and retrieval](DOCS/retrieval/RETRIEVAL.md)
 - [Security and privacy checklist](DOCS/security/CHECKLIST.md)
+- [Evaluation: test set, metrics and results](DOCS/evaluation/EVALUATION.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
 
 ## Team
