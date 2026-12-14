@@ -14,7 +14,7 @@ All tuition is **per semester, in US dollars**. "Supporting countries" means Egy
 
 ## Bachelor tuition per semester
 
-Source: Fee brochure, page 3.
+All amounts are per semester, in US dollars. Source: Fee brochure, page 3.
 
 | Program | Egypt/Sudan A | Egypt/Sudan B | Egypt/Sudan C | Other A | Other B | Other C |
 |---|---|---|---|---|---|---|
@@ -37,7 +37,7 @@ Source: Fee brochure, page 3.
 
 ## Alamein programs with different pricing
 
-Source: Fee brochure, page 3. Where one value is shown, it applies to all categories.
+All amounts are per semester, in US dollars. Where one value is shown, it applies to all categories. Source: Fee brochure, page 3.
 
 | Program | Egypt/Sudan | Other countries |
 |---|---|---|
