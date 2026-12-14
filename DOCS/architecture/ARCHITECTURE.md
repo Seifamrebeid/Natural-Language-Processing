@@ -46,14 +46,14 @@ flowchart TD
 
     RD -->|approve / edit / reject| F
     RD -->|clarify| AC{{await_clarification<br/>interrupt: wait for applicant}}
-    AC -->|reply added to the question| V
+    AC -->|reply added to the question| C
 
     CV --> F
     O --> F
     F --> END([GraphResult to UI])
 ```
 
-**Loops:** `retrieve → generate → evaluate → refine_query → retrieve`, and the shorter `retrieve → refine_query → retrieve` when nothing is found (both bounded by `MAX_RETRIES`), and `review_decision → await_clarification → validate_input` after a `clarify` decision (bounded because each pass needs a new reviewer decision and a new applicant reply).
+**Loops:** `retrieve → generate → evaluate → refine_query → retrieve`, and the shorter `retrieve → refine_query → retrieve` when nothing is found (both bounded by `MAX_RETRIES`), and `review_decision → await_clarification → classify` after a `clarify` decision (bounded because each pass needs a new reviewer decision and a new applicant reply).
 
 **Interrupt points:** `human_review` only marks the run pending, so that state is saved by the checkpointer. The next node, `review_decision`, calls LangGraph's `interrupt()`; the graph resumes with `Command(resume=ReviewDecision)`. After a `clarify` decision, `await_clarification` calls `interrupt()` again and resumes with the applicant's reply as a string (D15, D16).
 
@@ -84,7 +84,7 @@ Every node also appends one `Step` (node name, short summary, duration) to `hist
 | `classify` | `route_question` | Follows `route`: `retrieve`, `converse`, `out_of_scope`, `human_review` |
 | `retrieve` | `after_retrieval` | Documents found → `generate`. None found → the same retry rule as a failed evaluation: `refine_query` while `retry_count < MAX_RETRIES`, otherwise `human_review` (reason `insufficient_evidence`) |
 | `evaluate` | `after_evaluation` | Passed and no "needs confirmation" source → `finalize`. Passed but a **cited** source (in `sources`) has `needs_confirmation` → `human_review` (reason `needs_confirmation`). Failed and `retry_count < MAX_RETRIES` → `refine_query`. Failed at the limit → `human_review` (reason `insufficient_evidence`) |
-| `review_decision` | `after_review` | `clarify` → `await_clarification` → `validate_input`; any other action → `finalize` |
+| `review_decision` | `after_review` | `clarify` → `await_clarification` → `classify`; any other action → `finalize` |
 
 With the default `MAX_RETRIES = 2`, a question gets at most **3 retrievals** (the first try and two refinements).
 
@@ -278,7 +278,7 @@ Reviewer actions:
 | `approve` | Yes | The draft is delivered; status `resolved_by_reviewer` |
 | `edit` | No | The reviewer's text is delivered; status `resolved_by_reviewer` |
 | `reject` | No | A fixed message pointing to 19838 and www.aast.edu; status `declined` |
-| `clarify` | No | The reviewer's question goes to the applicant; status `awaiting_applicant`. Their reply is checked like a new question, added to `question`, and the run starts again from `validate_input` on the same thread |
+| `clarify` | No | The reviewer's question goes to the applicant; status `awaiting_applicant`. Their reply is checked like a new question, added to `question`, and the run starts again from `classify` on the same thread |
 
 For escalations decided in `classify` there is no draft, so `allowed_actions` excludes `approve`.
 

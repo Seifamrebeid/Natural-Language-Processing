@@ -137,7 +137,7 @@ Resolves open question 3: should follow-ups such as "and in Cairo?" be supported
 
 Closes the gap noted in `DOCS/planning/HANDOFF.md`: nothing carried the applicant's reply back after a reviewer chose `clarify`.
 
-**Decision:** After `clarify`, the graph pauses in `await_clarification`. `answer_clarification(thread_id, reply)` checks the reply like a new question (empty, too long, injection), then resumes the graph with it. The node appends the reviewer's question and the reply to `question`, resets every field of the previous attempt (answer, documents, sources, evaluation, `retry_count`, review), and sends the run back to `validate_input`.
+**Decision:** After `clarify`, the graph pauses in `await_clarification`. `answer_clarification(thread_id, reply)` checks the reply like a new question (empty, too long, injection), then resumes the graph with it. The node appends the reviewer's question and the reply to `question`, resets every field of the previous attempt (answer, documents, sources, evaluation, `retry_count`, review), and sends the run back to `classify`. It does not go through `validate_input` again: each part was already checked on its own, and checking the combined text refused valid replies (too long, or an injection match on the reviewer's own words).
 
 **Options:** add a `chat_history` field and change the classify and generate prompts to read it; start a new thread with a new question; append the reply to `question` on the same thread.
 
