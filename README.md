@@ -4,7 +4,7 @@ An Agentic Retrieval-Augmented Generation (RAG) assistant that answers admission
 
 > **Student project built on official AASTMT admission documents.** The assistant itself is not an official AASTMT service. Confirm any fee, date, or rule with the Academy (19838, www.aast.edu).
 
-> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow (routing, retrieval to answer, evaluation and retries) and the model client exist and are tested with a stand-in model ([details](DOCS/graph/GRAPH.md)). Human-review pause/resume and the UI are not implemented yet.
+> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow (routing, retrieval to answer, evaluation and retries) and the model client exist and are tested with a stand-in model ([details](DOCS/graph/GRAPH.md)). Human review pauses the graph and resumes it after a reviewer's decision (tested with a stand-in model). The UI is not implemented yet.
 
 ## Project Scope
 

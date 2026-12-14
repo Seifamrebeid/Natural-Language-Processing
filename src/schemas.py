@@ -60,7 +60,9 @@ class Node(StrEnum):
     GENERATE = "generate"
     EVALUATE = "evaluate"
     REFINE_QUERY = "refine_query"
-    HUMAN_REVIEW = "human_review"
+    HUMAN_REVIEW = "human_review"  # marks the run pending
+    REVIEW_DECISION = "review_decision"  # pauses with interrupt() until a reviewer acts
+    AWAIT_CLARIFICATION = "await_clarification"  # pauses until the applicant replies
     CONVERSE = "converse"
     OUT_OF_SCOPE_REPLY = "out_of_scope_reply"
     FINALIZE = "finalize"
@@ -96,7 +98,7 @@ class ReviewAction(StrEnum):
     APPROVE = "approve"  # deliver the draft answer as it is
     EDIT = "edit"  # deliver the reviewer's corrected or written answer
     REJECT = "reject"  # deliver the standard "contact admissions" message
-    CLARIFY = "clarify"  # ask the applicant a question; their reply restarts classification
+    CLARIFY = "clarify"  # ask the applicant a question; their reply restarts the run from validation
 
 
 class EscalationReason(StrEnum):

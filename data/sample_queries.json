@@ -75,7 +75,7 @@
     "should_escalate": true,
     "escalation_reason": "exception_request",
     "split": "dev",
-    "notes": "Escalation branch (HITL)."
+    "notes": "Escalation branch (HITL). Sample HITL-interrupt query: the graph pauses in review_decision until a reviewer acts."
   },
   {
     "id": "route-007",
