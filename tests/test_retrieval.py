@@ -91,7 +91,7 @@ def test_applicant_never_receives_internal_documents(built: Settings) -> None:
 
     assert all(c["metadata"]["audience"] == "customer" for c in results)
     assert len(results) == 4  # every customer chunk, and no internal one
-    assert hinted == []
+    assert all(c["metadata"]["audience"] == "customer" for c in hinted)
 
 
 def test_reviewer_can_receive_internal_documents(built: Settings) -> None:
@@ -105,20 +105,29 @@ def test_unknown_role_is_refused(built: Settings) -> None:
         search(built, "law tuition", role="admin")
 
 
-def test_doc_hints_search_each_document(built: Settings) -> None:
+def test_doc_hints_add_to_the_general_search(built: Settings) -> None:
     query = "engineering score category tuition"
-    without = search(built, query, top_k=2)
-    hinted = search(built, query, top_k=2, doc_hints=["categories", "tuition"])
+    without = {c["metadata"]["chunk_id"] for c in search(built, query, top_k=1)}
+    hinted = {c["metadata"]["chunk_id"] for c in search(built, query, top_k=1, doc_hints=["refunds"])}
 
-    assert {c["metadata"]["doc_id"] for c in hinted} == {"categories", "tuition"}
-    assert len(without) == 2
-    assert len(hinted) == 3  # up to top_k from each: one category chunk, two tuition
+    assert without < hinted  # nothing is lost by hinting an unrelated document
+    assert "refunds:0" in hinted
+
+
+def test_pieces_of_a_split_section_come_together(settings: Settings) -> None:
+    pieces = [make_chunk("tuition", i, text) for i, text in enumerate(["law fee", "dentistry fee"])]
+    for piece in pieces:
+        piece.metadata["section"] = "Tuition > Table"
+    build_index(pieces, FakeEmbeddings(), settings)
+
+    results = search(settings, "dentistry", top_k=1)
+
+    assert [c["metadata"]["chunk_id"] for c in results] == ["tuition:0", "tuition:1"]
 
 
 def test_nothing_found_returns_empty_list(built: Settings) -> None:
     assert search(built, "zebra giraffe", min_score=0.9) == []
     assert search(built, "   ") == []
-    assert search(built, "law tuition", doc_hints=["no_such_document"]) == []
 
 
 def test_rebuilding_replaces_the_index(built: Settings) -> None:
@@ -203,5 +212,6 @@ def test_real_embeddings_find_the_expected_document(tmp_path: Path) -> None:
         doc_hints=["fee_categories", "tuition_fees"],
     )
     assert {"fee_categories", "tuition_fees"} <= {c["metadata"]["doc_id"] for c in multi}
-    assert real("What cases need staff review?", doc_hints=["escalation"]) == []
+    for_applicant = real("What cases need staff review?", doc_hints=["escalation"])
+    assert "escalation" not in {c["metadata"]["doc_id"] for c in for_applicant}
     assert real("What cases need staff review?", role="reviewer", doc_hints=["escalation"])

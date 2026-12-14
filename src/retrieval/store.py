@@ -103,12 +103,10 @@ def retrieve(
         )
 
     allowed: dict = {"audience": {"$in": audiences}}
-    if doc_hints:
-        hints = list(dict.fromkeys(doc_hints))
-        # Each document gets the full top_k: sharing it out dropped needed tables.
-        searches = [({"$and": [allowed, {"doc_id": hint}]}, top_k) for hint in hints]
-    else:
-        searches = [(allowed, top_k)]
+    # Hints only add to the general search, so a wrong hint cannot hide the answer.
+    searches = [(allowed, top_k)]
+    for hint in dict.fromkeys(doc_hints or []):
+        searches.append(({"$and": [allowed, {"doc_id": hint}]}, max(1, top_k - 1)))
 
     found: dict[str, RetrievedChunk] = {}
     try:
@@ -125,7 +123,31 @@ def retrieve(
     # Judge the best match only: a needed chunk can score lower than the best one.
     if not ranked or ranked[0]["score"] < min_score:
         return []
-    return ranked
+    return _whole_sections(store, allowed, ranked)
+
+
+def _whole_sections(
+    store: Chroma, allowed: dict, ranked: list[RetrievedChunk]
+) -> list[RetrievedChunk]:
+    """Add the other pieces of a split section, so a fee table arrives complete.
+
+    The pieces stay together, in document order, with the best piece's score.
+    """
+    complete: list[RetrievedChunk] = []
+    seen: set[tuple[str, str]] = set()
+    for chunk in ranked:
+        key = (chunk["metadata"]["doc_id"], chunk["metadata"]["section"])
+        if key in seen:
+            continue
+        seen.add(key)
+        where = {"$and": [allowed, {"doc_id": key[0]}, {"section": key[1]}]}
+        saved = store.get(where=where)
+        pieces = sorted(zip(saved["documents"], saved["metadatas"]), key=lambda p: p[1]["chunk_index"])
+        complete.extend(
+            RetrievedChunk(text=text, metadata=cast(ChunkMetadata, info), score=chunk["score"])
+            for text, info in pieces
+        )
+    return complete
 
 
 def _open(embeddings: Embeddings, settings: Settings) -> Chroma:
