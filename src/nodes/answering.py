@@ -10,7 +10,7 @@ from langchain_core.language_models import BaseChatModel
 from src.llm.client import ask, ask_json
 from src.nodes.fee_check import wrong_branch_amounts, wrong_row_amounts
 from src.nodes.routing import step
-from src.nodes.score_category import worked_categories, wrong_category
+from src.nodes.score_category import other_certificate, worked_categories, wrong_category
 from src.prompts import templates
 from src.schemas import Evaluation, GraphState, Node, RetrievedChunk, SourceRef
 
@@ -18,6 +18,23 @@ from src.schemas import Evaluation, GraphState, Node, RetrievedChunk, SourceRef
 Retriever = Callable[..., list[RetrievedChunk]]
 
 NO_DOCUMENTS = "No documents found for the search query"
+
+_ASKS_ABOUT_ASWAN = re.compile(r"aswan|south valley", re.IGNORECASE)
+
+
+def _applies(question: str, chunk: RetrievedChunk) -> bool:
+    """False for evidence the question rules out.
+
+    The Aswan branch has its own fees, marked "needs confirmation", so it is used
+    only when asked about. A score table is for one kind of certificate. Both are
+    judged on the applicant's question, not on the rewritten search query.
+    """
+    info = chunk["metadata"]
+    if info["doc_id"] == "aswan_branch":
+        return bool(_ASKS_ABOUT_ASWAN.search(question))
+    if info["doc_id"] == "fee_categories":
+        return not other_certificate(question, info["section"].split(" > ")[-1])
+    return True
 
 
 def _category_note(question: str, documents: list[RetrievedChunk]) -> str:
@@ -38,7 +55,8 @@ def cited_numbers(answer: str, count: int) -> set[int]:
 def retrieve_documents(state: GraphState, retriever: Retriever) -> dict:
     started = time.perf_counter()
     # The audience filter is applied inside the retriever, by user_role (decision D8).
-    documents = retriever(state["search_query"], state["user_role"], state["doc_hints"])
+    found = retriever(state["search_query"], state["user_role"], state["doc_hints"])
+    documents = [chunk for chunk in found if _applies(state["question"], chunk)]
     update: dict = {
         "documents": documents,
         "history": step(Node.RETRIEVE, f"{len(documents)} chunks for '{state['search_query']}'", started),
