@@ -96,6 +96,21 @@ def test_each_run_gets_its_own_folder_and_records_the_model(tmp_path) -> None:
     assert "n/a" in (first / "summary.md").read_text()  # unmeasured manual metrics are not filled in
 
 
+@pytest.mark.parametrize(
+    ("fact", "answer", "found"),
+    [
+        ("600", "The fee is 600 USD.", True),
+        ("600", "The fee is 6000 USD.", False),
+        ("800", "You pay 8,000 USD.", False),
+        ("5210", "Tuition is 5,210 USD", True),
+        ("5210", "code 52100", False),
+        ("50%", "Half, that is 50%.", True),
+    ],
+)
+def test_a_number_fact_matches_only_the_whole_number(fact: str, answer: str, found: bool) -> None:
+    assert ev.has_fact(fact, answer) is found
+
+
 @pytest.mark.parametrize("path", [ev.DEV_CASES, ev.HELD_OUT_CASES])
 def test_case_files_follow_the_schema(path) -> None:
     cases = json.loads(path.read_text(encoding="utf-8"))
