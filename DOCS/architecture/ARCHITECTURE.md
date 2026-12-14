@@ -243,9 +243,9 @@ All four must use the same compiled graph, because the in-memory checkpointer li
 
 **`ReviewDecision`** (sent to `resume`): `action`, `reviewer_role`, and `edited_answer` (for `edit`) or `clarification_question` (for `clarify`). The review node refuses a decision whose `reviewer_role` is not `reviewer`.
 
-### HTTP API (planned, Task 13)
+### HTTP API (Task 13)
 
-The React app cannot call Python, so `src/api/` wraps the four functions (D17). Nothing in this subsection is implemented yet.
+The React app cannot call Python, so `src/api/app.py` wraps the four functions (D17). Run it with `uvicorn src.api.app:app --port 8000`; FastAPI serves interactive documentation at `/docs`. Tests: `tests/test_api.py`.
 
 | Endpoint | Calls | Access |
 |---|---|---|
@@ -253,11 +253,23 @@ The React app cannot call Python, so `src/api/` wraps the four functions (D17). 
 | `GET /api/questions/{thread_id}` | `get_result(..., "applicant")` | Applicant |
 | `POST /api/questions/{thread_id}/clarification` with `reply` | `answer_clarification()` | Applicant |
 | `GET /api/reviews` | `get_result(..., "reviewer")` for each waiting thread | Reviewer |
-| `POST /api/reviews/{thread_id}/decision` with `action` and, if needed, `edited_answer` or `clarification_question` | `resume()` | Reviewer |
+| `POST /api/reviews/{thread_id}/decision` with `action`, an optional `note`, and, if needed, `edited_answer` or `clarification_question` | `resume()` | Reviewer |
+
+Every successful call returns a `GraphResult` (a list of them for `GET /api/reviews`). A run that ends in `invalid_input` or `error` is still a `200` response; its `status` and `error` say what happened.
+
+| HTTP status | When |
+|---|---|
+| `401` | Reviewer endpoint with a missing or wrong `X-Reviewer-Key` |
+| `403` | Reviewer endpoint while `REVIEWER_API_KEY` is empty |
+| `404` | `GET /api/questions/{thread_id}` for an unknown thread |
+| `409` | A `ReviewError`: the thread is not waiting for this step, the decision is not allowed, or the reply is refused. `detail` holds the readable reason; the run stays paused |
+| `422` | The body does not fit the endpoint, for example an unknown `action` |
 
 Rules:
 
-- The server creates each `thread_id` as a random UUID and sets the role itself. It never accepts `user_role` or `reviewer_role` from the browser.
+- The server creates each `thread_id` as a random UUID and sets the role itself. It never accepts `user_role` or `reviewer_role` from the browser; such fields in a request body are ignored.
+- Browsers may call the API only from the origins in `API_ALLOWED_ORIGINS` (CORS); `*` is refused at startup. CORS does not stop programs other than browsers, which is why reviewer endpoints also need the key.
+- An applicant reads a result by its `thread_id`. The id is a random UUID that only the asker receives, so it works as a hard-to-guess link, not as a login.
 - Reviewer endpoints require the key in `REVIEWER_API_KEY` (server `.env`), sent in the `X-Reviewer-Key` header. If the variable is empty, they refuse every request. The reviewer types the key into the UI; it is never built into the frontend.
 - A `ReviewError` returns a readable error and leaves a paused run paused.
 - The list of waiting threads is kept in server memory, so it is lost on restart, like the paused runs (D10).
