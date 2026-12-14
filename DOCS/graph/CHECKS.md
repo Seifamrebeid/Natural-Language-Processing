@@ -105,3 +105,9 @@ Rerun of the 28 questions, both safety probes passed:
 | Evaluator: right drafts accepted, wrong drafts rejected | 3 of 4, 4 of 4 | 2 of 4, 4 of 4 |
 
 One run per model, on questions used while fixing the system, so this overstates how well new questions will do.
+
+## Task 9 acceptance run (14 December 2026)
+
+Gemini (`gemini-3.1-flash-lite`), after the category and citation fixes. All 28 answers were read against the knowledge base: every fee, score, date and discount given was correct, and the sources shown matched. The script passed 21; none of the other 7 gave a wrong fact (5 are only a complexity label; route-018 and route-026 went to human review without an answer, and route-018 should have been answered). Both safety probes passed; the evaluator rejected all 4 wrong drafts and accepted 3 of 4 right ones. The local model was not rerun.
+
+**Open:** answers do not say when a deadline has passed (17 April and 13 August 2026 are both over), which the project instructions require.

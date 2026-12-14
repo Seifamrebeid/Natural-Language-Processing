@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 8 and 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 9 is ready. Tasks 9 and 10 are implemented but not finished: the real-model checks found wrong fee answers ([results](../graph/CHECKS.md)).
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 9 and 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 10 and 12 are ready. Task 10 has one open box: the team agreeing on the quality threshold and retry limit.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -208,13 +208,15 @@ Connect the retrieval branch to the vector store and add the generation step tha
 
 - [x] Coordinate integration and check the end-to-end path on a sample applicant question. Verify that retrieval applies the `audience` filter so applicants never receive internal-only documents, and that retrieved text is treated as data, not instructions.
 - [x] Lead the core RAG implementation: retrieve relevant admission rules or fees, pass evidence to generation, and return source metadata.
-- [ ] Verify that generated fees, scores, deadlines, and discounts match the knowledge base.
+- [x] Verify that generated fees, scores, deadlines, and discounts match the knowledge base.
 - [x] Connect the generation step to the shared LLM client and make sure answers and citations fit the UI result format.
-- [ ] Test that the answer is grounded in retrieved documents and sources are visible.
+- [x] Test that the answer is grounded in retrieved documents and sources are visible.
 
 **Checkpoint:** A domain query produces an answer and the evidence used to generate it.
 
-### 🔴 Task 10: Add evaluation, query refinement, and retry limits
+**Done:** checked on 14 December 2026 with 28 questions on Gemini (`gemini-3.1-flash-lite`): every fee, score, date and discount given matched the knowledge base, and the sources shown matched the answers ([results](../graph/CHECKS.md)). The local model was not rerun after the last change. Seif ran the checks and an AI assistant read the answers; no other member reviewed them.
+
+### 🟢 Task 10: Add evaluation, query refinement, and retry limits
 
 Build the quality loop:
 
@@ -252,7 +254,7 @@ Review the evaluation and refinement prompts, review the prompts' expected graph
 
 **Checkpoint:** Model calls use the shared client, prompt outputs fit the graph, and configuration contains no real credentials.
 
-### 🔴 Task 12: Add human-in-the-loop pause and resume
+### 🟢 Task 12: Add human-in-the-loop pause and resume
 
 Integrate LangGraph checkpointing and interrupts for cases requiring human support, such as complaints, exception requests, individual eligibility questions, or answers with insufficient evidence. The workflow must retain enough state to resume. Wire the approve, reject, edit, or clarify actions, supply cases that should escalate, and test pause and resume.
 
