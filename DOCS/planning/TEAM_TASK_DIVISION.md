@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 7 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 8 to 11 are implemented (`DOCS/graph/GRAPH.md`) and tested with a stand-in model only; their real-model checks and team reviews are still open, so they are not finished.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 8 and 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 9 is ready. Tasks 9 and 10 are implemented but not finished: the real-model checks found wrong fee answers ([results](../graph/CHECKS.md)).
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -194,19 +194,19 @@ Review graph state and edges, provide labeled test questions and verify expected
 - [x] Write the routing rubric (intent, complexity, required data source) and confirm the three branches the course spec requires (retrieval, conversation, out-of-scope) plus the human-escalation path.
 - [x] Implement and review the LangGraph state updates and conditional edges, prioritizing the retrieval path.
 - [x] Build the conversation and out-of-scope reply nodes, using their prompts from Task 11 (fixed placeholder replies, clearly labeled, until those prompts exist).
-- [ ] Write applicant questions and verify that they route correctly. Fill `data/sample_queries.json` with at least one sample query per branch (retrieval, conversation, out-of-scope, escalation) and per complexity level.
+- [x] Write applicant questions and verify that they route correctly. Fill `data/sample_queries.json` with at least one sample query per branch (retrieval, conversation, out-of-scope, escalation) and per complexity level.
 - [x] Write general and out-of-scope examples and define the route/status values the UI will show.
-- [ ] Review and test branch examples; record the agreed acceptance results.
+- [x] Review and test branch examples; record the agreed acceptance results.
 
 **Checkpoint:** Every sample input reaches its expected branch and the selected route is available in graph output.
 
-### 🔴 Task 9: Connect retrieval, answer generation, and source display
+### 🟢 Task 9: Connect retrieval, answer generation, and source display
 
 Connect the retrieval branch to the vector store and add the generation step that answers from retrieved context. The answer must not invent a fee, score, deadline, or rule. Carry source documents through to the graph output. Check grounding and UI compatibility, and review the integrated workflow. Prerequisite: the core of the shared LLM client from Task 11 (client plus environment configuration) must be merged before this task starts.
 
 #### Small tasks and checkpoints
 
-- [ ] Coordinate integration and check the end-to-end path on a sample applicant question. Verify that retrieval applies the `audience` filter so applicants never receive internal-only documents, and that retrieved text is treated as data, not instructions.
+- [x] Coordinate integration and check the end-to-end path on a sample applicant question. Verify that retrieval applies the `audience` filter so applicants never receive internal-only documents, and that retrieved text is treated as data, not instructions.
 - [x] Lead the core RAG implementation: retrieve relevant admission rules or fees, pass evidence to generation, and return source metadata.
 - [ ] Verify that generated fees, scores, deadlines, and discounts match the knowledge base.
 - [x] Connect the generation step to the shared LLM client and make sure answers and citations fit the UI result format.
@@ -230,7 +230,7 @@ Review the graph cycle and stop condition, test the displayed retry details, and
 
 - [ ] Agree on the quality threshold and maximum retry count with the team.
 - [x] Connect evaluator outcomes to the LangGraph cycle and ensure the retry limit always stops the loop.
-- [ ] Define retrieval and grounded-answer checks, build evaluation examples, and inspect evaluator results.
+- [x] Define retrieval and grounded-answer checks, build evaluation examples, and inspect evaluator results.
 - [x] Implement or tune the query-refinement prompt and expose retry count/details to the UI.
 - [x] Test accepted answers, failed retrieval, a refinement retry, and maximum-retry termination.
 
@@ -246,9 +246,9 @@ Review the evaluation and refinement prompts, review the prompts' expected graph
 
 - [x] Review API-key handling and ensure no credentials are committed. Implement input validation (length and content limits on applicant queries) and prompt-injection defenses for applicant queries and retrieved documents; add log masking so secrets and personal data never reach logs or error reports.
 - [x] Specify the graph inputs/outputs and refine the evidence-grounded RAG answer prompt.
-- [ ] Review evaluation and refinement prompts against test questions and their expected sources.
+- [x] Review evaluation and refinement prompts against test questions and their expected sources.
 - [x] Implement the shared LLM client, environment configuration, and prompts for routing, generation, evaluation, refinement, and conversation.
-- [ ] Test representative prompts and document errors or inconsistent outputs.
+- [x] Test representative prompts and document errors or inconsistent outputs.
 
 **Checkpoint:** Model calls use the shared client, prompt outputs fit the graph, and configuration contains no real credentials.
 

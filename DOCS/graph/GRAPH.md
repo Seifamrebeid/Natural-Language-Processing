@@ -32,4 +32,4 @@ python -m src.graph.workflow "How much is Law per semester?"   # Ollama running,
 ## Not done yet
 
 - `human_review` is a **placeholder**: it marks the run `awaiting_review` and ends. Task 12 adds `interrupt()`, `resume()` and the reviewer-role check.
-- Tests (`tests/test_graph.py`) use a scripted stand-in model and retriever. They check routes, edges and the retry limit, **not** answer quality. Nobody has yet run the graph against the real `qwen3:8b` model.
+- Tests (`tests/test_graph.py`) use a scripted stand-in model and retriever. They check routes, edges and the retry limit, **not** answer quality. Results with the real `qwen3:8b` model, including wrong fee answers, are in [CHECKS.md](CHECKS.md).
