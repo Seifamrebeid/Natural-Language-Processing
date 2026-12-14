@@ -1,7 +1,7 @@
 """Central settings, read from environment variables (see .env.example)."""
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -28,6 +28,10 @@ class Settings:
     quality_threshold: float
     max_retries: int
     max_query_chars: int
+    # HTTP API (Task 13, decision D17). An empty key makes every reviewer request fail.
+    # repr=False keeps the key out of any printed or logged Settings.
+    reviewer_api_key: str = field(default="", repr=False)
+    api_allowed_origins: tuple[str, ...] = ("http://localhost:5173",)
 
     def __post_init__(self) -> None:
         if self.chunk_size <= 0 or not 0 <= self.chunk_overlap < self.chunk_size:
@@ -46,6 +50,8 @@ class Settings:
             raise ValueError("QUALITY_THRESHOLD must be between 0 and 1")
         if self.max_retries < 0:
             raise ValueError("MAX_RETRIES cannot be negative")
+        if "*" in self.api_allowed_origins:
+            raise ValueError("API_ALLOWED_ORIGINS must list origins; '*' would let any website call the API")
 
 
 def load_settings() -> Settings:
@@ -70,4 +76,10 @@ def load_settings() -> Settings:
         quality_threshold=float(os.getenv("QUALITY_THRESHOLD", "0.7")),
         max_retries=int(os.getenv("MAX_RETRIES", "2")),
         max_query_chars=int(os.getenv("MAX_QUERY_CHARS", "1000")),
+        reviewer_api_key=os.getenv("REVIEWER_API_KEY", "").strip(),
+        api_allowed_origins=tuple(
+            origin.strip()
+            for origin in os.getenv("API_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+            if origin.strip()
+        ),
     )

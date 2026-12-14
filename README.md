@@ -4,7 +4,7 @@ An Agentic Retrieval-Augmented Generation (RAG) assistant that answers admission
 
 > **Student project built on official AASTMT admission documents.** The assistant itself is not an official AASTMT service. Confirm any fee, date, or rule with the Academy (19838, www.aast.edu).
 
-> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow (routing, retrieval to answer, evaluation and retries) and the model client exist and are tested with a stand-in model ([details](DOCS/graph/GRAPH.md)). Human review pauses the graph and resumes it after a reviewer's decision (tested with a stand-in model). The interface (React, with a FastAPI service in front of the graph) is not implemented yet.
+> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow (routing, retrieval to answer, evaluation and retries) and the model client exist and are tested with a stand-in model ([details](DOCS/graph/GRAPH.md)). Human review pauses the graph and resumes it after a reviewer's decision (tested with a stand-in model). The FastAPI service in front of the graph exists and is tested; the React interface is not implemented yet.
 
 ## Project Scope
 
@@ -93,10 +93,20 @@ cp .env.example .env
 | `QUALITY_THRESHOLD` | `0.7` | Minimum evaluation score |
 | `MAX_RETRIES` | `2` | Query refinement limit |
 | `MAX_QUERY_CHARS` | `1000` | Input length limit |
+| `REVIEWER_API_KEY` | none | Shared key for the reviewer endpoints; keep it in `.env`. Empty refuses every reviewer request |
+| `API_ALLOWED_ORIGINS` | `http://localhost:5173` | Browser origins allowed to call the API, comma-separated; `*` is refused |
 
 ## Running the Application
 
-There is no UI yet. To ask the graph one question from the command line (Ollama running, index built):
+The React interface is not built yet. The HTTP API it will use runs with (Ollama running, index built):
+
+```bash
+uvicorn src.api.app:app --port 8000
+```
+
+Interactive API documentation is then at http://localhost:8000/docs. The endpoints are listed in [section 9 of the architecture](DOCS/architecture/ARCHITECTURE.md#9-graph-input-and-output-api).
+
+To ask the graph one question from the command line (Ollama running, index built):
 
 ```bash
 python -m src.graph.workflow "How much is Law per semester?"
