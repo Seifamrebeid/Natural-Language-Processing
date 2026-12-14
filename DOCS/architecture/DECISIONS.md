@@ -2,7 +2,7 @@
 
 Each entry records a decision, the options considered, and the tradeoffs. To change an accepted decision, add a new entry that replaces it rather than editing the old one.
 
-**D1 to D14 were written by Mohamed and approved by all four members on 2026-12-11.** Any member can reopen one by adding a new entry in a pull request. D15 and D16 were added by Mohamed for Task 12 and wait for the team's review; D16 replaces the "one `thread_id` per conversation" part of D10.
+**D1 to D14 were written by Mohamed and approved by all four members on 2026-12-11.** Any member can reopen one by adding a new entry in a pull request. D15 and D16 were added by Mohamed for Task 12 and accepted by the team on 2026-12-14; D16 replaces the "one `thread_id` per conversation" part of D10.
 
 The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -22,8 +22,8 @@ The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 | D12 | Skip generation when retrieval returns nothing | Accepted 2026-12-11 |
 | D13 | Answers citing a "needs confirmation" source go to human review | Accepted 2026-12-11 |
 | D14 | No follow-up questions in the core version | Accepted 2026-12-11 |
-| D15 | A clarification reply is added to the question and the run starts again | Proposed (Task 12) |
-| D16 | Pause in a separate node, one shared graph, one thread per question | Proposed (Task 12) |
+| D15 | A clarification reply is added to the question and the run starts again | Accepted 2026-12-14 |
+| D16 | Pause in a separate node, one shared graph, one thread per question | Accepted 2026-12-14 |
 
 ---
 
