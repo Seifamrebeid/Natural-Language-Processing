@@ -89,5 +89,355 @@
     "escalation_reason": "complaint",
     "split": "dev",
     "notes": "Escalation branch (HITL)."
+  },
+  {
+    "id": "route-008",
+    "question": "What documents do I need to apply?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "admission_requirements"
+    ],
+    "expected_facts": [
+      "birth certificate",
+      "photos"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-009",
+    "question": "What is the minimum score in Engineering for an Egyptian with the Egyptian secondary certificate?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "admission_requirements"
+    ],
+    "expected_facts": [
+      "68"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-010",
+    "question": "What is the minimum grade accepted in IGCSE?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "certificates"
+    ],
+    "expected_facts": [
+      "C"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-011",
+    "question": "What discount do I get if I pay the tuition by 17 April 2026?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "payment_and_refunds",
+      "discounts"
+    ],
+    "expected_facts": [
+      "10%"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-012",
+    "question": "How much is the extra fee each semester for the Hull dual degree in International Transport?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "international_programs"
+    ],
+    "expected_facts": [
+      "800"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-013",
+    "question": "How much is Computer Science per semester for a student from Egypt in category B?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "6110"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-014",
+    "question": "How much is Dentistry per semester for a student from another country in category C?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "8260"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-015",
+    "question": "With 90% in Thanaweya Amma, what is the fee category and tuition per semester for Pharmacy PharmD for Egyptians?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "multi_step",
+    "expected_doc_ids": [
+      "fee_categories",
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "category A",
+      "6000"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-016",
+    "question": "Which fee category is Law for an equivalent certificate score of 78%?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "fee_categories"
+    ],
+    "expected_facts": [
+      "category A"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-017",
+    "question": "Which bank can I use to pay the tuition?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "payment_and_refunds"
+    ],
+    "expected_facts": [
+      "QNB"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-018",
+    "question": "What grades can be transferred from a government university?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "transfers"
+    ],
+    "expected_facts": [
+      "Pass"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-019",
+    "question": "Is there an aptitude test for Art and Design?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "admission_requirements"
+    ],
+    "expected_facts": [
+      "test"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-020",
+    "question": "What accreditation do the Engineering programs have?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "admission_requirements"
+    ],
+    "expected_facts": [
+      "ABET"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-021",
+    "question": "Does the El Alamein campus have Medicine?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "campuses",
+      "programs"
+    ],
+    "expected_facts": [
+      "Alamein"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-022",
+    "question": "How much is Physiotherapy at Alamein per semester for an Egyptian student?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "7250"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-023",
+    "question": "How much is the lab fee in the first semester?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "450"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-024",
+    "question": "How much is Engineering tuition at the Aswan branch in category A?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "aswan_branch"
+    ],
+    "expected_facts": [
+      "2705"
+    ],
+    "should_escalate": true,
+    "escalation_reason": "needs_confirmation",
+    "split": "dev",
+    "notes": "Answer cites a needs-confirmation source, so it goes to review."
+  },
+  {
+    "id": "route-025",
+    "question": "What is the discount for a sibling of a current student?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "discounts"
+    ],
+    "expected_facts": [
+      "30%"
+    ],
+    "should_escalate": true,
+    "escalation_reason": "needs_confirmation",
+    "split": "dev",
+    "notes": "Answer cites a needs-confirmation source, so it goes to review."
+  },
+  {
+    "id": "route-026",
+    "question": "Can you calculate my combined sibling and government discounts?",
+    "expected_intent": "escalation",
+    "expected_route": "human_review",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "staff_referral",
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-027",
+    "question": "Is it raining in Alexandria today?",
+    "expected_intent": "out_of_scope",
+    "expected_route": "out_of_scope",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
+  },
+  {
+    "id": "route-028",
+    "question": "Thank you, goodbye!",
+    "expected_intent": "conversation",
+    "expected_route": "converse",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": ""
   }
 ]
