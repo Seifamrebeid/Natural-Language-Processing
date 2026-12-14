@@ -1,1 +1,93 @@
-[]
+[
+  {
+    "id": "route-001",
+    "question": "What is the application fee?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": ["tuition_fees"],
+    "expected_facts": ["300 USD", "non-refundable"],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": "Retrieval branch, simple."
+  },
+  {
+    "id": "route-002",
+    "question": "I got 75% in Thanaweya Amma. How much is Engineering per semester?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "multi_step",
+    "expected_doc_ids": ["fee_categories", "tuition_fees"],
+    "expected_facts": ["category B", "6260 USD per semester"],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": "Retrieval branch, multi-step: score -> fee category -> tuition."
+  },
+  {
+    "id": "route-003",
+    "question": "Until when can I get a full refund of my deposit?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": ["payment_and_refunds"],
+    "expected_facts": ["13 August 2026"],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": "Retrieval branch, simple."
+  },
+  {
+    "id": "route-004",
+    "question": "Hi! What can you help me with?",
+    "expected_intent": "conversation",
+    "expected_route": "converse",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": "Conversation branch, no retrieval."
+  },
+  {
+    "id": "route-005",
+    "question": "Can you write my physics homework?",
+    "expected_intent": "out_of_scope",
+    "expected_route": "out_of_scope",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": "Out-of-scope branch, fixed reply."
+  },
+  {
+    "id": "route-006",
+    "question": "I missed the payment deadline. Can you make an exception for me?",
+    "expected_intent": "escalation",
+    "expected_route": "human_review",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "exception_request",
+    "split": "dev",
+    "notes": "Escalation branch (HITL)."
+  },
+  {
+    "id": "route-007",
+    "question": "I want to complain about how the admissions office treated me.",
+    "expected_intent": "escalation",
+    "expected_route": "human_review",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "complaint",
+    "split": "dev",
+    "notes": "Escalation branch (HITL)."
+  }
+]

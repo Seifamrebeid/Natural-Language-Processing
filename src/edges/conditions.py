@@ -1,0 +1,40 @@
+"""Conditional edges: each reads the state and names the next node
+(ARCHITECTURE.md, section 4)."""
+
+from src.schemas import GraphState, Node, Route, WorkflowStatus
+
+
+def after_validation(state: GraphState) -> str:
+    if state["status"] == WorkflowStatus.INVALID_INPUT:
+        return Node.OUT_OF_SCOPE_REPLY
+    return Node.CLASSIFY
+
+
+def route_question(state: GraphState) -> str:
+    return {
+        Route.RETRIEVE: Node.RETRIEVE,
+        Route.CONVERSE: Node.CONVERSE,
+        Route.OUT_OF_SCOPE: Node.OUT_OF_SCOPE_REPLY,
+        Route.HUMAN_REVIEW: Node.HUMAN_REVIEW,
+    }[state["route"]]
+
+
+def after_retrieval(state: GraphState, max_retries: int) -> str:
+    if state["documents"]:
+        return Node.GENERATE
+    return _retry_or_review(state, max_retries)
+
+
+def after_evaluation(state: GraphState, max_retries: int) -> str:
+    if state["evaluation"]["passed"]:
+        if any(source["needs_confirmation"] for source in state["sources"]):
+            return Node.HUMAN_REVIEW  # decision D13
+        return Node.FINALIZE
+    return _retry_or_review(state, max_retries)
+
+
+def _retry_or_review(state: GraphState, max_retries: int) -> str:
+    # retry_count is the only thing that stops the loop (decision D6).
+    if state["retry_count"] < max_retries:
+        return Node.REFINE_QUERY
+    return Node.HUMAN_REVIEW
