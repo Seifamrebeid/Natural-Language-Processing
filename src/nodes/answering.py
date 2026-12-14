@@ -8,6 +8,7 @@ from collections.abc import Callable
 from langchain_core.language_models import BaseChatModel
 
 from src.llm.client import ask, ask_json
+from src.nodes.fee_check import wrong_branch_amounts, wrong_row_amounts
 from src.nodes.routing import step
 from src.prompts import templates
 from src.schemas import Evaluation, GraphState, Node, RetrievedChunk, SourceRef
@@ -79,6 +80,15 @@ def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
         passed=score >= threshold and grounded,  # decision D5
         reason=str(reply.get("reason", "")),
     )
+    asked = (state["question"], state["draft_answer"], state["documents"])
+    problem = ""
+    if wrong := wrong_branch_amounts(*asked):
+        problem = f"{', '.join(wrong)} is not an Aswan branch fee"
+    elif wrong := wrong_row_amounts(*asked):
+        problem = f"{', '.join(wrong)} is from a table row about another program"
+    if problem:
+        evaluation["passed"] = evaluation["grounded"] = False
+        evaluation["reason"] = problem
     summary = f"score={score:.2f}, passed={evaluation['passed']}"
     return {"evaluation": evaluation, "history": step(Node.EVALUATE, summary, started)}
 
