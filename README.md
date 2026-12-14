@@ -58,7 +58,7 @@ This is the intended design, not a description of implemented behavior. The stat
 
 ## Setup
 
-Requirements: [Miniconda](https://docs.conda.io/en/latest/miniconda.html) and [Ollama](https://ollama.com). No API key is needed.
+Requirements: [Miniconda](https://docs.conda.io/en/latest/miniconda.html) and [Ollama](https://ollama.com). No API key is needed for the default local model. The optional Gemini model needs one, and sends questions and retrieved text to Google.
 
 ```bash
 conda create -n admissions-rag python=3.11
@@ -78,6 +78,10 @@ cp .env.example .env
 |---|---|---|
 | `OLLAMA_BASE_URL` | `http://localhost:11434` | Ollama server address |
 | `LLM_MODEL` | `qwen3:8b` | Language model; use a smaller one on weaker laptops |
+| `LLM_PROVIDER` | `ollama` | `ollama` (local) or `gemini` (hosted by Google) |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Model used with `gemini` |
+| `GEMINI_REQUESTS_PER_MINUTE` | `14` | Calls wait at this rate instead of failing |
+| `GOOGLE_API_KEY` | none | Only for `gemini`; keep it in `.env` |
 | `LLM_CONTEXT_TOKENS` | `8192` | Model context window; a smaller one can silently cut long prompts |
 | `EMBEDDING_MODEL` | `nomic-embed-text` | Embedding model |
 | `KNOWLEDGE_BASE_DIR` | `data/knowledge_base` | Source documents |
