@@ -1,4 +1,4 @@
-# LangGraph Workflow (Tasks 8 to 11)
+# LangGraph Workflow (Tasks 8 to 12)
 
 The graph follows [ARCHITECTURE.md](../architecture/ARCHITECTURE.md). This page says where each piece lives and what is still missing.
 
@@ -16,10 +16,11 @@ python -m src.graph.workflow "How much is Law per semester?"   # Ollama running,
 | `src/llm/client.py` | 11 | `get_llm()`, `ask()`, `ask_json()`, `LLMError` |
 | `src/prompts/templates.py` | 11 | Classify, generate, evaluate, refine and converse prompts; fixed out-of-scope, invalid-input and review replies |
 | `src/security/validation.py` | 11 | `check_question()` (empty, too long, obvious prompt injection), `mask_personal_data()` |
-| `src/nodes/routing.py` | 8 | `validate_input`, `classify`, `converse`, `out_of_scope_reply`, `human_review` (placeholder), `finalize` |
+| `src/nodes/routing.py` | 8 | `validate_input`, `classify`, `converse`, `out_of_scope_reply`, `human_review` (marks the run pending), `finalize` |
+| `src/human_loop/review.py` | 12 | `review_decision` and `await_clarification` (the two `interrupt()` points), `check_decision()`, `ReviewError` |
 | `src/nodes/answering.py` | 9, 10 | `retrieve_documents`, `generate`, `evaluate`, `refine_query` |
-| `src/edges/conditions.py` | 8, 10 | `after_validation`, `route_question`, `after_retrieval`, `after_evaluation` |
-| `src/graph/workflow.py` | 8 | `build_graph()`, `run()` |
+| `src/edges/conditions.py` | 8, 10, 12 | `after_validation`, `route_question`, `after_retrieval`, `after_evaluation`, `after_review` |
+| `src/graph/workflow.py` | 8, 12 | `build_graph()`, `get_graph()`, `run()`, `resume()`, `answer_clarification()`, `get_result()` |
 
 ## How it works
 
@@ -31,7 +32,27 @@ python -m src.graph.workflow "How much is Law per semester?"   # Ollama running,
 - `refine_query` rewrites `search_query` and adds the **new** query to `refined_queries`, so the UI can list every query that was tried after the first.
 - Errors from the model or the index end the run with `status = error` and a readable message.
 
+## Human review (Task 12)
+
+```python
+from src.graph.workflow import answer_clarification, get_result, resume, run
+
+result = run({"question": "I missed the payment deadline. Can you make an exception for me?",
+              "thread_id": "q1", "user_role": "applicant"})
+# status "awaiting_review"; the applicant sees no draft
+
+get_result("q1", "reviewer")                      # the reviewer sees the draft and allowed actions
+resume("q1", {"action": "reject", "reviewer_role": "reviewer"})                       # -> declined
+# or {"action": "edit", "reviewer_role": "reviewer", "edited_answer": "..."}          # -> resolved_by_reviewer
+# or {"action": "approve", ...} when there is a draft                                 # -> resolved_by_reviewer
+# or {"action": "clarify", ..., "clarification_question": "Which year?"}              # -> awaiting_applicant
+answer_clarification("q1", "2026-2027")           # the run starts again with the reply added
+```
+
+- Use a new `thread_id` per question, and the same graph for every call (`get_graph()` by default). See D15 and D16.
+- Refused decisions (wrong role, action not allowed, missing text) raise `ReviewError` and leave the run paused.
+- Paused runs live in memory and are lost when the process stops (D10).
+
 ## Not done yet
 
-- `human_review` is a **placeholder**: it marks the run `awaiting_review` and ends. Task 12 adds `interrupt()`, `resume()` and the reviewer-role check.
-- Tests (`tests/test_graph.py`) use a scripted stand-in model and retriever. They check routes, edges and the retry limit, **not** answer quality. Results with the real `qwen3:8b` model, including wrong fee answers, are in [CHECKS.md](CHECKS.md).
+- Tests (`tests/test_graph.py`) use a scripted stand-in model and retriever. They check routes, edges and the retry limit, **not** answer quality. `tests/test_human_loop.py` covers pause, every reviewer action, refused decisions and clarification the same way. Human review has **not** been run with a real model. Results with the real `qwen3:8b` model, including wrong fee answers, are in [CHECKS.md](CHECKS.md).

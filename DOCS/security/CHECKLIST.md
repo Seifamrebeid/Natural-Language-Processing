@@ -21,8 +21,8 @@ Use this list when building and reviewing later tasks. It turns the rules under 
 - [ ] Retrieval filters on `audience`: applicants receive only `customer` documents.
 - [ ] The filter is applied inside the retrieval query, not only in the UI.
 - [ ] A document with a missing or unknown `audience` is rejected at ingestion, never treated as public.
-- [ ] Only the reviewer role can approve, edit, reject or ask for clarification.
-- [ ] Draft answers are shown to reviewers only.
+- [x] Only the reviewer role can approve, edit, reject or ask for clarification. (`check_decision`, `tests/test_human_loop.py`)
+- [x] Draft answers are shown to reviewers only. (`to_result` in `src/graph/workflow.py`; the UI must use `get_result(..., "reviewer")` for reviewers)
 
 ## Log masking (Tasks 11 and 13)
 

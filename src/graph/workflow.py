@@ -1,7 +1,14 @@
-"""Builds the LangGraph workflow and runs it (Tasks 8 to 10).
+"""Builds the LangGraph workflow, runs it, and resumes it after human review
+(Tasks 8 to 10 and 12).
 
-    from src.graph.workflow import run
-    result = run({"question": "How much is Law?", "thread_id": "t1", "user_role": "applicant"})
+    from src.graph.workflow import answer_clarification, resume, run
+    result = run({"question": "I missed the deadline, can I pay late?", "thread_id": "q1", "user_role": "applicant"})
+    # result["status"] == "awaiting_review"
+    result = resume("q1", {"action": "edit", "reviewer_role": "reviewer", "edited_answer": "..."})
+
+Use a new thread_id for every question (decision D16). run(), resume() and
+answer_clarification() must use the same compiled graph, because the in-memory
+checkpointer lives inside it; without a `graph` argument they share get_graph().
 
 Command line (Ollama must be running and the index built):
 
@@ -9,18 +16,35 @@ Command line (Ollama must be running and the index built):
 """
 
 import sys
-from functools import partial
+from functools import lru_cache, partial
 
 from langchain_core.language_models import BaseChatModel
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command
 
 from src.config import Settings, load_settings
-from src.edges.conditions import after_evaluation, after_retrieval, after_validation, route_question
+from src.edges.conditions import after_evaluation, after_retrieval, after_review, after_validation, route_question
+from src.human_loop.review import (
+    ReviewError,
+    await_clarification,
+    check_applicant_reply,
+    check_decision,
+    review_decision,
+)
 from src.llm.client import LLMError, get_llm
 from src.nodes import answering, routing
 from src.retrieval.store import RetrievalError, retrieve
-from src.schemas import GraphInput, GraphResult, GraphState, Node, ReviewStatus, UserRole, WorkflowStatus
+from src.schemas import (
+    GraphInput,
+    GraphResult,
+    GraphState,
+    Node,
+    ReviewDecision,
+    ReviewStatus,
+    UserRole,
+    WorkflowStatus,
+)
 
 
 def build_graph(
@@ -43,6 +67,8 @@ def build_graph(
     graph.add_node(Node.EVALUATE, partial(answering.evaluate, llm=llm, threshold=settings.quality_threshold))
     graph.add_node(Node.REFINE_QUERY, partial(answering.refine_query, llm=llm))
     graph.add_node(Node.HUMAN_REVIEW, routing.human_review)
+    graph.add_node(Node.REVIEW_DECISION, review_decision)
+    graph.add_node(Node.AWAIT_CLARIFICATION, await_clarification)
     graph.add_node(Node.FINALIZE, routing.finalize)
 
     graph.add_edge(START, Node.VALIDATE_INPUT)
@@ -54,7 +80,9 @@ def build_graph(
     graph.add_edge(Node.REFINE_QUERY, Node.RETRIEVE)
     graph.add_edge(Node.CONVERSE, Node.FINALIZE)
     graph.add_edge(Node.OUT_OF_SCOPE_REPLY, Node.FINALIZE)
-    graph.add_edge(Node.HUMAN_REVIEW, END)  # Task 12 adds interrupt() and the resume path
+    graph.add_edge(Node.HUMAN_REVIEW, Node.REVIEW_DECISION)  # pauses inside review_decision
+    graph.add_conditional_edges(Node.REVIEW_DECISION, after_review)
+    graph.add_edge(Node.AWAIT_CLARIFICATION, Node.VALIDATE_INPUT)  # the reply is checked like a new question
     graph.add_edge(Node.FINALIZE, END)
     return graph.compile(checkpointer=InMemorySaver())  # decision D10
 
@@ -70,23 +98,87 @@ def initial_state(request: GraphInput) -> GraphState:
     )
 
 
+@lru_cache(maxsize=1)
+def get_graph():
+    """The shared graph for the app, built once so paused runs can be resumed."""
+    return build_graph()
+
+
+def _config(thread_id: str) -> dict:
+    return {"configurable": {"thread_id": thread_id}}
+
+
+def _paused_at(graph, thread_id: str) -> tuple[str, ...]:
+    """Names of the nodes the thread is paused before; () when not paused."""
+    return tuple(graph.get_state(_config(thread_id)).next)
+
+
 def run(request: GraphInput, graph=None) -> GraphResult:
-    """Run one question and return what the UI shows."""
-    graph = graph or build_graph()
-    state = initial_state(request)
+    """Run one question and return what the applicant sees."""
+    graph = graph or get_graph()
+    if graph.get_state(_config(request["thread_id"])).values:
+        # Reusing a thread would mix two questions' history and could drop a pending review.
+        raise ReviewError(f"thread_id {request['thread_id']!r} is already used; use a new one per question.")
+    return _invoke(graph, request["thread_id"], initial_state(request), UserRole(request["user_role"]))
+
+
+def resume(thread_id: str, decision: ReviewDecision, graph=None) -> GraphResult:
+    """Apply a reviewer's decision to a paused run and continue it (Task 12).
+
+    Raises ReviewError, leaving the run paused, if the thread is not waiting for
+    a reviewer or the decision is not allowed.
+    """
+    graph = graph or get_graph()
+    if _paused_at(graph, thread_id) != (Node.REVIEW_DECISION,):
+        raise ReviewError(f"Thread {thread_id!r} is not waiting for a reviewer.")
+    state = graph.get_state(_config(thread_id)).values
+    problem = check_decision(decision, state["review"])
+    if problem:
+        raise ReviewError(problem)
+    return _invoke(graph, thread_id, Command(resume=decision), UserRole.REVIEWER)
+
+
+def answer_clarification(thread_id: str, reply: str, graph=None, settings: Settings | None = None) -> GraphResult:
+    """Give the applicant's reply to a reviewer's question; the run starts again (Task 12)."""
+    graph = graph or get_graph()
+    settings = settings or load_settings()
+    if _paused_at(graph, thread_id) != (Node.AWAIT_CLARIFICATION,):
+        raise ReviewError(f"Thread {thread_id!r} is not waiting for the applicant.")
+    problem = check_applicant_reply(reply, settings.max_query_chars)
+    if problem:
+        raise ReviewError(problem)
+    return _invoke(graph, thread_id, Command(resume=reply), UserRole.APPLICANT)
+
+
+def get_result(thread_id: str, viewer_role: UserRole, graph=None) -> GraphResult:
+    """The current result of a thread, for example for a reviewer's list of paused runs."""
+    graph = graph or get_graph()
+    state = graph.get_state(_config(thread_id)).values
+    if not state:
+        raise ReviewError(f"Unknown thread_id {thread_id!r}.")
+    return to_result(thread_id, state, viewer_role)
+
+
+def _invoke(graph, thread_id: str, graph_input, viewer_role: UserRole) -> GraphResult:
+    config = _config(thread_id)
     try:
-        state = graph.invoke(state, config={"configurable": {"thread_id": request["thread_id"]}})
+        graph.invoke(graph_input, config=config)
+        state = graph.get_state(config).values
     except (LLMError, RetrievalError) as error:
         # Never hide a failed component (PROJECT_INSTRUCTIONS.md).
+        # The checkpoint holds every step that finished before the failure.
+        state = graph.get_state(config).values or graph_input  # graph_input is a dict only for run()
         state = {**state, "status": WorkflowStatus.ERROR, "error": str(error)}
-    return to_result(request["thread_id"], state)
+    return to_result(thread_id, state, viewer_role)
 
 
-def to_result(thread_id: str, state: GraphState) -> GraphResult:
+def to_result(thread_id: str, state: GraphState, viewer_role: UserRole = UserRole.APPLICANT) -> GraphResult:
+    # Draft answers are for reviewers only (DOCS/security/CHECKLIST.md).
+    draft = state["draft_answer"] if viewer_role == UserRole.REVIEWER else ""
     return GraphResult(
         thread_id=thread_id, status=state["status"], intent=state["intent"],
         complexity=state["complexity"], route=state["route"], answer=state["final_answer"],
-        draft_answer=state["draft_answer"], sources=state["sources"], warnings=state["warnings"],
+        draft_answer=draft, sources=state["sources"], warnings=state["warnings"],
         evaluation=state["evaluation"], retry_count=state["retry_count"],
         refined_queries=state["refined_queries"], review=state["review"],
         history=state["history"], error=state["error"],

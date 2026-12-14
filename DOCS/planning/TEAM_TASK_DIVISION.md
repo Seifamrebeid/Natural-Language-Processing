@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 9 and 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 10 and 12 are ready. Task 10 has one open box: the team agreeing on the quality threshold and retry limit.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 9 and 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 10 and 12 are ready. Task 10 has one open box: the team agreeing on the quality threshold and retry limit. Task 12's pause and resume are merged; its UI actions wait for Task 13, and its review policy and acceptance check wait for the team.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -261,12 +261,14 @@ Integrate LangGraph checkpointing and interrupts for cases requiring human suppo
 #### Small tasks and checkpoints
 
 - [ ] Coordinate the review policy, define which reviewer roles may approve, reject, or edit (role-based access control), and lead the end-to-end pause/resume acceptance check.
-- [ ] Implement LangGraph checkpointing and interrupt/resume behavior in the workflow.
-- [ ] Provide a complaint, exception-request, or low-evidence example that should trigger human review, and add it to `data/sample_queries.json` as the sample HITL-interrupt query.
+- [x] Implement LangGraph checkpointing and interrupt/resume behavior in the workflow.
+- [x] Provide a complaint, exception-request, or low-evidence example that should trigger human review, and add it to `data/sample_queries.json` as the sample HITL-interrupt query.
 - [ ] Add the UI actions for approval, rejection, edits, or clarification and show pending status.
-- [ ] Test approval and at least one change/rejection path, confirming state is preserved.
+- [x] Test approval and at least one change/rejection path, confirming state is preserved.
 
 **Checkpoint:** A reviewer can act on the paused graph and the graph resumes with the correct state.
+
+**Progress:** `src/human_loop/review.py` and `resume()` / `answer_clarification()` in `src/graph/workflow.py` pause and resume the graph ([graph docs](../graph/GRAPH.md), decisions D15 and D16). `tests/test_human_loop.py` (17 tests, stand-in model) covers approve, edit, reject, clarify, refused decisions and preserved state. The sample HITL query is `route-006`. Still open: the team agreeing on the review policy (proposed: one reviewer role that may take any action), a real-model acceptance run, and the UI controls (Task 13).
 
 ### 🔴 Task 13: Build the interactive interface
 

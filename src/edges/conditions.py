@@ -1,7 +1,7 @@
 """Conditional edges: each reads the state and names the next node
 (ARCHITECTURE.md, section 4)."""
 
-from src.schemas import GraphState, Node, Route, WorkflowStatus
+from src.schemas import GraphState, Node, ReviewAction, Route, WorkflowStatus
 
 
 def after_validation(state: GraphState) -> str:
@@ -31,6 +31,13 @@ def after_evaluation(state: GraphState, max_retries: int) -> str:
             return Node.HUMAN_REVIEW  # decision D13
         return Node.FINALIZE
     return _retry_or_review(state, max_retries)
+
+
+def after_review(state: GraphState) -> str:
+    # A clarification waits for the applicant; every other decision ends the run.
+    if state["review"]["decision"]["action"] == ReviewAction.CLARIFY:
+        return Node.AWAIT_CLARIFICATION
+    return Node.FINALIZE
 
 
 def _retry_or_review(state: GraphState, max_retries: int) -> str:
