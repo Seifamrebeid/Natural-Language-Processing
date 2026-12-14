@@ -4,12 +4,15 @@ They use the TEST STAND-INS from test_graph.py (a scripted model and retriever),
 so they check the endpoints, roles, reviewer key and CORS, not answer quality.
 """
 
+import tempfile
 import uuid
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from src.api.accounts import AccountStore
 from src.api.app import create_app
 from src.config import Settings
 from src.graph.workflow import build_graph
@@ -22,9 +25,17 @@ ORIGIN = "http://localhost:5173"
 API_SETTINGS = replace(SETTINGS, reviewer_api_key=KEY, api_allowed_origins=(ORIGIN,))
 
 
+TEMP_DIR = Path(tempfile.mkdtemp(prefix="api-tests-"))
+
+
+def temp_accounts() -> AccountStore:
+    """A throwaway account database, so tests never touch data/accounts.sqlite3."""
+    return AccountStore(TEMP_DIR / f"{uuid.uuid4()}.sqlite3")
+
+
 def client_for(llm, retriever=None, settings: Settings = API_SETTINGS) -> TestClient:
     graph = build_graph(llm=llm, retriever=retriever or fake_retriever([chunk()]), settings=settings)
-    return TestClient(create_app(settings=settings, graph=graph))
+    return TestClient(create_app(settings=settings, graph=graph, accounts=temp_accounts()))
 
 
 def ask(client: TestClient, question: str, **extra) -> dict:
@@ -104,6 +115,7 @@ def test_reviewer_sees_waiting_runs_with_draft_and_approves() -> None:
 
     waiting = client.get("/api/reviews", headers=REVIEWER).json()
     assert [r["thread_id"] for r in waiting] == [thread_id]
+    assert waiting[0]["question"] == "How much is Law?"
     assert "5005" in waiting[0]["draft_answer"] and waiting[0]["review"]["reason"] == "needs_confirmation"
 
     response = client.post(f"/api/reviews/{thread_id}/decision", json={"action": "approve"}, headers=REVIEWER)
@@ -172,6 +184,47 @@ def test_clarification_is_409_when_not_waiting_or_refused() -> None:
     empty = client.post(f"/api/questions/{thread_id}/clarification", json={"reply": "   "})
     assert empty.status_code == 409
     assert client.get(f"/api/questions/{thread_id}").json()["status"] == "awaiting_applicant"
+
+
+# --- Model choice ----------------------------------------------------------------
+
+
+def test_providers_offer_gemini_only_with_a_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = client_for(ScriptedLLM(ADMISSIONS))
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    assert client.get("/api/providers").json()["available"] == ["ollama"]
+    refused = client.post("/api/questions", json={"question": "How much is Law?", "provider": "gemini"})
+    assert refused.status_code == 400
+
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-only")
+    assert client.get("/api/providers").json()["available"] == ["ollama", "gemini"]
+
+
+def test_unknown_provider_is_rejected() -> None:
+    response = client_for(ScriptedLLM(ADMISSIONS)).post(
+        "/api/questions", json={"question": "How much is Law?", "provider": "gpt"}
+    )
+    assert response.status_code == 422
+
+
+def test_each_thread_stays_on_the_provider_that_started_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GOOGLE_API_KEY", "test-only")
+    graphs = {
+        name: build_graph(llm=ScriptedLLM(ESCALATION), retriever=fake_retriever([chunk()]), settings=API_SETTINGS)
+        for name in ("ollama", "gemini")
+    }
+    client = TestClient(create_app(settings=API_SETTINGS, graphs=graphs, accounts=temp_accounts()))
+
+    result = ask(client, "I missed the deadline. Can you make an exception?", provider="gemini")
+    assert result["provider"] == "gemini"
+    saved = {"configurable": {"thread_id": result["thread_id"]}}
+    assert graphs["gemini"].get_state(saved).values and not graphs["ollama"].get_state(saved).values
+
+    # The decision must reach the paused run in the gemini graph, not the default one.
+    decided = client.post(f"/api/reviews/{result['thread_id']}/decision", json={"action": "reject"}, headers=REVIEWER)
+    assert decided.status_code == 200 and decided.json()["status"] == "declined"
+    assert decided.json()["provider"] == "gemini"
+    assert client.get(f"/api/questions/{result['thread_id']}").json()["provider"] == "gemini"
 
 
 # --- CORS and settings -------------------------------------------------------------

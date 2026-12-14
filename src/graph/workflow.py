@@ -177,7 +177,7 @@ def to_result(thread_id: str, state: GraphState, viewer_role: UserRole = UserRol
     # Draft answers are for reviewers only (DOCS/security/CHECKLIST.md).
     draft = state["draft_answer"] if viewer_role == UserRole.REVIEWER else ""
     return GraphResult(
-        thread_id=thread_id, status=state["status"], intent=state["intent"],
+        thread_id=thread_id, question=state["question"], status=state["status"], intent=state["intent"],
         complexity=state["complexity"], route=state["route"], answer=state["final_answer"],
         draft_answer=draft, sources=state["sources"], warnings=state["warnings"],
         evaluation=state["evaluation"], retry_count=state["retry_count"],
