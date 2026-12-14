@@ -229,6 +229,7 @@ All four must use the same compiled graph, because the in-memory checkpointer li
 
 | Field | UI uses it for |
 |---|---|
+| `question` | The question as asked, including any clarification reply; the reviewer panel shows it |
 | `status` | The status badge, and whether to show the review panel |
 | `intent`, `complexity`, `route` | "Routing decision" panel |
 | `answer` | The answer shown to the applicant (empty while waiting for review) |
@@ -249,18 +250,28 @@ The React app cannot call Python, so `src/api/app.py` wraps the four functions (
 
 | Endpoint | Calls | Access |
 |---|---|---|
-| `POST /api/questions` with `question` | `run()` | Applicant |
+| `GET /api/providers` | The models this server offers: `default`, `available`, `models` | Applicant |
+| `POST /api/questions` with `question` and an optional `provider` (`ollama` or `gemini`) | `run()` | Applicant |
 | `GET /api/questions/{thread_id}` | `get_result(..., "applicant")` | Applicant |
 | `POST /api/questions/{thread_id}/clarification` with `reply` | `answer_clarification()` | Applicant |
 | `GET /api/reviews` | `get_result(..., "reviewer")` for each waiting thread | Reviewer |
 | `POST /api/reviews/{thread_id}/decision` with `action`, an optional `note`, and, if needed, `edited_answer` or `clarification_question` | `resume()` | Reviewer |
+| `POST /api/auth/register`, `POST /api/auth/login` with `username` and `password`; `POST /api/auth/logout` | Account store (D18) | Applicant |
+| `GET /api/auth/me` | Who is signed in (`username`, or `null` for a guest) | Applicant |
+| `GET /api/history`, `DELETE /api/history` | The signed-in applicant's saved chat | Signed-in applicant |
 
-Every successful call returns a `GraphResult` (a list of them for `GET /api/reviews`). A run that ends in `invalid_input` or `error` is still a `200` response; its `status` and `error` say what happened.
+Every successful call returns a `GraphResult` (a list of them for `GET /api/reviews`) plus a `provider` field naming the model that answered. A run that ends in `invalid_input` or `error` is still a `200` response; its `status` and `error` say what happened.
+
+**Model choice.** The chat can send each new question to the local model (`ollama`) or to Gemini. The server keeps one compiled graph per provider and remembers which one each thread used, because a paused run lives in its graph's checkpointer: a review decision or clarification reply always continues on the provider that started the thread. Gemini is offered only when `GOOGLE_API_KEY` is set (otherwise `400`), and the UI warns that it sends the question and retrieved text to Google. Without a `provider`, the server's `LLM_PROVIDER` is used.
 
 | HTTP status | When |
 |---|---|
+| `400` | `provider` is `gemini` but the server has no `GOOGLE_API_KEY` |
 | `401` | Reviewer endpoint with a missing or wrong `X-Reviewer-Key` |
 | `403` | Reviewer endpoint while `REVIEWER_API_KEY` is empty |
+| `401` | `/api/history` without a login, or a wrong username or password |
+| `409` | Registering a username that is taken |
+| `429` | Logging in after 5 wrong passwords in a row (locked for a minute) |
 | `404` | `GET /api/questions/{thread_id}` for an unknown thread |
 | `409` | A `ReviewError`: the thread is not waiting for this step, the decision is not allowed, or the reply is refused. `detail` holds the readable reason; the run stays paused |
 | `422` | The body does not fit the endpoint, for example an unknown `action` |

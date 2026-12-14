@@ -279,6 +279,7 @@ class GraphResult(TypedDict):
     """What the UI receives after a run or a resume."""
 
     thread_id: str
+    question: str  # the applicant's question (with any clarification), so a reviewer sees what was asked
     status: WorkflowStatus
     intent: Intent | None
     complexity: Complexity | None
