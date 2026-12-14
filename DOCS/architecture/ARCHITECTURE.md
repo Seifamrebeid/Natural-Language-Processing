@@ -17,7 +17,8 @@ The assistant is a LangGraph state graph. Each node reads the shared state, does
 | Human review | `src/human_loop/` | The pause nodes (`review_decision`, `await_clarification`) and the reviewer-role check |
 | Graph | `src/graph/` | Builds and compiles the graph with a checkpointer; `run()`, `resume()`, `answer_clarification()`, `get_result()` |
 | Security | `src/security/` | Input validation, prompt-injection checks, log masking |
-| UI | `app/` | Streamlit page that calls `run()` and `resume()` and shows `GraphResult` |
+| API | `src/api/` | FastAPI service that calls the graph functions and returns `GraphResult` as JSON (section 9) |
+| UI | `app/` | React app (Vite, TypeScript) that calls the API and shows `GraphResult` |
 | Contracts | `src/schemas.py` | All shared names and data shapes |
 
 ## 2. Workflow diagram
@@ -211,7 +212,7 @@ Rules for ingestion and chunking:
 
 ## 9. Graph input and output (API)
 
-`src/graph/workflow.py` exposes these functions to the UI:
+`src/graph/workflow.py` exposes these functions to the API layer:
 
 ```python
 run(GraphInput) -> GraphResult                                         # applicant asks
@@ -241,6 +242,25 @@ All four must use the same compiled graph, because the in-memory checkpointer li
 | `error` | A readable error message; never hidden |
 
 **`ReviewDecision`** (sent to `resume`): `action`, `reviewer_role`, and `edited_answer` (for `edit`) or `clarification_question` (for `clarify`). The review node refuses a decision whose `reviewer_role` is not `reviewer`.
+
+### HTTP API (planned, Task 13)
+
+The React app cannot call Python, so `src/api/` wraps the four functions (D17). Nothing in this subsection is implemented yet.
+
+| Endpoint | Calls | Access |
+|---|---|---|
+| `POST /api/questions` with `question` | `run()` | Applicant |
+| `GET /api/questions/{thread_id}` | `get_result(..., "applicant")` | Applicant |
+| `POST /api/questions/{thread_id}/clarification` with `reply` | `answer_clarification()` | Applicant |
+| `GET /api/reviews` | `get_result(..., "reviewer")` for each waiting thread | Reviewer |
+| `POST /api/reviews/{thread_id}/decision` with `action` and, if needed, `edited_answer` or `clarification_question` | `resume()` | Reviewer |
+
+Rules:
+
+- The server creates each `thread_id` as a random UUID and sets the role itself. It never accepts `user_role` or `reviewer_role` from the browser.
+- Reviewer endpoints require the key in `REVIEWER_API_KEY` (server `.env`), sent in the `X-Reviewer-Key` header. If the variable is empty, they refuse every request. The reviewer types the key into the UI; it is never built into the frontend.
+- A `ReviewError` returns a readable error and leaves a paused run paused.
+- The list of waiting threads is kept in server memory, so it is lost on restart, like the paused runs (D10).
 
 ### Example: multi-step question that passes
 
@@ -291,6 +311,7 @@ Development uses LangGraph's in-memory checkpointer. A paused review is lost whe
 - **Input validation** (`validate_input`): reject empty input and input longer than `MAX_QUERY_CHARS`.
 - **Prompt injection:** retrieved text goes into prompts inside clearly marked data blocks, and the prompts say that text inside them is not an instruction. Applicant text is never placed in the system prompt.
 - **Access control:** `retrieve` filters on `ALLOWED_AUDIENCES[user_role]`, so an applicant can never receive `audience: internal` chunks. The review node accepts decisions only from the `reviewer` role.
+- **API (planned):** the server sets the role, reviewer endpoints require the reviewer key, and only the React app's own origin is allowed to call the API from a browser (CORS).
 - **Logs:** log node names, routes and timings; mask personal data (phone numbers, national ID numbers, emails) before writing a question to a log.
 
 ## 12. Evaluation test cases

@@ -2,7 +2,7 @@
 
 Each entry records a decision, the options considered, and the tradeoffs. To change an accepted decision, add a new entry that replaces it rather than editing the old one.
 
-**D1 to D14 were written by Mohamed and approved by all four members on 2026-12-11.** Any member can reopen one by adding a new entry in a pull request. D15 and D16 were added by Mohamed for Task 12 and accepted by the team on 2026-12-14; D16 replaces the "one `thread_id` per conversation" part of D10.
+**D1 to D14 were written by Mohamed and approved by all four members on 2026-12-11.** Any member can reopen one by adding a new entry in a pull request. D15 and D16 were added by Mohamed for Task 12 and accepted by the team on 2026-12-14; D16 replaces the "one `thread_id` per conversation" part of D10. D17 (React interface) is proposed and waits for the team.
 
 The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -24,6 +24,7 @@ The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 | D14 | No follow-up questions in the core version | Accepted 2026-12-11 |
 | D15 | A clarification reply is added to the question and the run starts again | Accepted 2026-12-14 |
 | D16 | Pause in a separate node, one shared graph, one thread per question | Accepted 2026-12-14 |
+| D17 | React interface with a FastAPI service in front of the graph | Proposed 2026-12-14 |
 
 ---
 
@@ -153,3 +154,11 @@ Closes the gap noted in `DOCS/planning/HANDOFF.md`: nothing carried the applican
 - Decisions are checked in `resume()` before the graph continues, so a refused decision leaves the run paused instead of failing inside the node.
 
 **Tradeoffs:** One more node in the graph and in the step history. A thread per question means a reviewer's list must be built from thread ids the UI keeps; in return, two questions' history and retry lists never mix, and a new question can never silently replace a pending review. Paused runs are still lost when the app restarts (D10); a SQLite checkpointer would fix that without changing the nodes.
+
+## D17: React interface with a FastAPI service in front of the graph
+
+**Decision:** Build the interface in React (Vite, TypeScript) in `app/`, and serve the graph to it through a FastAPI service in `src/api/`. This replaces the Streamlit page in the earlier design. The endpoints are in section 9 of the architecture. Reviewer endpoints require a shared key from `REVIEWER_API_KEY`, and the server, not the browser, sets the role.
+
+**Options:** Streamlit; Gradio; React with a FastAPI service.
+
+**Tradeoffs:** React gives full control over how routes, retries and the review panel look. The cost is a second toolchain (Node.js), an HTTP API with its own tests, and new dependencies (FastAPI, Uvicorn, React, Vite), all of which Streamlit would have avoided because it calls the graph directly. A browser can send any request, so D8's "the UI sets the role" no longer holds: the key stops applicants from reading drafts or deciding reviews, but it is one shared secret, not a login, and the report must say so. The project stays Python with LangChain and LangGraph, as the course requires; only the interface is TypeScript.
