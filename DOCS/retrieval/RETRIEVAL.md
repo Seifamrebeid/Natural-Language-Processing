@@ -71,3 +71,8 @@ Measured result (11 December 2026, `nomic-embed-text`): 13 of 13 labelled questi
 - Search is by meaning only; there is no keyword or reranking step. A question that names a program but no document may rank a related chunk first.
 - "Top 4" is by chunk, so a topic spread over many chunks (for example the three tuition table pieces) can fill the list with one document.
 - The index is rebuilt in full; there is no incremental update.
+
+## Score tables and the Aswan branch
+
+- When the classifier hints `fee_categories`, or the query holds a percentage score, `retrieve()` adds every score table it did not already find. A table of numbers can rank too low to be picked by meaning alone.
+- The graph's retrieve node then drops the table for a certificate the question rules out (Egyptian or equivalent), and all `aswan_branch` chunks unless the question names Aswan or South Valley. It reads the applicant's question, not the rewritten query.

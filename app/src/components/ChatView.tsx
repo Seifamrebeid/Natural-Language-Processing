@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { PROVIDER_LABELS, REASON_LABELS, ROUTE_LABELS, label, withoutConfirmLine } from "../labels";
 import type { GraphResult, HistoryItem, ProvidersInfo } from "../types";
+import { Answer } from "./Answer";
 import { Logo } from "./Header";
 import { DetailTabs, ReviewSummary, StatusBadge, Warnings } from "./ResultView";
 import { useToast } from "./Toast";
@@ -52,7 +53,7 @@ export function ChatView({ username }: { username: string | null }) {
   const [replyTo, setReplyTo] = useState<GraphResult | null>(null);
   const [providers, setProviders] = useState<ProvidersInfo | null>(null);
   const [provider, setProvider] = useState<string>("");
-  const endRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -126,7 +127,10 @@ export function ChatView({ username }: { username: string | null }) {
   }, [waitingKey, toast]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    // Go to the message just sent, so its answer is read from the top. While the
+    // chat below it is still short, this simply shows the bottom.
+    const sent = messagesRef.current?.querySelectorAll(".msg-user");
+    sent?.[sent.length - 1]?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [entries.length, working]);
 
   async function send(text: string) {
@@ -156,36 +160,7 @@ export function ChatView({ username }: { username: string | null }) {
 
   return (
     <div className="chat">
-      {providers && (
-        <div className="chat-bar">
-          <span className="muted">Model</span>
-          <div className="segmented" role="radiogroup" aria-label="Model">
-            {(["ollama", "gemini"] as const).map((name) => {
-              const available = providers.available.includes(name);
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  role="radio"
-                  aria-checked={provider === name}
-                  disabled={!available}
-                  title={available ? providers.models[name] : "Not configured: set GOOGLE_API_KEY in the server's .env"}
-                  className={provider === name ? "seg active" : "seg"}
-                  onClick={() => setProvider(name)}
-                >
-                  {PROVIDER_LABELS[name]}
-                  <span className="seg-sub">{providers.models[name]}</span>
-                </button>
-              );
-            })}
-          </div>
-          {provider === "gemini" && (
-            <span className="privacy-note">Sent to Google: use made-up questions only.</span>
-          )}
-        </div>
-      )}
-
-      <div className="messages" aria-live="polite">
+      <div className="messages" aria-live="polite" ref={messagesRef}>
         {loadingHistory && (
           <div className="msg msg-assistant">
             <div className="bubble bubble-assistant typing-bubble">
@@ -266,7 +241,6 @@ export function ChatView({ username }: { username: string | null }) {
             </div>
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
       <form
@@ -284,6 +258,30 @@ export function ChatView({ username }: { username: string | null }) {
             <button type="button" className="link" onClick={() => setReplyTo(null)}>
               Cancel
             </button>
+          </div>
+        )}
+        {providers && (
+          <div className="chat-bar">
+            <span className="muted">Model</span>
+            <div className="segmented" role="radiogroup" aria-label="Model">
+              {(["ollama", "gemini"] as const).map((name) => {
+                const available = providers.available.includes(name);
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    role="radio"
+                    aria-checked={provider === name}
+                    disabled={!available}
+                    title={available ? providers.models[name] : "Not configured: set GOOGLE_API_KEY in the server's .env"}
+                    className={provider === name ? "seg active" : "seg"}
+                    onClick={() => setProvider(name)}
+                  >
+                    {PROVIDER_LABELS[name]}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
         <div className="composer-row">
@@ -315,8 +313,8 @@ export function ChatView({ username }: { username: string | null }) {
           </button>
         </div>
         <p className="composer-note">
-          Answers can be wrong: confirm fees, deadlines and rules with AASTMT (19838, www.aast.edu). Each message is
-          answered on its own, so include the program and your details. {draft.length}/{MAX_CHARS}
+          Answers can be wrong. Confirm with AASTMT: 19838 · www.aast.edu. Ask one complete question at a time.
+          {draft.length > MAX_CHARS * 0.8 && ` ${draft.length}/${MAX_CHARS}`}
         </p>
       </form>
     </div>
@@ -380,7 +378,7 @@ function AssistantMessage({
             </button>
           </>
         ) : (
-          result.answer && <p className="bubble-text">{withoutConfirmLine(result.answer)}</p>
+          result.answer && <Answer className="bubble-text" text={withoutConfirmLine(result.answer)} />
         )}
 
         {result.error && <p className="alert alert-error">{result.error}</p>}

@@ -30,6 +30,9 @@ COLLECTION = "admissions_kb"
 FEE_DOCUMENT = "tuition_fees"
 _ASKS_FOR_A_FEE = re.compile(r"how much|fee|tuition|cost|price|\bpay", re.IGNORECASE)
 
+CATEGORY_DOCUMENT = "fee_categories"
+_HAS_A_SCORE = re.compile(r"\d\s*(?:%|percent)", re.IGNORECASE)
+
 
 class RetrievalError(RuntimeError):
     """The index or the embedding model cannot be used; the message says what to do."""
@@ -130,6 +133,9 @@ def retrieve(
         return []
     if _ASKS_FOR_A_FEE.search(query):
         ranked += _named_fee_tables(store, allowed, query, found)
+    # The classifier's hint survives query refinement, which may drop the score.
+    if CATEGORY_DOCUMENT in (doc_hints or []) or _HAS_A_SCORE.search(query):
+        ranked += _category_tables(store, allowed, query, found)
     return _whole_sections(store, allowed, ranked)
 
 
@@ -150,6 +156,24 @@ def _named_fee_tables(
                 RetrievedChunk(text=document.page_content, metadata=metadata, score=1.0 - distance)
             )
     return tables
+
+
+def _category_tables(
+    store: Chroma, allowed: dict, query: str, found: dict[str, RetrievedChunk]
+) -> list[RetrievedChunk]:
+    """Every score table not already found, so the one for the applicant's
+    certificate and branch is never missed. The graph drops the ones that do not apply.
+    """
+    where = {"$and": [allowed, {"doc_id": CATEGORY_DOCUMENT}]}
+    return [
+        RetrievedChunk(
+            text=document.page_content,
+            metadata=cast(ChunkMetadata, document.metadata),
+            score=1.0 - distance,
+        )
+        for document, distance in store.similarity_search_with_score(query, k=100, filter=where)
+        if document.metadata["chunk_id"] not in found
+    ]
 
 
 def _whole_sections(
