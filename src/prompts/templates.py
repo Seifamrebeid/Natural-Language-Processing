@@ -53,6 +53,11 @@ Rules:
   program or admission decision.
 - Cite the documents you used with their numbers, like [1] or [2].
 - Say which academic year a fee or deadline belongs to.
+- Table rows are written as "name | column: value". Use only the row of the program
+  asked about and the column of the student's group and category.
+- The Aswan branch has its own fees: answer an Aswan question only from the Aswan
+  documents.
+- To find a fee category from a score, check category A's range first, then B, then C.
 - If a document says "needs confirmation", say so.
 - If the documents do not answer the question, say you do not have enough information.
 - End with: "Please confirm with AASTMT (19838, www.aast.edu)."
@@ -104,5 +109,27 @@ def documents_block(documents: list[dict]) -> str:
     parts = []
     for number, chunk in enumerate(documents, start=1):
         info = chunk["metadata"]
-        parts.append(f"[{number}] {info['title']} > {info['section']} ({info['source_pages']})\n{chunk['text']}")
+        heading = f"[{number}] {info['title']} > {info['section']} ({info['source_pages']})"
+        parts.append(f"{heading}\n{label_table_rows(chunk['text'])}")
     return "<documents>\n" + "\n\n".join(parts) + "\n</documents>"
+
+
+def label_table_rows(text: str) -> str:
+    """Rewrite Markdown table rows with the column name next to every value.
+
+    The model often reads a value from the wrong column of a long fee table.
+    """
+    lines: list[str] = []
+    header: list[str] = []
+    for line in text.split("\n"):
+        if not line.startswith("|"):
+            header = []
+            lines.append(line)
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if not header:
+            header = cells
+        elif not set(line) <= set("|-: "):
+            values = [f"{name}: {value}" for name, value in zip(header[1:], cells[1:])]
+            lines.append(" | ".join([f"- {cells[0]}", *values]))
+    return "\n".join(lines)
