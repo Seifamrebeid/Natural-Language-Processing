@@ -112,7 +112,7 @@ def test_doc_hints_search_each_document(built: Settings) -> None:
 
     assert {c["metadata"]["doc_id"] for c in hinted} == {"categories", "tuition"}
     assert len(without) == 2
-    assert len(hinted) == 2
+    assert len(hinted) == 3  # up to top_k from each: one category chunk, two tuition
 
 
 def test_nothing_found_returns_empty_list(built: Settings) -> None:

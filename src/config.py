@@ -13,6 +13,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 class Settings:
     ollama_base_url: str
     llm_model: str
+    llm_context_tokens: int
     embedding_model: str
     knowledge_base_dir: Path
     vector_store_dir: Path
@@ -30,6 +31,8 @@ class Settings:
             raise ValueError("CHUNK_OVERLAP must be at least 0 and smaller than CHUNK_SIZE")
         if self.top_k < 1 or self.max_query_chars < 1:
             raise ValueError("TOP_K and MAX_QUERY_CHARS must be at least 1")
+        if self.llm_context_tokens < 1:
+            raise ValueError("LLM_CONTEXT_TOKENS must be at least 1")
         if not 0 <= self.retrieval_min_score <= 1:
             raise ValueError("RETRIEVAL_MIN_SCORE must be between 0 and 1")
         if not 0 <= self.quality_threshold <= 1:
@@ -44,6 +47,7 @@ def load_settings() -> Settings:
     return Settings(
         ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
         llm_model=os.getenv("LLM_MODEL", "qwen3:8b"),
+        llm_context_tokens=int(os.getenv("LLM_CONTEXT_TOKENS", "8192")),
         embedding_model=os.getenv("EMBEDDING_MODEL", "nomic-embed-text"),
         knowledge_base_dir=PROJECT_ROOT / os.getenv("KNOWLEDGE_BASE_DIR", "data/knowledge_base"),
         vector_store_dir=PROJECT_ROOT / os.getenv("VECTOR_STORE_DIR", "vectorstore"),
