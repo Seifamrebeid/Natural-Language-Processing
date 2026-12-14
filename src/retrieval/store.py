@@ -9,6 +9,7 @@ an applicant. See DOCS/retrieval/RETRIEVAL.md. Command line:
 """
 
 import argparse
+import re
 from typing import cast
 
 import httpx
@@ -22,8 +23,12 @@ from src.config import Settings, load_settings
 from src.ingestion.chunker import chunk_documents
 from src.ingestion.loader import load_knowledge_base
 from src.schemas import ALLOWED_AUDIENCES, ChunkMetadata, RetrievedChunk, UserRole
+from src.table_rows import names_a_row
 
 COLLECTION = "admissions_kb"
+
+FEE_DOCUMENT = "tuition_fees"
+_ASKS_FOR_A_FEE = re.compile(r"how much|fee|tuition|cost|price|\bpay", re.IGNORECASE)
 
 
 class RetrievalError(RuntimeError):
@@ -123,7 +128,28 @@ def retrieve(
     # Judge the best match only: a needed chunk can score lower than the best one.
     if not ranked or ranked[0]["score"] < min_score:
         return []
+    if _ASKS_FOR_A_FEE.search(query):
+        ranked += _named_fee_tables(store, allowed, query, found)
     return _whole_sections(store, allowed, ranked)
+
+
+def _named_fee_tables(
+    store: Chroma, allowed: dict, query: str, found: dict[str, RetrievedChunk]
+) -> list[RetrievedChunk]:
+    """Fee tables that have a row for the program named in the question.
+
+    A table that is mostly numbers matches a short question poorly by meaning, so
+    it can rank below text about extra fees. It is found here by its row names.
+    """
+    where = {"$and": [allowed, {"doc_id": FEE_DOCUMENT}]}
+    tables = []
+    for document, distance in store.similarity_search_with_score(query, k=100, filter=where):
+        metadata = cast(ChunkMetadata, document.metadata)
+        if metadata["chunk_id"] not in found and names_a_row(query, document.page_content):
+            tables.append(
+                RetrievedChunk(text=document.page_content, metadata=metadata, score=1.0 - distance)
+            )
+    return tables
 
 
 def _whole_sections(
