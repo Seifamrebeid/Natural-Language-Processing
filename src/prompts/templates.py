@@ -100,6 +100,11 @@ OUT_OF_SCOPE_REPLY = (
 
 INVALID_INPUT_REPLY = "Sorry, I cannot process this question. {reason} Please ask a short admissions question."
 
+REVIEW_DECLINED_REPLY = (
+    "The admissions team could not answer this question here. Please contact "
+    "AASTMT directly (19838, www.aast.edu)."
+)
+
 HUMAN_REVIEW_REPLY = (
     "Your question needs a staff member. It has been passed to the admissions team. "
     "You can also contact AASTMT directly (19838, www.aast.edu)."
