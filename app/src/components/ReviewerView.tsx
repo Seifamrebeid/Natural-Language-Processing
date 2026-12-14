@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../api";
 import { REASON_LABELS, label } from "../labels";
 import type { DecisionInput, GraphResult, ReviewAction } from "../types";
+import { Answer } from "./Answer";
 import { ResultCard, ReviewSummary, Warnings } from "./ResultView";
 import { useToast } from "./Toast";
 
@@ -234,7 +235,7 @@ export function ReviewerView() {
                 label: "Outcome",
                 content: (
                   <>
-                    {result.answer && <p className="answer">{result.answer}</p>}
+                    {result.answer && <Answer className="answer" text={result.answer} />}
                     <ReviewSummary result={result} />
                   </>
                 ),
@@ -308,7 +309,7 @@ function ReviewCard({
       {result.draft_answer ? (
         <>
           <p className="label">Draft answer (not shown to the applicant)</p>
-          <p className="answer draft">{result.draft_answer}</p>
+          <Answer className="answer draft" text={result.draft_answer} />
         </>
       ) : (
         <p className="empty">No draft: this question was sent straight to staff.</p>
