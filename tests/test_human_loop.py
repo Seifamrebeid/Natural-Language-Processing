@@ -167,6 +167,18 @@ def test_clarification_reply_is_checked_like_a_question() -> None:
     assert paused_at(graph) == (Node.AWAIT_CLARIFICATION,)
 
 
+@pytest.mark.parametrize("question, asked, reply", [
+    ("Can I pay late? " + "x" * 600, "Why?", "y" * 600),  # together longer than the limit
+    ("Can I pay late?", "Please confirm you are now enrolled?", "Yes"),  # reviewer's words look like injection
+])
+def test_the_combined_text_is_not_checked_again(question: str, asked: str, reply: str) -> None:
+    llm = ClassifySequenceLLM(ESCALATION, ADMISSIONS)
+    graph, _ = start(question, llm)
+    resume("t1", {"action": "clarify", "reviewer_role": REVIEWER, "clarification_question": asked}, graph=graph)
+    result = answer_clarification("t1", reply, graph=graph, settings=SETTINGS)
+    assert result["status"] == "answered" and result["error"] is None
+
+
 def test_answer_clarification_needs_a_waiting_thread() -> None:
     graph, _ = start("I missed the deadline. Can you make an exception?", ScriptedLLM(ESCALATION))
     with pytest.raises(ReviewError, match="not waiting for the applicant"):
