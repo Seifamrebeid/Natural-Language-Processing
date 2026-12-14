@@ -39,7 +39,7 @@ python -m src.retrieval.store "staff cases" --role reviewer --docs escalation
 
 ## Multi-step questions
 
-With `doc_hints`, each hinted document is searched on its own and the results are merged, so one document cannot crowd out the other in the top results. The `TOP_K` slots are shared out evenly (rounded up), and the merged list is sorted by score.
+With `doc_hints`, each hinted document is searched on its own and the results are merged, so one document cannot crowd out the other in the top results. Each hinted document contributes up to `TOP_K` chunks, and the merged list is sorted by score. So a search with three hints can return up to 12 chunks. An earlier version shared `TOP_K` between the documents, which left the needed fee or category table out of real questions.
 
 ## Empty result
 

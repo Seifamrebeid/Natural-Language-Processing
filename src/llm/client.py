@@ -29,6 +29,9 @@ def get_llm(settings: Settings | None = None) -> BaseChatModel:
         base_url=settings.ollama_base_url,
         temperature=0,
         reasoning=False,
+        # Ollama's default (4096) is too small for several fee tables, and it cuts
+        # an over-long prompt without any error.
+        num_ctx=settings.llm_context_tokens,
     )
 
 
