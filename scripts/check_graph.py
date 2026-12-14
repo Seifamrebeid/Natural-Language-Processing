@@ -23,7 +23,7 @@ def has_fact(fact: str, answer: str) -> bool:
     answer = re.sub(r"(?<=\d),(?=\d)", "", answer).replace("*", "").lower()
     numbers = re.findall(r"\d+%?", fact)
     if numbers:
-        return all(re.search(rf"(?<!\d){n}", answer) for n in numbers)
+        return all(re.search(rf"(?<!\d){n}(?!\d)", answer) for n in numbers)  # 600 is not in 6000
     return re.search(rf"\b{re.escape(fact.lower())}\b", answer) is not None
 
 
