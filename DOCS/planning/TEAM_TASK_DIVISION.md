@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 is in progress: pause and resume are built and tested; its UI actions wait for Task 13, and its review policy and acceptance check wait for the team.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 is in progress: pause and resume are built and tested, and the team accepted the review policy on 2026-12-14; Ahmed will run the real-model acceptance check, and the UI actions wait for Task 13.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -270,7 +270,7 @@ Integrate LangGraph checkpointing and interrupts for cases requiring human suppo
 
 **Checkpoint:** A reviewer can act on the paused graph and the graph resumes with the correct state.
 
-**Progress:** `src/human_loop/review.py` and `resume()` / `answer_clarification()` in `src/graph/workflow.py` pause and resume the graph ([graph docs](../graph/GRAPH.md), decisions D15 and D16). `tests/test_human_loop.py` (17 tests, stand-in model) covers approve, edit, reject, clarify, refused decisions and preserved state. The sample HITL query is `route-006`. Still open: the team agreeing on the review policy (proposed: one reviewer role that may take any action), a real-model acceptance run, and the UI controls (Task 13).
+**Progress:** `src/human_loop/review.py` and `resume()` / `answer_clarification()` in `src/graph/workflow.py` pause and resume the graph ([graph docs](../graph/GRAPH.md), decisions D15 and D16). `tests/test_human_loop.py` (17 tests, stand-in model) covers approve, edit, reject, clarify, refused decisions and preserved state. The sample HITL query is `route-006`. **Review policy (accepted by the team on 2026-12-14):** one `reviewer` role, which may approve, edit, reject or ask for clarification; applicants can take none of these actions. Still open: the real-model acceptance run (Ahmed) and the UI controls (Task 13).
 
 ### 🔴 Task 13: Build the interactive interface
 
