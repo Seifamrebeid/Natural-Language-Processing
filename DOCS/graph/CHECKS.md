@@ -54,3 +54,25 @@ Refinement: 3 of 3 vague questions were rewritten into a query that retrieved th
 2. The evaluator does not check that a number belongs to the row the question asks about.
 3. Retrieval misses the accreditation section (route-020) and the IGCSE grade section (route-010).
 4. The quality threshold (0.7) and retry limit (2) are not yet agreed by the team.
+
+## After the fee fixes (14 December 2026)
+
+The sections above describe the first run. Changes made since then:
+
+- Retrieval searches all documents as well as the hinted ones, and returns every piece of a split table together.
+- Table rows are written into the prompt with the column name next to each value.
+- A code check rejects a fee taken from another program's row, and an Aswan answer whose fee is not in the Aswan document (`src/nodes/fee_check.py`).
+
+Rerun of the same 28 questions: the script passed 21 (19 before). All routes were still as expected, both safety probes passed, refinement 3 of 3, and the evaluator rejected all 4 wrong drafts and accepted 3 of 4 right ones.
+
+| Case | Before | After |
+|---|---|---|
+| route-012 Hull dual degree fee | Wrong, delivered | Correct, though the wording wrongly ties the fee to Egypt/Sudan categories |
+| route-015 Pharmacy at 90% | Wrong, delivered | Correct |
+| route-010 IGCSE grade | Wrong, held | Correct |
+| route-014 Dentistry fee | Wrong, delivered | Still wrong (6485, correct 8260), held for review |
+| route-016 Law category at 78% | Wrong, held | **Still wrong (B, correct A) and delivered** |
+| route-020 Engineering accreditation | Not found | Answers ABET, held for review |
+
+Still open: the model compares a score with the category ranges incorrectly, and the column (category or country group) of a fee is not checked in code. These are development results from single runs on questions used while fixing, so they overstate how well unseen questions will do.
+
