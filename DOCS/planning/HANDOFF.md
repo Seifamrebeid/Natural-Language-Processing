@@ -48,18 +48,16 @@ python -m src.graph.workflow "How much is Law per semester?"
 
 | Task | State |
 |---|---|
-| 1 to 9, and 11 | Finished |
-| 10 evaluation and retries | Code done, 1 box open (team agrees on the numbers) |
+| 1 to 11 | Finished |
 | 12 human review | Ready to start. Placeholder only: it cannot pause or resume |
 | 13 to 17 | Not started |
 
 ## 5. What to do, in order
 
-1. **Task 10:** ask the team to agree on the pass score (now 0.7) and retry limit (now 2).
-2. **Task 12:** human review with `interrupt()` and `resume()`. Note a gap in the design: after a reviewer asks to clarify, there is no field or function that carries the applicant's reply back. Settle this with Mohamed first.
-3. **Task 13:** Streamlit app. Build the graph once and show each step while it runs.
-4. **Task 14:** test set and measured results. Include questions nobody used while fixing.
-5. **Tasks 15 to 17:** integration, report, final check.
+1. **Task 12:** human review with `interrupt()` and `resume()`. Note a gap in the design: after a reviewer asks to clarify, there is no field or function that carries the applicant's reply back. Settle this with Mohamed first.
+2. **Task 13:** Streamlit app. Build the graph once and show each step while it runs.
+3. **Task 14:** test set and measured results. Include questions nobody used while fixing.
+4. **Tasks 15 to 17:** integration, report, final check.
 
 ## 6. Known problems
 

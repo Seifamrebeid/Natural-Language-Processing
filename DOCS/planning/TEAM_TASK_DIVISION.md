@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 9 and 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Tasks 10 and 12 are ready. Task 10 has one open box: the team agreeing on the quality threshold and retry limit.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 is ready.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -230,13 +230,15 @@ Review the graph cycle and stop condition, test the displayed retry details, and
 
 #### Small tasks and checkpoints
 
-- [ ] Agree on the quality threshold and maximum retry count with the team.
+- [x] Agree on the quality threshold and maximum retry count with the team.
 - [x] Connect evaluator outcomes to the LangGraph cycle and ensure the retry limit always stops the loop.
 - [x] Define retrieval and grounded-answer checks, build evaluation examples, and inspect evaluator results.
 - [x] Implement or tune the query-refinement prompt and expose retry count/details to the UI.
 - [x] Test accepted answers, failed retrieval, a refinement retry, and maximum-retry termination.
 
 **Checkpoint:** The workflow recovers from weak retrieval when possible and always stops at the configured limit.
+
+**Done:** Seif reports that the team agreed on a quality threshold of 0.7 and at most 2 retries. Evaluator and refinement results are in [CHECKS.md](../graph/CHECKS.md).
 
 ### 🟢 Task 11: Integrate the LLM client and prompts
 
