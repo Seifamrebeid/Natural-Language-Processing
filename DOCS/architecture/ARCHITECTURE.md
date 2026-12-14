@@ -14,8 +14,8 @@ The assistant is a LangGraph state graph. Each node reads the shared state, does
 | Prompts | `src/prompts/` | Classify, generate, evaluate, refine, converse, out-of-scope prompts |
 | Nodes | `src/nodes/` | One function per node in section 3 |
 | Edges | `src/edges/` | The conditional functions in section 4 |
-| Human review | `src/human_loop/` | The review node, reviewer-role check, resume handling |
-| Graph | `src/graph/` | Builds and compiles the graph with a checkpointer; `run()` and `resume()` |
+| Human review | `src/human_loop/` | The pause nodes (`review_decision`, `await_clarification`) and the reviewer-role check |
+| Graph | `src/graph/` | Builds and compiles the graph with a checkpointer; `run()`, `resume()`, `answer_clarification()`, `get_result()` |
 | Security | `src/security/` | Input validation, prompt-injection checks, log masking |
 | UI | `app/` | Streamlit page that calls `run()` and `resume()` and shows `GraphResult` |
 | Contracts | `src/schemas.py` | All shared names and data shapes |
@@ -31,7 +31,8 @@ flowchart TD
     C -->|route = retrieve| R[retrieve]
     C -->|route = converse| CV[converse]
     C -->|route = out_of_scope| O
-    C -->|route = human_review| H{{human_review<br/>interrupt}}
+    C -->|route = human_review| H[human_review<br/>mark pending]
+    H --> RD{{review_decision<br/>interrupt: wait for reviewer}}
 
     R -->|documents found| G[generate]
     R -->|no documents, retry_count < MAX_RETRIES| RQ
@@ -43,17 +44,18 @@ flowchart TD
     E -->|failed, retry limit reached| H
     E -->|passed, a cited source needs confirmation| H
 
-    H -->|approve / edit / reject| F
-    H -->|clarify| WAIT([Wait for applicant reply]) --> C
+    RD -->|approve / edit / reject| F
+    RD -->|clarify| AC{{await_clarification<br/>interrupt: wait for applicant}}
+    AC -->|reply added to the question| V
 
     CV --> F
     O --> F
     F --> END([GraphResult to UI])
 ```
 
-**Loops:** `retrieve → generate → evaluate → refine_query → retrieve`, and the shorter `retrieve → refine_query → retrieve` when nothing is found (both bounded by `MAX_RETRIES`), and `human_review → clarify → classify` (bounded because each clarification needs a new applicant reply).
+**Loops:** `retrieve → generate → evaluate → refine_query → retrieve`, and the shorter `retrieve → refine_query → retrieve` when nothing is found (both bounded by `MAX_RETRIES`), and `review_decision → await_clarification → validate_input` after a `clarify` decision (bounded because each pass needs a new reviewer decision and a new applicant reply).
 
-**Interrupt point:** inside `human_review`, which calls LangGraph's `interrupt()`. The checkpointer saves the state under the conversation's `thread_id`, and the graph resumes with `Command(resume=ReviewDecision)`.
+**Interrupt points:** `human_review` only marks the run pending, so that state is saved by the checkpointer. The next node, `review_decision`, calls LangGraph's `interrupt()`; the graph resumes with `Command(resume=ReviewDecision)`. After a `clarify` decision, `await_clarification` calls `interrupt()` again and resumes with the applicant's reply as a string (D15, D16).
 
 ## 3. Nodes
 
@@ -65,7 +67,9 @@ flowchart TD
 | `generate` | `question`, `documents` | `draft_answer`, `sources`, `warnings` | Yes |
 | `evaluate` | `question`, `documents`, `draft_answer` | `evaluation` | Yes (structured output) |
 | `refine_query` | `question`, `search_query`, `evaluation.reason` | `search_query`, `retry_count + 1`, `refined_queries` | Yes |
-| `human_review` | `review`, `draft_answer` | `review`, `status`, `final_answer` | No (pauses) |
+| `human_review` | `review`, `draft_answer`, `evaluation` | `review` (pending, reason, allowed actions), `status = awaiting_review` | No |
+| `review_decision` | `review`, `draft_answer`, the reviewer's `ReviewDecision` | `review` (status, decision), `status`, `final_answer` | No (pauses) |
+| `await_clarification` | `question`, `final_answer` (the reviewer's question), the applicant's reply | `question` (reply appended); resets the answer, retrieval, evaluation, retry and review fields | No (pauses) |
 | `converse` | `question` | `final_answer` | Yes |
 | `out_of_scope_reply` | `question` or the validation result | `final_answer` | No (fixed text) |
 | `finalize` | everything | `final_answer`, `status` | No |
@@ -80,7 +84,7 @@ Every node also appends one `Step` (node name, short summary, duration) to `hist
 | `classify` | `route_question` | Follows `route`: `retrieve`, `converse`, `out_of_scope`, `human_review` |
 | `retrieve` | `after_retrieval` | Documents found → `generate`. None found → the same retry rule as a failed evaluation: `refine_query` while `retry_count < MAX_RETRIES`, otherwise `human_review` (reason `insufficient_evidence`) |
 | `evaluate` | `after_evaluation` | Passed and no "needs confirmation" source → `finalize`. Passed but a **cited** source (in `sources`) has `needs_confirmation` → `human_review` (reason `needs_confirmation`). Failed and `retry_count < MAX_RETRIES` → `refine_query`. Failed at the limit → `human_review` (reason `insufficient_evidence`) |
-| `human_review` | `after_review` | `clarify` → wait for applicant, then `classify`; any other action → `finalize` |
+| `review_decision` | `after_review` | `clarify` → `await_clarification` → `validate_input`; any other action → `finalize` |
 
 With the default `MAX_RETRIES = 2`, a question gets at most **3 retrievals** (the first try and two refinements).
 
@@ -207,14 +211,18 @@ Rules for ingestion and chunking:
 
 ## 9. Graph input and output (API)
 
-`src/graph/` exposes two functions to the UI:
+`src/graph/workflow.py` exposes these functions to the UI:
 
 ```python
-run(GraphInput) -> GraphResult
-resume(thread_id: str, decision: ReviewDecision) -> GraphResult
+run(GraphInput) -> GraphResult                                         # applicant asks
+resume(thread_id: str, decision: ReviewDecision) -> GraphResult        # reviewer acts
+answer_clarification(thread_id: str, reply: str) -> GraphResult        # applicant replies to "clarify"
+get_result(thread_id: str, viewer_role: UserRole) -> GraphResult      # read a thread, e.g. for a review list
 ```
 
-**`GraphInput`:** `question`, `thread_id` (one per conversation), `user_role`.
+All four must use the same compiled graph, because the in-memory checkpointer lives inside it; by default they share `get_graph()`. They raise `ReviewError` (and leave a paused run paused) when the thread is not waiting for that step, the decision is refused, or a `thread_id` is reused. The `draft_answer` field is filled only when the viewer is a reviewer.
+
+**`GraphInput`:** `question`, `thread_id` (a new one for every question, D16), `user_role`.
 
 **`GraphResult`:**
 
@@ -270,9 +278,11 @@ Reviewer actions:
 | `approve` | Yes | The draft is delivered; status `resolved_by_reviewer` |
 | `edit` | No | The reviewer's text is delivered; status `resolved_by_reviewer` |
 | `reject` | No | A fixed message pointing to 19838 and www.aast.edu; status `declined` |
-| `clarify` | No | The question goes to the applicant; status `awaiting_applicant`; their reply re-enters `classify` on the same thread |
+| `clarify` | No | The reviewer's question goes to the applicant; status `awaiting_applicant`. Their reply is checked like a new question, added to `question`, and the run starts again from `validate_input` on the same thread |
 
 For escalations decided in `classify` there is no draft, so `allowed_actions` excludes `approve`.
+
+Every decision is checked before the graph resumes: the role must be `reviewer`, the action must be in `allowed_actions`, `edit` needs `edited_answer` and `clarify` needs `clarification_question`. A refused decision raises `ReviewError` and the run stays paused. There is one reviewer role; any reviewer may take any action.
 
 Development uses LangGraph's in-memory checkpointer. A paused review is lost when the app restarts; a SQLite checkpointer can replace it later without changing the nodes.
 

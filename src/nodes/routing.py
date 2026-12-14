@@ -100,8 +100,8 @@ def out_of_scope_reply(state: GraphState) -> dict:
 def human_review(state: GraphState) -> dict:
     """Mark the run as waiting for a reviewer.
 
-    PLACEHOLDER until Task 12: it does not call interrupt() yet, so the run ends
-    here with status awaiting_review. Task 12 adds the pause and resume.
+    The checkpointer saves this state; the next node, review_decision
+    (src/human_loop/review.py), pauses the graph with interrupt() (Task 12).
     """
     started = time.perf_counter()
     reason = state["review"]["reason"]
@@ -126,6 +126,9 @@ def finalize(state: GraphState) -> dict:
     started = time.perf_counter()
     if state["status"] == WorkflowStatus.INVALID_INPUT:
         return {"history": step(Node.FINALIZE, "invalid input", started)}
+    if state["status"] in (WorkflowStatus.RESOLVED_BY_REVIEWER, WorkflowStatus.DECLINED):
+        # The reviewer already chose the answer and the outcome (Task 12).
+        return {"history": step(Node.FINALIZE, state["status"], started)}
     answer = state["final_answer"] or state["draft_answer"]
     return {
         "final_answer": answer,

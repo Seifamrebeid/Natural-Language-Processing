@@ -49,13 +49,13 @@ python -m src.graph.workflow "How much is Law per semester?"
 | Task | State |
 |---|---|
 | 1 to 11 | Finished |
-| 12 human review | Ready to start. Placeholder only: it cannot pause or resume |
+| 12 human review | Pause and resume built by Mohamed (`src/human_loop/review.py`, D15, D16); team review of the policy, a real-model run and the UI controls are open |
 | 13 to 17 | Not started |
 
 ## 5. What to do, in order
 
-1. **Task 12:** human review with `interrupt()` and `resume()`. Note a gap in the design: after a reviewer asks to clarify, there is no field or function that carries the applicant's reply back. Settle this with Mohamed first.
-2. **Task 13:** Streamlit app. Build the graph once and show each step while it runs.
+1. **Task 12:** pause and resume are done; the clarify gap is settled by `answer_clarification()` (D15). Left: the team agrees on the review policy, and someone runs the HITL samples with a real model.
+2. **Task 13:** Streamlit app. Build the graph once (`get_graph()`), use a new `thread_id` per question, and add the reviewer controls that call `resume()` and `answer_clarification()`.
 3. **Task 14:** test set and measured results. Include questions nobody used while fixing.
 4. **Tasks 15 to 17:** integration, report, final check.
 

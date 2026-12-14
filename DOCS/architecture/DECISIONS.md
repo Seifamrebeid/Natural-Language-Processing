@@ -2,7 +2,7 @@
 
 Each entry records a decision, the options considered, and the tradeoffs. To change an accepted decision, add a new entry that replaces it rather than editing the old one.
 
-**D1 to D14 were written by Mohamed and approved by all four members on 2026-12-11.** Any member can reopen one by adding a new entry in a pull request.
+**D1 to D14 were written by Mohamed and approved by all four members on 2026-12-11.** Any member can reopen one by adding a new entry in a pull request. D15 and D16 were added by Mohamed for Task 12 and wait for the team's review; D16 replaces the "one `thread_id` per conversation" part of D10.
 
 The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -22,6 +22,8 @@ The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 | D12 | Skip generation when retrieval returns nothing | Accepted 2026-12-11 |
 | D13 | Answers citing a "needs confirmation" source go to human review | Accepted 2026-12-11 |
 | D14 | No follow-up questions in the core version | Accepted 2026-12-11 |
+| D15 | A clarification reply is added to the question and the run starts again | Proposed (Task 12) |
+| D16 | Pause in a separate node, one shared graph, one thread per question | Proposed (Task 12) |
 
 ---
 
@@ -130,3 +132,24 @@ Resolves open question 3: should follow-ups such as "and in Cairo?" be supported
 **Options:** support them now by adding chat history and a step that rewrites the follow-up into a full question; leave them for later.
 
 **Tradeoffs:** Follow-ups make the assistant feel more natural, but they add a state field, a model call and a new class of test cases before the required features exist. The course does not require them. The design leaves room: a later change can add a `chat_history` field and a `condense_question` node before `classify` on the same `thread_id`, without changing the other nodes. Until then, the UI should tell applicants to ask complete questions.
+
+## D15: A clarification reply is added to the question and the run starts again
+
+Closes the gap noted in `DOCS/planning/HANDOFF.md`: nothing carried the applicant's reply back after a reviewer chose `clarify`.
+
+**Decision:** After `clarify`, the graph pauses in `await_clarification`. `answer_clarification(thread_id, reply)` checks the reply like a new question (empty, too long, injection), then resumes the graph with it. The node appends the reviewer's question and the reply to `question`, resets every field of the previous attempt (answer, documents, sources, evaluation, `retry_count`, review), and sends the run back to `validate_input`.
+
+**Options:** add a `chat_history` field and change the classify and generate prompts to read it; start a new thread with a new question; append the reply to `question` on the same thread.
+
+**Tradeoffs:** A chat history is the cleaner model of a conversation, but it changes prompts that were tuned and checked in Tasks 8 to 11, and D14 left follow-ups out of the core version. A new thread loses the link between the review and its outcome. Appending keeps one thread per case and needs no prompt changes; the reply is still the applicant's own words, so D2 (never replace `question` with a model rewrite) holds. The cost is a longer question: a long reply can exceed `MAX_QUERY_CHARS` and end as `invalid_input`. Resetting `retry_count` gives the clarified question a fresh retry budget; the loop is still bounded because each pass needs a new reviewer decision and a new reply.
+
+## D16: Pause in a separate node, one shared graph, one thread per question
+
+**Decision:**
+
+- `human_review` marks the run pending and returns; the next node, `review_decision`, calls `interrupt()`. LangGraph saves a node's changes only when the node finishes, so if `human_review` itself called `interrupt()`, the saved state would not yet say "pending" and the UI could not show why the run stopped.
+- `run()`, `resume()`, `answer_clarification()` and `get_result()` share one compiled graph (`get_graph()`), because the in-memory checkpointer (D10) lives inside the compiled graph.
+- Every question gets a new `thread_id`; `run()` refuses a used one.
+- Decisions are checked in `resume()` before the graph continues, so a refused decision leaves the run paused instead of failing inside the node.
+
+**Tradeoffs:** One more node in the graph and in the step history. A thread per question means a reviewer's list must be built from thread ids the UI keeps; in return, two questions' history and retry lists never mix, and a new question can never silently replace a pending review. Paused runs are still lost when the app restarts (D10); a SQLite checkpointer would fix that without changing the nodes.
