@@ -56,7 +56,7 @@ python -m src.graph.workflow "How much is Law per semester?"
 
 1. **Task 12:** pause and resume are done; the clarify gap is settled by `answer_clarification()` (D15). The team accepted the review policy (one reviewer role, any action) on 2026-12-14. Left: Ahmed runs the HITL samples (`route-006`, `route-007`, `route-024`, `route-025`, `route-026`) with a real model and records the result.
 2. **Task 13:** React app with a FastAPI layer (D17, architecture section 9). Build the graph once (`get_graph()`), use a new `thread_id` per question, and add the reviewer controls that call `resume()` and the applicant reply that calls `answer_clarification()`.
-3. **Task 14:** test set and measured results. Include questions nobody used while fixing.
+3. **Task 14:** the held-out set (`data/evaluation/held_out.json`, 27 cases), `scripts/evaluate.py` and [EVALUATION.md](../evaluation/EVALUATION.md) exist (Mohamed). Left: Ahmed runs `python -m scripts.evaluate --split all` with the real model and commits the results folder; the team fills the manual columns; the report uses only those numbers.
 4. **Tasks 15 to 17:** integration, report, final check.
 
 ## 6. Known problems
