@@ -14,7 +14,7 @@ All tuition is **per semester, in US dollars**. "Supporting countries" means Egy
 
 ## Bachelor tuition per semester
 
-All amounts are per semester, in US dollars. Source: Fee brochure, page 3.
+All amounts are per semester, in US dollars. Engineering at the Alamein branch has its own price (see Alamein programs with different pricing). Source: Fee brochure, page 3.
 
 | Program | Egypt/Sudan A | Egypt/Sudan B | Egypt/Sudan C | Other A | Other B | Other C |
 |---|---|---|---|---|---|---|
@@ -37,13 +37,14 @@ All amounts are per semester, in US dollars. Source: Fee brochure, page 3.
 
 ## Alamein programs with different pricing
 
-All amounts are per semester, in US dollars. Where one value is shown, it applies to all categories. Source: Fee brochure, page 3.
+All amounts are per semester, in US dollars. Where one value is shown, it applies to all categories. Source: Fee brochure, page 3; Engineering from page 4.
 
 | Program | Egypt/Sudan | Other countries |
 |---|---|---|
 | International Transport and Logistics, English (Alamein) | 5250 | A 5135, B 6125, C 6485 |
 | Human Medicine | 8900 | A 9170, B 9620, no category C |
 | Artificial Intelligence | 5810 | 6455 |
+| Engineering and Technology (Alamein), with the University of Lancashire dual degree | 5810 | 6455 |
 | Physiotherapy | 7250 | 7550 |
 
 ## Extra fees added to some programs per semester
@@ -51,6 +52,7 @@ All amounts are per semester, in US dollars. Where one value is shown, it applie
 Source: Fee brochure, page 3.
 
 - Dentistry: 150 USD for the University of Genoa.
+- Engineering (Alamein): 550 USD for the University of Lancashire dual degree.
 - Language and Media: 100 USD for the Universitat Autonoma de Barcelona, paid in dollars.
 - Law: 150 USD (Universitat Autonoma de Barcelona program).
 - Artificial Intelligence (Alamein): 100 USD (Universitat Autonoma de Barcelona program).
