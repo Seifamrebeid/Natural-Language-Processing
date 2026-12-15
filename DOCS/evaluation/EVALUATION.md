@@ -41,6 +41,8 @@ Each run makes a new folder `results/evaluation/<UTC time>_<provider>_<model>/` 
 - `run.json`: model, embedding model, retrieval and retry settings, git commit (with `-dirty` if `src/`, `data/` or `scripts/` had uncommitted changes), Python version, machine, and a SHA-256 of each case file.
 - `cases.csv`: one row per case with every check below, the answer, per-node times, and empty `manual_*` columns.
 - `summary.json` and `summary.md`: the metrics, computed only from `cases.csv`.
+- `ai_review.csv` (added after the run, see [Manual judgments](#manual-judgments)).
+- `report_tables.md`: the metrics and times split into development and held-out cases, made by `python -m scripts.report_tables results/evaluation/<folder>`.
 
 Commit the whole folder with the pull request that reports it. To check a run, anyone can recompute its summary from the CSV with `python -m scripts.evaluate summarize results/evaluation/<folder>`. A model does not give the same answer every time, so a rerun can differ a little. That is why each run is kept rather than replaced.
 
@@ -95,7 +97,7 @@ The report uses the final run. It is the only completed run of the held-out case
 
 ### Final run, 15 December 2026
 
-55 cases (28 development, 27 held-out), no errors, on commit `05efd02`, on the same computer as the development run below. Nothing in `src/`, `data/` or `scripts/` was changed between reading the results and writing this page.
+55 cases (28 development, 27 held-out), no errors, on commit `05efd02`, on the same computer as the development run below. `src/`, `data/` and `scripts/evaluate.py` have not changed since.
 
 | Metric | Value | Cases measured |
 |---|---|---|
@@ -148,7 +150,25 @@ None of these was fixed after the run. Fixing one means moving that case to the 
 - **Sources not enough:** `eval-015`, `eval-018`, `eval-020` and `eval-023`. Only `eval-015` is a search failure. For the other three, the knowledge base has no answer and staff should decide.
 - **Right but incomplete:** nine answers leave out a detail or a warning, or lack citations. For example, `route-009` gives the 68% minimum for Engineering without saying it is a preliminary 2023-2024 figure. The notes in the file list them.
 
-Limits of this review: it was done once, by the same AI assistant that helped write parts of the system, and it saw the expected answers. A person should check at least the held-out answers before the report relies on it.
+**New questions do worse than known ones.** The report should quote the held-out column, not only the total:
+
+| Metric | Development (28) | Held-out (27) |
+|---|---|---|
+| Route accuracy | 100% | 85% |
+| Escalation decision accuracy | 100% | 93% |
+| Expected document retrieved | 100% | 94% |
+| Expected facts found | 100% | 88% |
+| Answer faithful (AI review) | 100% | 89% |
+| Retry frequency | 0% | 16% |
+| Complete workflow, mean time | 6.68 s | 7.91 s |
+
+All metrics, the number of cases behind each, and the held-out cases split into the 17 seen and 10 unseen questions are in [`report_tables.md`](../../results/evaluation/20261215T171850Z_ollama_qwen3-8b/report_tables.md). The unseen questions score lower on routing (70% against 94%), but the two groups cannot be compared directly: the unseen ones are mostly conversation, out-of-scope and staff questions, and one case is worth 10 points there.
+
+**Retries.** Three of the 40 cases that should use retrieval needed one: `eval-009` ended right after two, `eval-015` ended wrong after one, and `eval-023` went to staff after two, as it should. `eval-020` also used two, but is not counted because its expected route is staff. With so few cases, this run cannot show whether retrying helps.
+
+**For the report:** copy tables from this page or `report_tables.md`. Screenshots of the interface with the same model are in [`results/screenshots/`](../../results/screenshots/), explained in the [interface demo](UI_DEMO.md).
+
+Limits of the AI review: it was done once, by the same AI assistant that helped write parts of the system, and it saw the expected answers. A person should check at least the held-out answers before the report relies on it.
 
 ### Development run, 15 December 2026
 
