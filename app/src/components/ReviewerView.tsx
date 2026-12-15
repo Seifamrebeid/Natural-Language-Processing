@@ -352,7 +352,7 @@ function ReviewCard({
           )}
           <input
             aria-label="Note"
-            placeholder="Note for the history (optional)"
+            placeholder="Note for staff (optional, not shown to the applicant)"
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />

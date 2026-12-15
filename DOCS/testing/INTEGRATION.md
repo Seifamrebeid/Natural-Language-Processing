@@ -99,3 +99,55 @@ Tests: `tests/test_config.py`, `tests/test_failures.py`, `tests/test_api.py`.
 | The staff page showed a long internal id in its "already handled" message | Plain wording |
 
 A restart still loses the questions that wait for staff (decision D10). The applicant is now told, but staff are not.
+
+## 5. Review of a teammate's work, full tests and remaining limitations
+
+### Review of pull request #30
+
+[#30, pause and resume for human review](https://github.com/Seifamrebeid/NLP-PROJECT/pull/30) by Mohamed, already merged. An AI assistant working for Ahmed read it together with the code as it is now. **This is not a GitHub review:** nothing was posted there, and no person has confirmed the findings yet.
+
+**Works as described:** the server sets the reviewer role, a refused decision leaves the question waiting, a used `thread_id` is refused, and the applicant's reply is checked like a new question. The design choice to pause in a separate node (D16) is sound.
+
+| Found | Fix |
+|---|---|
+| **The reviewer's "Note for the history" was sent to the applicant and shown in the chat** | Only staff get it, and the field on the staff page now says so |
+| While a question waited, or after staff replaced the draft, the applicant still got the evaluator's reason, which can quote the hidden draft | Only staff get the reason |
+| Two staff decisions at the same moment were both accepted | Fixed earlier in this task (section 2) |
+| A model failure during a resumed question left it "running" for ever | Fixed earlier in this task (section 2) |
+
+Saved chats from before this fix can still hold an old staff note in the local database. Deleting the history in the app removes it.
+
+### Full tests
+
+| Test | Result |
+|---|---|
+| `python -m pytest` | 332 passed |
+| `npm run build` | Passed |
+| `python -m scripts.check_human_review` (real model) | 5 of 5 |
+| `python -m scripts.check_security` (real model) | 9 of 9 |
+| `python -m scripts.evaluate --split all` ([run](../../results/evaluation/20261215T184658Z_ollama_qwen3-8b/summary.md)) | 55 of 55 right routes, all expected facts, **1 case ended in an error** |
+
+The error was `eval-008`. The answer was right (3270 USD), but the model wrote one `}` too many after its evaluation, and the whole answer was thrown away. That is now accepted, and the same question was asked again and answered. The 55 cases were not run again after this fix and the two fixes from the review. All 55 questions were already known when the code was changed, so this run checks for damage; it does not measure quality on new questions.
+
+### Remaining limitations
+
+**Answers**
+
+- Quality on new questions was last measured in Task 14, before the fixes: 85% right routes on held-out questions. It needs new questions to be measured again.
+- "What are my chances of getting into Pharmacy with 85%?" gets the fee category instead of going to staff. It promises nothing, but it does not answer the question.
+- International Transport with a score of 66% now goes to staff after two retries. The fee is no longer wrong, but staff have to answer a question the documents cover.
+- The evaluator is the same small model that writes the answers. It can pass a wrong answer or reject a right one.
+- A false fact written into the knowledge base in normal words would be believed.
+
+**System**
+
+- Questions that wait for staff are lost when the server restarts (D10).
+- All staff share one key, so the history does not show who decided.
+- LangGraph warns that a future version will refuse to load our own types from its checkpoints. `requirements.txt` stays below version 2, but check this before any upgrade.
+- With Gemini, a slow or busy server makes the app wait without a message. In this task Gemini was tested only without a key and with a wrong one.
+- Tested on one Windows computer, with at most four questions at once.
+
+**Team process**
+
+- GitHub shows no review on any merged pull request. The "review completion" box of Task 15 stays open until teammates review.
+- No person has checked the AI review of the evaluation answers, and the team has not approved D17 and D18.

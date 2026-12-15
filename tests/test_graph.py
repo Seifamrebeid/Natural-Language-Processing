@@ -12,7 +12,7 @@ import pytest
 from langchain_core.messages import AIMessage
 
 from src.config import load_settings
-from src.graph.workflow import build_graph, run
+from src.graph.workflow import build_graph, get_result, run
 from src.llm.client import LLMError, ask, ask_json
 from src.prompts import templates
 from src.schemas import EvalCase, Node
@@ -84,6 +84,21 @@ def test_ask_json_strips_thinking_and_reads_json() -> None:
     llm = ScriptedLLM(ADMISSIONS)
     llm.replies[templates.CLASSIFY] = '<think>hmm</think> Sure: {"intent": "conversation"}'
     assert ask_json(llm, templates.CLASSIFY, "hi") == {"intent": "conversation"}
+
+
+@pytest.mark.parametrize("tail", ["}", "\n}\n", "\n```", " Done."])
+def test_ask_json_ignores_text_after_a_complete_object(tail: str) -> None:
+    llm = ScriptedLLM({"intent": "conversation"})
+    llm.invoke = lambda messages: AIMessage(content='{"score": 1.0, "reason": "a } b"}' + tail)
+    assert ask_json(llm, templates.EVALUATE, "hi") == {"score": 1.0, "reason": "a } b"}
+
+
+@pytest.mark.parametrize("reply", ['{"score": 1.0} {"score": 0.1}', '{"score": 1.0', "{}}{"])
+def test_ask_json_refuses_unclear_json(reply: str) -> None:
+    llm = ScriptedLLM({"intent": "conversation"})
+    llm.invoke = lambda messages: AIMessage(content=reply)
+    with pytest.raises(LLMError, match="JSON"):
+        ask_json(llm, templates.EVALUATE, "hi")
 
 
 def test_ask_json_raises_readable_error_without_json() -> None:
@@ -193,7 +208,9 @@ def test_cited_needs_confirmation_source_goes_to_review() -> None:
 
 def test_failed_evaluation_refines_and_stops_at_the_limit() -> None:
     bad = {"score": 0.2, "retrieval_relevant": False, "grounded": False, "reason": "fee missing"}
-    result = ask_graph("How much is Law?", ScriptedLLM(ADMISSIONS, evaluate=bad))
+    graph = build_graph(llm=ScriptedLLM(ADMISSIONS, evaluate=bad), retriever=fake_retriever([chunk()]), settings=SETTINGS)
+    run({"question": "How much is Law?", "thread_id": "t", "user_role": "applicant"}, graph)
+    result = get_result("t", "reviewer", graph)  # the reason is for staff: it can quote the withheld draft
     assert result["retry_count"] == SETTINGS.max_retries
     assert result["refined_queries"] == ["law tuition per semester"] * SETTINGS.max_retries
     assert nodes(result).count(Node.RETRIEVE) == SETTINGS.max_retries + 1

@@ -38,7 +38,7 @@ pip install -r requirements.txt
 ollama pull qwen3:8b && ollama pull nomic-embed-text
 cp .env.example .env               # only if you have no .env yet
 python -m src.retrieval.store --build
-pytest                             # 117 should pass
+python -m pytest                   # all should pass
 python -m src.graph.workflow "How much is Law per semester?"
 ```
 
@@ -52,7 +52,7 @@ python -m src.graph.workflow "How much is Law per semester?"
 | 12 human review | Finished on 15 December 2026: pause and resume by Mohamed (`src/human_loop/review.py`, D15, D16), staff page by Ahmed, [acceptance check](../graph/CHECKS.md#task-12-acceptance-check-15-december-2026) |
 | 13 interface | Finished on 15 December 2026, [demo results](../evaluation/UI_DEMO.md); D17 and D18 still need the team's approval |
 | 14 evaluation | Finished on 15 December 2026, [results, failures and limits](../evaluation/EVALUATION.md#results); no person has checked the AI review yet |
-| 15 | Ready to start |
+| 15 integration | Tested and fixed on 15 December 2026, [results and limitations](../testing/INTEGRATION.md). Still open: reviews on GitHub |
 | 16 and 17 | Not started |
 
 ## 5. What to do, in order
@@ -60,13 +60,13 @@ python -m src.graph.workflow "How much is Law per semester?"
 1. **Task 12:** done. Repeat the check after any change to routing or review: `python -m scripts.check_human_review`.
 2. **Task 13:** React app with a FastAPI layer (D17, architecture section 9). Build the graph once (`get_graph()`), use a new `thread_id` per question, and add the reviewer controls that call `resume()` and the applicant reply that calls `answer_clarification()`.
 3. **Task 14:** the held-out set (`data/evaluation/held_out.json`, 27 cases, now 22), `scripts/evaluate.py` and [EVALUATION.md](../evaluation/EVALUATION.md) exist (Mohamed). The final run is done (Ahmed, 15 December 2026). Left for a person: check the AI review (`ai_review.csv`), at least for the held-out cases, and fill the manual columns. The report uses only the final run's numbers.
-4. **Task 15:** the five cases that failed in Task 14 are fixed; start with the weak answers listed under [After the fixes](../evaluation/EVALUATION.md#after-the-fixes-15-december-2026). Write new held-out questions before measuring quality again. Then Tasks 16 and 17: report and final check.
+4. **Task 15:** after you pull it, rebuild the search index (`python -m src.retrieval.store --build`); an older index is refused. Left: each member reviews a teammate's pull request on GitHub. Write new held-out questions before measuring quality again. Then Tasks 16 and 17: report and final check.
 
 ## 6. Known problems
 
 - On 27 new questions, the local model chose the right route in 23 and gave one wrong fee and one wrong statement. Those failures are fixed, but quality on new questions has not been measured again. Gemini was not run on them.
 - "What are my chances of getting in?" can still be answered instead of going to staff.
-- International Transport answers can give the Alamein price without naming the branch.
+- International Transport fee questions with a score can go to staff after two retries, although the documents cover them.
 - The evaluator sometimes rejects a correct answer, which sends it to human review, and sometimes passes a wrong one.
 - The tuition column is checked only when the category is stated or worked out from the score (`src/nodes/tuition.py`).
 - If the model cites nothing, every retrieved chunk counts as a source, which can send a good answer to review.

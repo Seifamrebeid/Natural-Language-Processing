@@ -221,7 +221,7 @@ answer_clarification(thread_id: str, reply: str) -> GraphResult        # applica
 get_result(thread_id: str, viewer_role: UserRole) -> GraphResult      # read a thread, e.g. for a review list
 ```
 
-All four must use the same compiled graph, because the in-memory checkpointer lives inside it; by default they share `get_graph()`. They raise `ReviewError` (and leave a paused run paused) when the thread is not waiting for that step, the decision is refused, or a `thread_id` is reused. The `draft_answer` field is filled only when the viewer is a reviewer.
+All four must use the same compiled graph, because the in-memory checkpointer lives inside it; by default they share `get_graph()`. They raise `ReviewError` (and leave a paused run paused) when the thread is not waiting for that step, the decision is refused, or a `thread_id` is reused. Only a reviewer gets `draft_answer`, the reviewer's `note`, and the evaluation reason of a draft that was not sent.
 
 **`GraphInput`:** `question`, `thread_id` (a new one for every question, D16), `user_role`.
 
@@ -272,7 +272,7 @@ Every successful call returns a `GraphResult` (a list of them for `GET /api/revi
 | `401` | `/api/history` without a login, or a wrong username or password |
 | `409` | Registering a username that is taken |
 | `429` | Logging in after 5 wrong passwords in a row (locked for a minute) |
-| `404` | `GET /api/questions/{thread_id}` for an unknown thread |
+| `404` | Reading or replying to an unknown thread, for example after a restart |
 | `409` | A `ReviewError`: the thread is not waiting for this step, the decision is not allowed, or the reply is refused. `detail` holds the readable reason; the run stays paused |
 | `422` | The body does not fit the endpoint, for example an unknown `action` |
 

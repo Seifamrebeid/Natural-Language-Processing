@@ -206,14 +206,21 @@ def _invoke(graph, thread_id: str, graph_input, viewer_role: UserRole) -> GraphR
 
 
 def to_result(thread_id: str, state: GraphState, viewer_role: UserRole = UserRole.APPLICANT) -> GraphResult:
-    # Draft answers are for reviewers only (DOCS/security/CHECKLIST.md).
-    draft = state["draft_answer"] if viewer_role == UserRole.REVIEWER else ""
+    # Draft answers are for reviewers only (DOCS/security/CHECKLIST.md), and so is
+    # what would give them away: staff's notes and the reason a withheld draft got its score.
+    draft, evaluation, review = state["draft_answer"], state["evaluation"], state["review"]
+    if viewer_role != UserRole.REVIEWER:
+        if evaluation and state["final_answer"] != draft:
+            evaluation = {**evaluation, "reason": "The details are shown to staff only."}
+        if review["decision"]:
+            review = {**review, "decision": {k: v for k, v in review["decision"].items() if k != "note"}}
+        draft = ""
     return GraphResult(
         thread_id=thread_id, question=state["question"], status=state["status"], intent=state["intent"],
         complexity=state["complexity"], route=state["route"], answer=state["final_answer"],
         draft_answer=draft, sources=state["sources"], warnings=state["warnings"],
-        evaluation=state["evaluation"], retry_count=state["retry_count"],
-        refined_queries=state["refined_queries"], review=state["review"],
+        evaluation=evaluation, retry_count=state["retry_count"],
+        refined_queries=state["refined_queries"], review=review,
         history=state["history"], error=state["error"],
     )
 

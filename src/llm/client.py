@@ -86,10 +86,15 @@ def ask(llm: BaseChatModel, system: str, user: str) -> str:
 def ask_json(llm: BaseChatModel, system: str, user: str) -> dict:
     """Like ask(), but the reply must contain one JSON object."""
     text = ask(llm, system, user)
-    match = re.search(r"\{.*\}", text, flags=re.DOTALL)
-    if not match:
+    start = text.find("{")
+    if start < 0:
         raise LLMError(f"The model did not return JSON: {text[:200]}")
     try:
-        return json.loads(match.group(0))
+        reply, end = json.JSONDecoder().raw_decode(text, start)
     except json.JSONDecodeError as error:
         raise LLMError(f"The model returned invalid JSON: {text[:200]}") from error
+    # The local model sometimes adds an extra "}" after a good reply, which is harmless.
+    # A second object is not: it is unclear which of the two is meant.
+    if "{" in text[end:]:
+        raise LLMError(f"The model returned more than one JSON object: {text[:200]}")
+    return reply

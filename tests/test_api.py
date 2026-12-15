@@ -116,6 +116,28 @@ def test_reviewer_endpoints_refuse_everything_without_a_configured_key() -> None
 # --- Review flow -----------------------------------------------------------------
 
 
+def test_staff_notes_and_withheld_draft_details_never_reach_the_applicant() -> None:
+    client = client_for(ScriptedLLM(ADMISSIONS), fake_retriever([chunk(needs_confirmation=True)]))
+    thread_id = ask(client, "How much is Law?")["thread_id"]
+    staff_only = client.get("/api/reviews", headers=REVIEWER).json()[0]["evaluation"]["reason"]
+
+    def applicant_sees() -> dict:
+        return client.get(f"/api/questions/{thread_id}").json()
+
+    assert staff_only and applicant_sees()["evaluation"]["reason"] != staff_only
+    decided = client.post(f"/api/reviews/{thread_id}/decision", headers=REVIEWER,
+                          json={"action": "edit", "edited_answer": "Call 19838.", "note": "secret note"})
+    assert decided.json()["review"]["decision"]["note"] == "secret note"  # staff still see it
+    seen = applicant_sees()
+    assert seen["answer"] == "Call 19838." and seen["review"]["decision"]["action"] == "edit"
+    assert "secret note" not in str(seen) and seen["evaluation"]["reason"] != staff_only
+
+
+def test_the_applicant_still_sees_why_a_sent_answer_passed() -> None:
+    result = ask(client_for(ScriptedLLM(ADMISSIONS)), "How much is Law per semester?")
+    assert result["status"] == "answered" and "staff only" not in result["evaluation"]["reason"]
+
+
 def test_reviewer_sees_waiting_runs_with_draft_and_approves() -> None:
     client = client_for(ScriptedLLM(ADMISSIONS), fake_retriever([chunk(needs_confirmation=True)]))
     thread_id = ask(client, "How much is Law?")["thread_id"]

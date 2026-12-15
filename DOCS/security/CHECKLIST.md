@@ -22,7 +22,7 @@ Use this list when building and reviewing later tasks. It turns the rules under 
 - [x] The filter is applied inside the retrieval query, not only in the UI. (`retrieve` in `src/retrieval/store.py`)
 - [x] A document with a missing or unknown `audience` is rejected at ingestion, never treated as public. (`tests/test_loader.py`)
 - [x] Only the reviewer role can approve, edit, reject or ask for clarification. (`check_decision`, `tests/test_human_loop.py`)
-- [x] Draft answers are shown to reviewers only. (`to_result` in `src/graph/workflow.py`; the UI must use `get_result(..., "reviewer")` for reviewers)
+- [x] Draft answers, staff notes and the evaluation reason of an unsent draft are shown to reviewers only. (`to_result` in `src/graph/workflow.py`; the UI must use `get_result(..., "reviewer")` for reviewers)
 - [x] The API sets the role itself; a `user_role` or `reviewer_role` sent by the browser has no effect. (`src/api/app.py`, `tests/test_api.py`)
 - [x] Reviewer endpoints refuse a missing or wrong reviewer key, and refuse everything when no key is configured. The key is not in the frontend code or in the repository. (`tests/test_api.py`; the React app only sends the key the reviewer types and keeps it in memory, `app/src/api.ts`; `.env` is git-ignored)
 - [x] The API allows browser requests only from the React app's origin (CORS). (`API_ALLOWED_ORIGINS`, `tests/test_api.py`)
