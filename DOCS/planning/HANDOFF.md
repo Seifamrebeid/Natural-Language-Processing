@@ -53,14 +53,17 @@ python -m src.graph.workflow "How much is Law per semester?"
 | 13 interface | Finished on 15 December 2026, [demo results](../evaluation/UI_DEMO.md); D17 and D18 still need the team's approval |
 | 14 evaluation | Finished on 15 December 2026, [results, failures and limits](../evaluation/EVALUATION.md#results); no person has checked the AI review yet |
 | 15 integration | Tested and fixed on 15 December 2026, [results and limitations](../testing/INTEGRATION.md). Still open: reviews on GitHub |
-| 16 and 17 | Not started |
+| 16 report | [Report](../reports/final_report.pdf) and README written on 15 December 2026. Still open: each member checks their row in the contribution matrix and the section about their work |
+| 17 final review | Not started |
 
 ## 5. What to do, in order
 
 1. **Task 12:** done. Repeat the check after any change to routing or review: `python -m scripts.check_human_review`.
 2. **Task 13:** React app with a FastAPI layer (D17, architecture section 9). Build the graph once (`get_graph()`), use a new `thread_id` per question, and add the reviewer controls that call `resume()` and the applicant reply that calls `answer_clarification()`.
 3. **Task 14:** the held-out set (`data/evaluation/held_out.json`, 27 cases, now 22), `scripts/evaluate.py` and [EVALUATION.md](../evaluation/EVALUATION.md) exist (Mohamed). The final run is done (Ahmed, 15 December 2026). Left for a person: check the AI review (`ai_review.csv`), at least for the held-out cases, and fill the manual columns. The report uses only the final run's numbers.
-4. **Task 15:** after you pull it, rebuild the search index (`python -m src.retrieval.store --build`); an older index is refused. Left: each member reviews a teammate's pull request on GitHub. Write new held-out questions before measuring quality again. Then Tasks 16 and 17: report and final check.
+4. **Task 15:** after you pull it, rebuild the search index (`python -m src.retrieval.store --build`); an older index is refused. Left: each member reviews a teammate's pull request on GitHub. Write new held-out questions before measuring quality again.
+5. **Task 16:** every member reads the [report](../reports/final_report.pdf). To change it, edit `DOCS/reports/final_report.html` and [rebuild the PDF](../reports/README.md). If reviews are added on GitHub or more work is done, update tables 1 and 2.
+6. **Task 17:** final check and submission.
 
 ## 6. Known problems
 

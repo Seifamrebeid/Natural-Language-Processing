@@ -15,7 +15,7 @@ One pass through every workflow the assignment asks the interface to show. The q
 
 ## Steps
 
-Both columns are from 15 December 2026. "API" is the question sent to the running API. "Browser" is an automated run in Google Chrome: a script typed, clicked and checked the text on both pages, and an AI assistant looked at the screenshots. One run per question; no person has repeated it by hand yet.
+Both columns are from 15 December 2026. The browser run and its screenshots were repeated the same day on the final code of Task 15, and all steps passed again. "API" is the question sent to the running API. "Browser" is an automated run in Google Chrome: a script typed, clicked and checked the text on both pages, and an AI assistant looked at the screenshots. One run per question; no person has repeated it by hand yet.
 
 | # | Workflow | Question | What should appear | API | Browser |
 |---|---|---|---|---|---|

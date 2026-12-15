@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>AASTMT Admissions Assistant: Technical Report</title>
+<!-- Source of final_report.pdf. How to rebuild the PDF: DOCS/reports/README.md -->
+<style>
+@page { size: A4; margin: 22mm 20mm 20mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #555; } }
+@page :first { @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: #1c2430; max-width: 170mm; margin: 0 auto; }
+h1 { font-size: 18pt; line-height: 1.25; color: #16365f; margin: 12mm 0 4mm; }
+h1.page { break-before: page; margin-top: 0; }
+h2 { font-size: 13pt; color: #16365f; margin: 7mm 0 2mm; }
+h3 { font-size: 11pt; margin: 5mm 0 1mm; }
+h1, h2, h3 { break-after: avoid; }
+p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
+ul, ol { orphans: 2; widows: 2; margin: 0 0 3mm; padding-left: 6mm; } li { margin-bottom: 1mm; break-inside: avoid; }
+a { color: #1b569c; text-decoration: none; }
+code { font: 9pt Consolas, monospace; }
+pre { font: 8.5pt/1.45 Consolas, monospace; background: #f3f5f8; padding: 3mm 4mm; white-space: pre-wrap; break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9pt; line-height: 1.4; }
+th, td { text-align: left; vertical-align: top; padding: 1.5mm 2mm; border-bottom: 0.2mm solid #ccd3dc; }
+th { border-bottom: 0.4mm solid #16365f; color: #16365f; }
+table, tr { break-inside: avoid; } thead { display: table-header-group; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption, caption { font-size: 9pt; color: #454f5d; text-align: left; margin-top: 1.5mm; }
+caption { margin: 0 0 1.5mm; caption-side: top; break-after: avoid; }
+.crop { overflow: hidden; border: 0.2mm solid #b9c2ce; margin: 0 auto; }
+.crop img { display: block; max-width: none; }
+.title { height: 245mm; display: flex; flex-direction: column; }
+.title h1 { font-size: 27pt; margin: 46mm 0 3mm; }
+.title .sub { font-size: 14pt; color: #454f5d; margin-bottom: 18mm; }
+.title .foot { margin-top: auto; font-size: 9.5pt; color: #454f5d; }
+.toc { list-style: none; padding: 0; } .toc li { display: flex; margin: 0 0 1.6mm; } .toc li span { margin-left: auto; } .toc .l2 { padding-left: 6mm; font-size: 9.5pt; margin-bottom: 0.8mm; }
+@media screen { body { padding: 10mm; } }
+</style>
+</head>
+<body>
+<section class="title">
+<h1>AASTMT Admissions Assistant</h1>
+<p class="sub">An agentic RAG system with LangChain and LangGraph<br>Technical project report, December 2026</p>
+<table>
+<thead><tr><th>Team member</th><th>GitHub username</th></tr></thead>
+<tbody>
+<tr><td>Seif Ebeid</td><td><a href="https://github.com/Seifamrebeid">Seifamrebeid</a></td></tr>
+<tr><td>Mohamed Sherif</td><td><a href="https://github.com/sherifprojects">sherifprojects</a></td></tr>
+<tr><td>Abdullah Nagy</td><td><a href="https://github.com/Nagy2811">Nagy2811</a></td></tr>
+<tr><td>Ahmed Elmandouh</td><td><a href="https://github.com/ahmedelmandouh53-creator">ahmedelmandouh53-creator</a></td></tr>
+</tbody></table>
+<p>Repository: <a href="https://github.com/Seifamrebeid/Natural-Language-Processing">github.com/Seifamrebeid/Natural-Language-Processing</a></p>
+<p class="foot">This is a student project built on official AASTMT admission documents. It is not an official AASTMT service. Confirm any fee, date or rule with the Academy (19838, www.aast.edu).</p>
+</section>
+<h1 class="page">Summary</h1>
+<p>The AASTMT Admissions Assistant answers applicants' questions about programs, fees, discounts, payment, requirements and transfers. It searches 12 documents prepared from AASTMT's own material, writes an answer with sources, checks that answer, searches again if the evidence is weak, and passes the question to a staff member when the documents cannot or should not decide.</p>
+<ul>
+<li><b>What it does.</b> A LangGraph workflow sends each question to one of four routes, allows at most two retries, and pauses for staff or for the applicant. A web interface shows each of these steps.</li>
+<li><b>How well it works.</b> On 27 held-out questions, the final run chose the right route for 85% and gave 88% of the expected facts. An AI assistant judged 89% of the answers that used search faithful to the documents; no person has repeated that judgment. One answer gave a wrong fee.</li>
+<li><b>What we learned.</b> The hardest problem was a real number taken from the wrong row of a table. The model's own check did not notice it. We now look up fees in code and reject answers that do not match.</li>
+<li><b>Main limits.</b> The failures were fixed, but quality on new questions has not been measured since. Questions that wait for staff are lost when the server restarts.</li>
+</ul>
+<h2>Contents</h2>
+<ol class="toc">
+<li class="l1"><a href="#team">1. Team and contributions</a><span>3</span></li>
+<li class="l1"><a href="#problem">2. Problem and motivation</a><span>4</span></li>
+<li class="l1"><a href="#arch">3. Architecture and workflow</a><span>5</span></li>
+<li class="l2"><a href="#workflow">Workflow</a><span>6</span></li>
+<li class="l2"><a href="#state">State</a><span>7</span></li>
+<li class="l1"><a href="#kb">4. Knowledge base</a><span>8</span></li>
+<li class="l1"><a href="#challenges">5. Technical challenges and solutions</a><span>10</span></li>
+<li class="l1"><a href="#eval">6. Evaluation and case studies</a><span>11</span></li>
+<li class="l2"><a href="#results">Results</a><span>12</span></li>
+<li class="l2"><a href="#cases">Case studies in the interface</a><span>14</span></li>
+<li class="l1"><a href="#security">7. Security and privacy</a><span>18</span></li>
+<li class="l1"><a href="#limits">8. Limitations and future work</a><span>20</span></li>
+<li class="l1"><a href="#setup">Appendix A. Running the system</a><span>21</span></li>
+<li class="l1"><a href="#requirements">Appendix B. Where each course requirement is met</a><span>21</span></li>
+</ol>
+
+<h1 class="page" id="team">1. Team and contributions</h1>
+<p>The work was divided into tasks, each with its own branch and pull request. The matrix lists what each member's own commits contain. Where one member opened a pull request for another, the code counts for its author.</p>
+<table>
+<caption>Table 1. Contribution matrix</caption>
+<thead><tr><th style="width:24%">Member</th><th>Technical contributions</th><th style="width:15%">Tasks</th></tr></thead>
+<tbody>
+<tr><td><b>Seif Ebeid</b><br><a href="https://github.com/Seifamrebeid">Seifamrebeid</a></td><td>Repository, project plan and merging. Knowledge base: translated and organised documents, conflict notes. Dependencies and central configuration. Chunking, vector store and role-filtered search. Checks on fee rows and fee categories. Optional Gemini model. Answer formatting, dark theme and right-to-left support. First staff-review run in the interface.</td><td>1, 2, 4, 6, 7; fixes in 8 to 10, 12 to 14</td></tr>
+<tr><td><b>Mohamed Sherif</b><br><a href="https://github.com/sherifprojects">sherifprojects</a></td><td>System architecture, shared state and data formats, and the decision log. Human review: checkpoints, pause, resume and clarification. Held-out test set, metric definitions and the measuring script.</td><td>3, 12, 14</td></tr>
+<tr><td><b>Abdullah Nagy</b><br><a href="https://github.com/Nagy2811">Nagy2811</a></td><td>The first working LangGraph workflow: routing, answer generation, evaluator, query refinement and retry limit. Language-model client, prompts, input validation and the first sample questions.</td><td>8, 9, 10, 11</td></tr>
+<tr><td><b>Ahmed Elmandouh</b><br><a href="https://github.com/ahmedelmandouh53-creator">ahmedelmandouh53-creator</a></td><td>Folder structure, clean-install check and security checklist. Document loader. FastAPI service, React chat, staff page and accounts. Tuition lookup and passed-date warnings. Final evaluation run and fixes for its failures. Integration and security tests. Assembly of this report.</td><td>1, 4, 5, 13, 15, 16; end of 12 and 14</td></tr>
+</tbody></table>
+<table>
+<caption>Table 2. GitHub activity on <code>main</code> up to pull request #48, before this report</caption>
+<thead><tr><th>Member</th><th class="n">Commits</th><th class="n">Pull requests opened</th><th class="n">Pull requests merged</th></tr></thead>
+<tbody>
+<tr><td>Seif Ebeid</td><td class="n">44</td><td class="n">28</td><td class="n">34</td></tr>
+<tr><td>Ahmed Elmandouh</td><td class="n">26</td><td class="n">14</td><td class="n">9</td></tr>
+<tr><td>Mohamed Sherif</td><td class="n">6</td><td class="n">6</td><td class="n">5</td></tr>
+<tr><td>Abdullah Nagy</td><td class="n">2</td><td class="n">0</td><td class="n">0</td></tr>
+</tbody></table>
+<p>Commits are counted by author, without merge commits. "Co-authored-by" lines in commit messages are not counted. Abdullah's two commits hold the first version of four tasks and entered through pull request #21, which Seif opened. The number of commits does not measure the size or difficulty of the work, but it does show that the work was not evenly spread. None of the 48 pull requests had a review recorded on GitHub when this table was made.</p>
+<h2 id="ai">Use of AI assistance</h2>
+<p>The team used AI coding assistants, mainly Claude Code, throughout the project. They helped to translate and organise the documents, write code, tests and documentation, run the tests, and draft this report. Where this report says that an AI assistant checked or judged something, no person has repeated that check unless we say so.</p>
+
+<h1 id="problem">2. Problem and motivation</h1>
+<h2>The problem</h2>
+<p>Someone applying to the Arab Academy for Science, Technology and Maritime Transport (AASTMT) needs exact answers: what a program costs, which score is needed, when a deposit can be refunded. The answers are public, but they are spread over an Arabic fee brochure, an Arabic list of frequent questions and several web pages. These sources do not always agree. The price itself depends on the program, the branch, the applicant's nationality and the fee category, which in turn depends on the type of school certificate and the score.</p>
+<p>A wrong answer has a cost. An applicant who is told a fee that is several hundred dollars too low, or a deadline that has passed, can make a bad decision.</p>
+<h2>Target users</h2>
+<ul>
+<li><b>Applicants and their families</b>, in Egypt and abroad, who ask about programs, fees, discounts, payment, certificates and transfers.</li>
+<li><b>Admissions staff</b>, who should receive only the questions that need a person: complaints, exceptions, one person's eligibility, and questions the documents do not settle.</li>
+</ul>
+<p>The assistant is a student project. It is not an official AASTMT service, it makes no admission decisions, and it has no access to applicant records. It tells applicants to confirm with the Academy.</p>
+<h2 id="singlepass">Why single-pass RAG is not enough</h2>
+<p>A single-pass system searches once, puts the results in a prompt and returns whatever the model writes. Our own tests showed why that is too weak for this domain:</p>
+<table>
+<thead><tr><th style="width:27%">Weakness</th><th>Example from this project</th><th style="width:33%">What the agentic design adds</th></tr></thead>
+<tbody>
+<tr><td>Every question is treated as a search</td><td>"I want to complain about how the admissions office treated me" has no answer in any document.</td><td>A router with four paths: search, conversation, out of scope, staff</td></tr>
+<tr><td>One search may not find all the evidence</td><td>"I got 75%. How much is Engineering?" needs the score table and then the fee table.</td><td>Complexity is classified, and each document that is needed is searched</td></tr>
+<tr><td>A weak search goes unnoticed</td><td>"Can I get my money back?" does not use the words of the refund rules.</td><td>An evaluator, a rewritten query and a new search, at most twice</td></tr>
+<tr><td>Wrong numbers look right</td><td>In an early run the model gave 6485 USD for Dentistry, which is a real fee, but from another program's row. The right fee was 8260 USD.</td><td>Checks in code against the table row, the category and the branch</td></tr>
+<tr><td>It always answers</td><td>The sibling discount appears only in an older source that needs confirmation.</td><td>The run pauses, and a staff member decides before the applicant sees anything</td></tr>
+</tbody></table>
+<h2>How orchestration helps</h2>
+<p>LangGraph lets us write these decisions as an explicit graph with shared state. Each step does one job, conditional edges choose the next step, a counter stops the loop, and a checkpoint lets a run wait for a person and then continue. Every path can be tested and shown to the user.</p>
+<p>We did not build a single-pass version to compare against, so this section is an argument from observed failures and not a measured improvement.</p>
+
+<h1 id="arch">3. Architecture and workflow</h1>
+<p>The system has four layers. The browser pages talk to a small API, the API runs the LangGraph workflow, and the workflow uses the language model, the search index and checks written in code.</p>
+<figure><svg viewBox="0 0 900 235" role="img" aria-label="System layers from the browser to the model and the search index" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5565"/></marker></defs><rect x="10" y="10" width="190" height="78" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="105.0" y="32" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="600">Applicant chat</text><text x="105.0" y="51" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">React, /</text><text x="105.0" y="66" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">no key needed</text><rect x="10" y="120" width="190" height="78" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="105.0" y="142" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="600">Staff page</text><text x="105.0" y="161" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">React, /staff</text><text x="105.0" y="176" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">needs the staff key</text><rect x="265" y="65" width="180" height="78" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="355.0" y="87" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="600">API</text><text x="355.0" y="106" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">FastAPI</text><text x="355.0" y="121" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">sets the role</text><rect x="510" y="65" width="180" height="78" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="600.0" y="87" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="600">Workflow</text><text x="600.0" y="106" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">LangGraph</text><text x="600.0" y="121" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">checkpoints in memory</text><rect x="740" y="5" width="150" height="60" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="815.0" y="27" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="600">Language model</text><text x="815.0" y="46" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">qwen3:8b or Gemini</text><rect x="740" y="75" width="150" height="60" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="815.0" y="97" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="600">Search index</text><text x="815.0" y="116" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">Chroma, 105 chunks</text><rect x="740" y="145" width="150" height="60" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="815.0" y="167" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="600">Checks in code</text><text x="815.0" y="186" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">fees, dates, safety</text><rect x="265" y="170" width="180" height="55" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="355.0" y="192" font-size="13.5" text-anchor="middle" fill="#1c2430" font-weight="600">Accounts file</text><text x="355.0" y="211" font-size="11.5" text-anchor="middle" fill="#454f5d" font-weight="normal">SQLite, optional</text><path d="M200 49 L232 49 L232 95 L264 95" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M200 159 L232 159 L232 113 L264 113" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M445 104 L509 104" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M690 90 L715 90 L715 35 L739 35" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M690 104 L739 104" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M690 118 L715 118 L715 175 L739 175" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M355 143 L355 169" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/></svg><figcaption>Figure 1. System layers.</figcaption></figure>
+<table>
+<caption>Table 3. Main components</caption>
+<thead><tr><th style="width:22%">Part</th><th style="width:30%">Technology</th><th>Folder</th></tr></thead>
+<tbody>
+<tr><td>Loading and chunking</td><td>Python, LangChain documents</td><td><code>src/ingestion/</code></td></tr>
+<tr><td>Search</td><td>Chroma, <code>nomic-embed-text</code></td><td><code>src/retrieval/</code></td></tr>
+<tr><td>Language model</td><td><code>qwen3:8b</code> through Ollama; Gemini is optional</td><td><code>src/llm/</code>, <code>src/prompts/</code></td></tr>
+<tr><td>Workflow</td><td>LangGraph</td><td><code>src/graph/</code>, <code>src/nodes/</code>, <code>src/edges/</code>, <code>src/human_loop/</code></td></tr>
+<tr><td>Shared data formats</td><td>Python typed dictionaries</td><td><code>src/schemas.py</code></td></tr>
+<tr><td>Interface</td><td>FastAPI; React with TypeScript</td><td><code>src/api/</code>, <code>app/</code></td></tr>
+</tbody></table>
+
+<h2 id="workflow">Workflow</h2>
+<figure><svg viewBox="0 0 900 745" role="img" aria-label="Workflow graph with nodes, conditional edges, retry loop and two interrupt points" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5565"/></marker></defs><rect x="265.0" y="9.0" width="170" height="32" rx="16.0" fill="#ffffff" stroke="#16365f" stroke-width="1.4"/><text x="350" y="29.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">Applicant question</text><rect x="275.0" y="70.0" width="150" height="36" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="350" y="92.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">validate_input</text><rect x="275.0" y="148.0" width="150" height="40" rx="5" fill="#dfebfa" stroke="#2a66b0" stroke-width="1.4"/><text x="350" y="172.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">classify</text><rect x="5.0" y="265.0" width="150" height="40" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="80" y="289.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">out_of_scope_reply</text><rect x="180.0" y="265.0" width="110" height="40" rx="5" fill="#dfebfa" stroke="#2a66b0" stroke-width="1.4"/><text x="235" y="289.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">converse</text><rect x="355.0" y="265.0" width="130" height="40" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="420" y="289.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">retrieve</text><rect x="355.0" y="365.0" width="130" height="40" rx="5" fill="#dfebfa" stroke="#2a66b0" stroke-width="1.4"/><text x="420" y="389.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">generate</text><rect x="355.0" y="465.0" width="130" height="40" rx="5" fill="#dfebfa" stroke="#2a66b0" stroke-width="1.4"/><text x="420" y="489.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">evaluate</text><rect x="520.0" y="365.0" width="130" height="40" rx="5" fill="#dfebfa" stroke="#2a66b0" stroke-width="1.4"/><text x="585" y="389.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">refine_query</text><rect x="715.0" y="265.0" width="150" height="40" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="790" y="289.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">human_review</text><rect x="715.0" y="367.0" width="150" height="46" rx="5" fill="#fdeecb" stroke="#b87400" stroke-width="2.4"/><text x="790" y="388" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">review_decision</text><text x="790" y="403" font-size="11" text-anchor="middle" fill="#5a4300" font-weight="normal">interrupt: staff</text><rect x="710.0" y="487.0" width="160" height="46" rx="5" fill="#fdeecb" stroke="#b87400" stroke-width="2.4"/><text x="790" y="508" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">await_clarification</text><text x="790" y="523" font-size="11" text-anchor="middle" fill="#5a4300" font-weight="normal">interrupt: applicant</text><rect x="355.0" y="620.0" width="130" height="40" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="420" y="644.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">finalize</text><rect x="395.0" y="694.0" width="170" height="32" rx="16.0" fill="#ffffff" stroke="#16365f" stroke-width="1.4"/><text x="480" y="714.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600">Result to the interface</text><path d="M350 41 L350 69" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M350 106 L350 147" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="358" y="131" font-size="11" text-anchor="start" fill="#454f5d" font-weight="normal">valid</text><path d="M275 88 L60 88 L60 264" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="165" y="82" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">empty, too long or an attack</text><path d="M275 160 L100 160 L100 264" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="180" y="154" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">out of scope</text><path d="M305 188 L305 225 L235 225 L235 264" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="268" y="219" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">conversation</text><path d="M395 188 L395 225 L420 225 L420 264" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="427" y="247" font-size="11" text-anchor="start" fill="#454f5d" font-weight="normal">admissions question</text><path d="M425 175 L790 175 L790 264" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="610" y="169" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">complaint, exception, one person's case</text><path d="M420 305 L420 364" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="412" y="338" font-size="11" text-anchor="end" fill="#454f5d" font-weight="normal">found</text><path d="M420 405 L420 464" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M420 505 L420 619" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="412" y="565" font-size="11" text-anchor="end" fill="#454f5d" font-weight="normal">passed</text><path d="M485 477 L585 477 L585 406" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="592" y="440" font-size="11" text-anchor="start" fill="#454f5d" font-weight="normal">failed, retries left</text><text x="592" y="453" font-size="11" text-anchor="start" fill="#454f5d" font-weight="normal">retry_count + 1</text><path d="M585 364 L585 292 L486 292" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="535" y="308" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">new search</text><path d="M470 305 L470 345 L545 345 L545 364" fill="none" stroke="#4a5565" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/><text x="508" y="338" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">nothing found</text><path d="M485 272 L714 272" fill="none" stroke="#4a5565" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/><text x="607" y="266" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">nothing found, no retries left</text><path d="M485 495 L690 495 L690 297 L714 297" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="590" y="511" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">failed, no retries left, or</text><text x="590" y="524" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">a source needs confirmation</text><path d="M790 305 L790 366" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M790 413 L790 486" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="797" y="452" font-size="11" text-anchor="start" fill="#454f5d" font-weight="normal">clarify</text><path d="M715 392 L703 392 L703 640 L486 640" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="594" y="633" font-size="11" text-anchor="middle" fill="#454f5d" font-weight="normal">approve, edit or reject</text><path d="M870 510 L890 510 L890 152 L426 152" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><text x="885" y="245" font-size="11" text-anchor="end" fill="#454f5d" font-weight="normal">reply</text><path d="M235 305 L235 632 L354 632" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M80 305 L80 648 L354 648" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><path d="M440 660 L440 677 L480 677 L480 693" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><g><rect x="18.0" y="711.0" width="44" height="22" rx="5" fill="#f1f3f6" stroke="#7b8796" stroke-width="1.2"/><text x="40" y="726.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600"></text><text x="68" y="727" font-size="11" text-anchor="start" fill="#1c2430" font-weight="normal">code</text><rect x="108.0" y="711.0" width="44" height="22" rx="5" fill="#dfebfa" stroke="#2a66b0" stroke-width="1.4"/><text x="130" y="726.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600"></text><text x="158" y="727" font-size="11" text-anchor="start" fill="#1c2430" font-weight="normal">calls the language model</text><rect x="303.0" y="711.0" width="30" height="22" rx="5" fill="#fdeecb" stroke="#b87400" stroke-width="2.4"/><text x="318" y="726.5" font-size="13" text-anchor="middle" fill="#1c2430" font-weight="600"></text><text x="338" y="727" font-size="11" text-anchor="start" fill="#1c2430" font-weight="normal">pauses</text></g></svg><figcaption>Figure 2. The LangGraph workflow. Arrows with a condition are conditional edges. Dashed arrows are used when a search finds nothing.</figcaption></figure>
+<h3>Routing</h3>
+<p>Code first refuses empty, very long and clearly hostile input. The model then classifies the question by intent, complexity and the documents it expects to need. The route follows from the intent in code, so the model cannot invent a path.</p>
+<table>
+<caption>Table 4. Routes</caption>
+<thead><tr><th style="width:19%">Route</th><th style="width:17%">Data source</th><th>Used for</th><th style="width:34%">Example</th></tr></thead>
+<tbody>
+<tr><td>Search</td><td>Knowledge base</td><td>Programs, fees, discounts, rules</td><td>What is the application fee?</td></tr>
+<tr><td>Conversation</td><td>None</td><td>Greetings, thanks, "what can you do?"</td><td>Hi! What can you help me with?</td></tr>
+<tr><td>Out of scope</td><td>None</td><td>Anything not about admissions</td><td>Can you write my physics homework?</td></tr>
+<tr><td>Human review</td><td>A person</td><td>Complaints, exceptions, one person's eligibility, cases the documents refer to an office</td><td>I missed the payment deadline. Can you make an exception for me?</td></tr>
+</tbody></table>
+<p>Complexity changes the search. For a question that needs several facts, each expected document is also searched separately, so one document cannot crowd out the other.</p>
+<h3>Search, evaluation and retry</h3>
+<ol>
+<li><b>Retrieve</b> finds the chunks, filtered by the user's role. If nothing is close enough, the answer step is skipped.</li>
+<li><b>Generate</b> writes an answer from the numbered chunks only and cites them.</li>
+<li><b>Evaluate</b> asks the model for a score from 0 to 1 and whether every fact is supported. An answer passes with a score of at least 0.7 and all facts supported. Code checks on fees and categories can overrule a pass.</li>
+<li><b>Refine</b> rewrites the search query, using the evaluator's reason, and searches again. The applicant's question itself is never changed, so the answer is always judged against what was asked.</li>
+</ol>
+<p>The counter allows two refinements, which means at most three searches. After that the question goes to staff instead of returning a weak answer.</p>
+<h3 id="hitl">Human review</h3>
+<p>The graph pauses at two points, shown in yellow in Figure 2. LangGraph's <code>interrupt()</code> stops the run, and the checkpointer keeps its state under the question's identifier until somebody continues it.</p>
+<ul>
+<li><b>Staff decide.</b> They can approve the draft, edit it, reject the question with a standard referral, or ask the applicant something. Approval is offered only when there is a draft.</li>
+<li><b>The applicant replies.</b> The reply is checked like a new question and added to the original one. The run then starts again from classification.</li>
+</ul>
+<p>An answer that passes the evaluator still goes to staff if it depends on a section marked "needs confirmation". Staff then see the draft, and the applicant does not.</p>
+
+<h2 id="state">State</h2>
+<figure><svg viewBox="0 0 900 432" role="img" aria-label="State schema: GraphState and the four records it holds" font-family="Segoe UI, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4a5565"/></marker></defs><rect x="10" y="10" width="390" height="412" rx="4" fill="#fff" stroke="#7b8796" stroke-width="1.2"/><path d="M10 36V14a4 4 0 0 1 4-4h382a4 4 0 0 1 4 4v22z" fill="#16365f"/><text x="20" y="28" font-size="13" text-anchor="start" fill="#fff" font-weight="600">GraphState</text><rect x="11" y="40" width="388" height="18" fill="#e6ecf4"/><text x="20" y="54" font-size="11" text-anchor="start" fill="#16365f" font-weight="600">Input</text><text x="20" y="72" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">question</text><text x="390" y="72" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">text, never overwritten</text><text x="20" y="90" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">user_role</text><text x="390" y="90" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">applicant or reviewer</text><rect x="11" y="94" width="388" height="18" fill="#e6ecf4"/><text x="20" y="108" font-size="11" text-anchor="start" fill="#16365f" font-weight="600">Classification</text><text x="20" y="126" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">intent, complexity</text><text x="390" y="126" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">fixed values</text><text x="20" y="144" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">data_source, route</text><text x="390" y="144" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">fixed values</text><text x="20" y="162" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">doc_hints</text><text x="390" y="162" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">list of document ids</text><rect x="11" y="166" width="388" height="18" fill="#e6ecf4"/><text x="20" y="180" font-size="11" text-anchor="start" fill="#16365f" font-weight="600">Search and answer</text><text x="20" y="198" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">search_query</text><text x="390" y="198" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">text, rewritten on a retry</text><text x="20" y="216" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">documents</text><text x="390" y="216" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">list of RetrievedChunk</text><text x="20" y="234" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">draft_answer, final_answer</text><text x="390" y="234" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">text</text><text x="20" y="252" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">sources, warnings</text><text x="390" y="252" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">lists</text><rect x="11" y="256" width="388" height="18" fill="#e6ecf4"/><text x="20" y="270" font-size="11" text-anchor="start" fill="#16365f" font-weight="600">Quality loop</text><text x="20" y="288" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">evaluation</text><text x="390" y="288" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">Evaluation</text><text x="20" y="306" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">retry_count</text><text x="390" y="306" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">number, the only loop limit</text><text x="20" y="324" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">refined_queries</text><text x="390" y="324" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">list, append only</text><rect x="11" y="328" width="388" height="18" fill="#e6ecf4"/><text x="20" y="342" font-size="11" text-anchor="start" fill="#16365f" font-weight="600">Review and status</text><text x="20" y="360" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">review</text><text x="390" y="360" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">ReviewState</text><text x="20" y="378" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">status, error</text><text x="390" y="378" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">fixed values, text</text><rect x="11" y="382" width="388" height="18" fill="#e6ecf4"/><text x="20" y="396" font-size="11" text-anchor="start" fill="#16365f" font-weight="600">Trace</text><text x="20" y="414" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">history</text><text x="390" y="414" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">list of Step, append only</text><rect x="500" y="10" width="390" height="88" rx="4" fill="#fff" stroke="#7b8796" stroke-width="1.2"/><path d="M500 36V14a4 4 0 0 1 4-4h382a4 4 0 0 1 4 4v22z" fill="#16365f"/><text x="510" y="28" font-size="13" text-anchor="start" fill="#fff" font-weight="600">RetrievedChunk</text><text x="510" y="54" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">text</text><text x="880" y="54" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">text</text><text x="510" y="72" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">metadata</text><text x="880" y="72" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">document, section, pages, audience</text><text x="510" y="90" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">score</text><text x="880" y="90" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">similarity</text><path d="M400 212 L440.0 212 L440.0 23 L499 23" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><rect x="500" y="120" width="390" height="88" rx="4" fill="#fff" stroke="#7b8796" stroke-width="1.2"/><path d="M500 146V124a4 4 0 0 1 4-4h382a4 4 0 0 1 4 4v22z" fill="#16365f"/><text x="510" y="138" font-size="13" text-anchor="start" fill="#fff" font-weight="600">Evaluation</text><text x="510" y="164" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">score</text><text x="880" y="164" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">0 to 1</text><text x="510" y="182" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">retrieval_relevant, grounded, passed</text><text x="880" y="182" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">yes or no</text><text x="510" y="200" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">reason</text><text x="880" y="200" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">text, guides the new search</text><path d="M400 284 L450.0 284 L450.0 133 L499 133" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><rect x="500" y="230" width="390" height="88" rx="4" fill="#fff" stroke="#7b8796" stroke-width="1.2"/><path d="M500 256V234a4 4 0 0 1 4-4h382a4 4 0 0 1 4 4v22z" fill="#16365f"/><text x="510" y="248" font-size="13" text-anchor="start" fill="#fff" font-weight="600">ReviewState</text><text x="510" y="274" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">status, reason</text><text x="880" y="274" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">fixed values</text><text x="510" y="292" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">allowed_actions</text><text x="880" y="292" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">list</text><text x="510" y="310" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">decision</text><text x="880" y="310" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">action, text, staff note</text><path d="M400 356 L460.0 356 L460.0 243 L499 243" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/><rect x="500" y="340" width="390" height="70" rx="4" fill="#fff" stroke="#7b8796" stroke-width="1.2"/><path d="M500 366V344a4 4 0 0 1 4-4h382a4 4 0 0 1 4 4v22z" fill="#16365f"/><text x="510" y="358" font-size="13" text-anchor="start" fill="#fff" font-weight="600">Step</text><text x="510" y="384" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">node, summary</text><text x="880" y="384" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">name, text</text><text x="510" y="402" font-size="12" text-anchor="start" fill="#1c2430" font-weight="normal">duration_ms</text><text x="880" y="402" font-size="11.5" text-anchor="end" fill="#454f5d" font-weight="normal">number</text><path d="M400 410 L467.5 410 L467.5 353 L499 353" fill="none" stroke="#4a5565" stroke-width="1.4" marker-end="url(#a)"/></svg><figcaption>Figure 3. State schema. Each node reads the state and returns only the fields it changes.</figcaption></figure>
+<p>The two lists marked "append only" record every rewritten query and every step with its time. The interface shows them as the self-correction and route-trace tabs.</p>
+
+<h2>Design rationale</h2>
+<table>
+<caption>Table 5. Main decisions. The full log has 18 entries in <code>DOCS/architecture/DECISIONS.md</code>.</caption>
+<thead><tr><th style="width:25%">Decision</th><th>Why</th><th style="width:33%">Cost</th></tr></thead>
+<tbody>
+<tr><td>A fixed graph, not a free agent</td><td>Every path can be tested and shown to the user</td><td>Less flexible; new behaviour needs new code</td></tr>
+<tr><td>Human review is its own route</td><td>Complaints and exceptions should not be answered from documents at all</td><td>One more branch to test</td></tr>
+<tr><td>One evaluator after the answer</td><td>One model call judges both the search and the answer, which keeps a laptop fast enough</td><td>An answer is written even when the chunks are off topic</td></tr>
+<tr><td>Chunks follow sections and repeat table headers</td><td>A fee cut off from its column name becomes a wrong answer</td><td>Our own splitting code</td></tr>
+<tr><td>A local model by default</td><td>No key or payment, and questions stay on the computer</td><td>Slower and weaker than a hosted model</td></tr>
+<tr><td>React and an API, not Streamlit</td><td>Full control over how routes, retries and review look; applicants and staff have separate pages</td><td>A second language and more dependencies</td></tr>
+<tr><td>Checkpoints in memory</td><td>No setup</td><td>A restart loses the questions that wait for staff</td></tr>
+</tbody></table>
+
+<h1 id="kb">4. Knowledge base</h1>
+<h2>Sources</h2>
+<table>
+<caption>Table 6. Original documents</caption>
+<thead><tr><th style="width:30%">Document</th><th style="width:13%">Pages</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>Fee brochure 2026-2027 (Arabic)</td><td>8</td><td>Fees, deadlines, score bands, dual degrees. Wins when sources disagree.</td></tr>
+<tr><td>Admission fair questions (Arabic)</td><td>10</td><td>Admission rules, certificates, transfers. Its minimum scores date from 2023-2024.</td></tr>
+<tr><td>Additional details (English)</td><td>9</td><td>Study lengths, Aswan branch, campuses. An unofficial summary compiled in December 2026 from AASTMT pages.</td></tr>
+</tbody></table>
+<p>From these the team made 13 English Markdown files. Twelve are for applicants. One lists the cases that staff must decide, and is internal. Each file states its title, version, sources, audience and language, and its sections cite the pages of the original.</p>
+<h2>Preparation</h2>
+<ol>
+<li><b>Loading.</b> Each section becomes one document with its metadata. A file with missing or invalid metadata stops the process; it is never skipped in silence.</li>
+<li><b>Chunking.</b> A section stays whole if it fits 1000 characters. Longer tables are split between rows, and each piece repeats the heading and the column names. The 101 sections become 105 chunks.</li>
+<li><b>Indexing.</b> Each chunk is stored with its section path and version in front, so a fee carries its academic year into the search.</li>
+</ol>
+<h2>Data challenges</h2>
+<h3>Translation</h3>
+<p>The originals are in Arabic, and the system works in English. An AI assistant translated and organised the content. It was then checked against the originals with AI assistance, without a separate line-by-line check by a person. In Task 15 a script compared 227 numbers with the text of the cited PDF. It did not find 13 of them: 11 are years or the Academy's phone number, and 2 are the 300 USD application fee, which is visible on page 5 of the brochure but missing from the PDF's text. The Arabic originals remain the authority.</p>
+<h3>Conflicting sources</h3>
+<p>The fee brochure and the older list of questions disagreed on 17 topics. We kept the brochure's version and recorded what was removed. Examples:</p>
+<table>
+<thead><tr><th>Topic</th><th>Older document (removed)</th><th>Brochure 2026-2027 (used)</th></tr></thead>
+<tbody>
+<tr><td>Application fee</td><td>200 USD or 1800 EGP</td><td>300 USD</td></tr>
+<tr><td>Yearly tuition increase</td><td>100 USD</td><td>150 USD</td></tr>
+<tr><td>Last day for a full deposit refund</td><td>15 August</td><td>13 August 2026</td></tr>
+</tbody></table>
+<h3>Outdated and unconfirmed facts</h3>
+<p>Some facts exist only in an old or unofficial source. We kept them but marked them. Minimum scores are labelled as 2023-2024 figures. The brochure's deadlines have passed, so an answer that gives one adds a warning. A section marked "needs confirmation" sends the answer to staff. Open questions include:</p>
+<ul>
+<li>the currency of the Aswan fees: the source says Egyptian pounds, but the amounts look like US dollars;</li>
+<li>whether Engineering takes four or five years;</li>
+<li>which tuition applies to Management at El Alamein: the brochure gives a separate price only for two dual degrees.</li>
+</ul>
+<p>One gap was closed by a team decision. The brochure gives an El Alamein price for Engineering only with a dual degree. Seif decided to present it as the general price there. AASTMT has not confirmed this.</p>
+<h3>Permission to publish</h3>
+<p>The repository is public. Seif confirmed that the team may publish the admission questions and their translation. The project notes record no separate permission for the other two files, so this should be settled before the repository is used beyond the course.</p>
+
+<h1 id="challenges">5. Technical challenges and solutions</h1>
+<h2>Right number, wrong row</h2>
+<p><b>Problem.</b> This was the most serious one. In the first run with the real model on 14 December, three answers with wrong fees reached the applicant. The model took real numbers from the wrong row, column or category. The evaluator passed them, because the numbers did appear in the documents.</p>
+<p><b>Solution.</b> We stopped asking the model to read tables on its own:</p>
+<ul>
+<li>Each table row is written into the prompt with its column name beside every value.</li>
+<li>Code works out the fee category from the score and looks up the tuition for it. The model gets the result and only has to explain it.</li>
+<li>Code rejects an answer with a fee from another program, the wrong category, the wrong country group, or the wrong branch.</li>
+</ul>
+<p>In the final run, one fee among the 55 test cases was still wrong (<a href="#failures">section 6</a>). It was fixed afterwards.</p>
+<h2>Number tables are hard to find by meaning</h2>
+<p><b>Problem.</b> Embeddings compare meaning, and a table of numbers has little. For "How much is Law per semester?", the tuition table ranked seventh, below the text about extra fees.</p>
+<p><b>Solution.</b> A fee question that names a program always gets the table with that program's row. A question with a score always gets the score tables. When one piece of a split table is found, its other pieces are added.</p>
+<h2>A retry can lose good evidence</h2>
+<p><b>Problem.</b> In one test case the first search found the score table, and the second search did not. The code could no longer work out the category, the model guessed, and the fee was wrong.</p>
+<p><b>Solution.</b> A retry now keeps the fee and category tables that were already used.</p>
+<h2>The model judges its own answers</h2>
+<p><b>Problem.</b> The evaluator is the same small model that writes the answer. It marked all 35 measured answers as supported, including the one with the wrong fee. A fault test found a second hole: if the model writes <code>"grounded": "false"</code> as text, Python counted it as true.</p>
+<p><b>Solution.</b> Only a clear yes passes, code checks overrule the model on fees, and answers from unconfirmed sections go to a person. For the measurements we added a separate review (<a href="#faithful">section 6</a>).</p>
+<h2>Unconfirmed facts without a citation</h2>
+<p><b>Problem.</b> The model answered with the 30% sibling discount from an unconfirmed section but cited a different section, so the answer skipped human review.</p>
+<p><b>Solution.</b> If an answer holds a percentage or fee that is only in an unconfirmed section, that section is added to its sources, and the answer goes to staff.</p>
+<h2>Pausing and continuing safely</h2>
+<ul>
+<li><b>Saving the reason for the pause.</b> LangGraph saves a node's changes only when the node ends. If the node that marks a question as pending also paused, the staff page could not show why it stopped. We split this into two nodes.</li>
+<li><b>Two staff members at once.</b> In a test with simultaneous decisions, both were told that their answer had been sent. Now the first decision wins, and the other person is told.</li>
+<li><b>A restart while a question waits.</b> The chat kept promising a reply that could not come. Now it marks the question as expired and asks for it again.</li>
+</ul>
+<h2>An index that is older than the documents</h2>
+<p><b>Problem.</b> After a fee was corrected in the files, the assistant kept giving the old fee until somebody rebuilt the index, without any warning.</p>
+<p><b>Solution.</b> The index stores a fingerprint of the files and settings it was built from. A search with an outdated index is refused, with a message that says how to rebuild it.</p>
+<h2>Unreliable output from a small model</h2>
+<p><b>Problem.</b> In a full test run, the local model added one closing brace too many after a valid reply, and a correct answer was thrown away. We then simulated other faults. An empty reply reached the applicant as an empty answer, and a score written in words crashed the run.</p>
+<p><b>Solution.</b> Every model reply is checked before it is used. Harmless extra text is ignored. Anything unclear ends in a readable error and is never guessed.</p>
+
+<h1 id="eval">6. Evaluation and case studies</h1>
+<h2>Method</h2>
+<p>The test set has 55 invented questions. Each states the expected route, the documents that hold the evidence, the facts the answer must contain, and whether staff should decide.</p>
+<ul>
+<li><b>Development questions (28)</b> were used while building the system, so their scores are too optimistic.</li>
+<li><b>Held-out questions (27)</b> were first run in the final measurement. The text of 17 of them had been shown to the AI assistant while it wrote one lookup, although none had been run. The other 10 were unseen.</li>
+</ul>
+<p>The code was frozen, all 55 questions were run once, and the results were saved before anything was fixed. The run used <code>qwen3:8b</code> and <code>nomic-embed-text</code> on a laptop with an Intel Core i7-13650HX, 24 GB of memory and an NVIDIA RTX 5050 with 8 GB.</p>
+<table>
+<caption>Table 7. What the quality metrics mean</caption>
+<tbody>
+<tr><td style="width:34%"><b>Expected document found</b></td><td>At least one document with the evidence is among the retrieved chunks.</td></tr>
+<tr><td><b>Context precision</b></td><td>Share of retrieved chunks that come from an expected document.</td></tr>
+<tr><td><b>Expected facts found</b></td><td>Share of the required numbers or words that appear in the answer.</td></tr>
+<tr><td><b>Supported (own evaluator)</b></td><td>The system's own model says every fact is in the documents. This is self-judgment.</td></tr>
+<tr><td><b>Relevant, faithful (AI review)</b></td><td>An AI assistant compared each answer with the knowledge base. <b>No person has repeated this review.</b></td></tr>
+</tbody></table>
+<h2 id="results">Results</h2>
+<table>
+<caption>Table 8. Final run, 15 December 2026. The number of measured cases is in brackets.</caption>
+<thead><tr><th>Metric</th><th class="n">Development</th><th class="n">Held-out</th><th class="n">All</th></tr></thead>
+<tbody>
+<tr><td>Correct route</td><td class="n">100% (28)</td><td class="n"><b>85% (27)</b></td><td class="n">93% (55)</td></tr>
+<tr><td>Correct decision to involve staff</td><td class="n">100% (28)</td><td class="n"><b>93% (27)</b></td><td class="n">96% (55)</td></tr>
+<tr><td>Correct complexity</td><td class="n">82% (28)</td><td class="n"><b>70% (27)</b></td><td class="n">76% (55)</td></tr>
+<tr><td>Retrieval: expected document found</td><td class="n">100% (21)</td><td class="n"><b>94% (17)</b></td><td class="n">97% (38)</td></tr>
+<tr><td>Retrieval: context precision</td><td class="n">56% (21)</td><td class="n"><b>53% (16)</b></td><td class="n">55% (37)</td></tr>
+<tr><td>Retrieval: relevant (AI review)</td><td class="n">100% (21)</td><td class="n"><b>79% (19)</b></td><td class="n">90% (40)</td></tr>
+<tr><td>Expected facts found</td><td class="n">100% (21)</td><td class="n"><b>88% (17)</b></td><td class="n">95% (38)</td></tr>
+<tr><td>Groundedness (own evaluator)</td><td class="n">100% (19)</td><td class="n"><b>100% (16)</b></td><td class="n">100% (35)</td></tr>
+<tr><td>Faithfulness (AI review)</td><td class="n">100% (21)</td><td class="n"><b>89% (19)</b></td><td class="n">95% (40)</td></tr>
+<tr><td>Questions with a retry</td><td class="n">0% (21)</td><td class="n"><b>16% (19)</b></td><td class="n">8% (40)</td></tr>
+<tr><td>Paused runs resumed and finished</td><td class="n">100% (5)</td><td class="n"><b>100% (4)</b></td><td class="n">100% (9)</td></tr>
+</tbody></table>
+<p><b>The held-out column is the one that matters.</b> New questions did clearly worse than known ones. On the 10 unseen questions, the route was right for 7.</p>
+<table id="latency">
+<caption>Table 9. Time from question to answer or pause, in seconds, by expected route</caption>
+<thead><tr><th>Route</th><th class="n">Cases</th><th class="n">Mean</th><th class="n">Median</th><th class="n">95th percentile</th><th class="n">Longest</th></tr></thead>
+<tbody>
+<tr><td>Search</td><td class="n">40</td><td class="n">9.10</td><td class="n">9.20</td><td class="n">17.39</td><td class="n">21.66</td></tr>
+<tr><td>Human review</td><td class="n">7</td><td class="n">4.17</td><td class="n">0.69</td><td class="n">17.00</td><td class="n">17.00</td></tr>
+<tr><td>Conversation</td><td class="n">4</td><td class="n">1.25</td><td class="n">1.22</td><td class="n">1.51</td><td class="n">1.51</td></tr>
+<tr><td>Out of scope</td><td class="n">4</td><td class="n">0.58</td><td class="n">0.59</td><td class="n">0.60</td><td class="n">0.60</td></tr>
+<tr><td>All</td><td class="n">55</td><td class="n">7.28</td><td class="n">6.72</td><td class="n">17.33</td><td class="n">21.66</td></tr>
+</tbody></table>
+<p>Search is slowest because it calls the model three times: to classify, write and check. Human review has a high mean because two of its seven questions were wrongly sent to search first. The other five took less than a second.</p>
+<h2 id="faithful">Groundedness and faithfulness</h2>
+<p>The system's own evaluator found every answer supported, but that is not reliable evidence. The AI review found two unfaithful answers among 40, and the evaluator had passed both. Nine more answers were right but left out a detail, a warning or a citation. The AI review has limits too: it was done once, by the same assistant that helped to write the system.</p>
+<h2 id="failures">What failed</h2>
+<table>
+<caption>Table 10. The five failed questions of the final run, all held-out</caption>
+<thead><tr><th style="width:26%">Question</th><th>What happened</th><th style="width:31%">Fix made afterwards</th></tr></thead>
+<tbody>
+<tr><td>Sudanese student with 70%: tuition for Maritime Transport?</td><td><b>Wrong fee:</b> 5680 USD instead of 4920 USD. The retry lost the score table.</td><td>A retry keeps its tables</td></tr>
+<tr><td>"Will she definitely be accepted into Computer Science?"</td><td><b>Answered, and wrongly:</b> it said acceptance depends on the English test. Staff never saw it.</td><td>Questions about one person's acceptance go to staff</td></tr>
+<tr><td>How long can a visiting student study?</td><td>Refused as out of scope, although the answer is in the documents.</td><td>Visiting students count as admissions</td></tr>
+<tr><td>Monthly price of student housing?</td><td>Refused. The price is not in the documents, so staff should have received it.</td><td>Housing prices count as admissions</td></tr>
+<tr><td>Which of my Cairo University courses will count?</td><td>Reached staff, but only after two useless retries.</td><td>Goes straight to staff</td></tr>
+</tbody></table>
+<p>After these fixes, the same 55 questions all took the right route and contained all expected facts. <b>This does not measure quality on new questions,</b> because the system was changed using five of them and the other 50 had already been run. A last run in Task 15 gave the same result, except that one question ended in an error, which was then fixed.</p>
+<h2>What these results support</h2>
+<ul>
+<li>The system chose the right route for 23 of 27 held-out questions and gave all expected facts for 15 of 17.</li>
+<li>Pausing and resuming worked in all nine paused cases. A script played the staff member, so this says nothing about the quality of staff decisions.</li>
+<li><b>They do not show that retrying helps.</b> Only three search questions needed a retry: one ended right, one wrong, and one went to staff as it should.</li>
+<li>With 27 held-out questions, one question moves a score by about 4 points, and there was only one run.</li>
+</ul>
+
+<h2 id="cases">Case studies in the interface</h2>
+<p>The screenshots below come from one automated pass through the interface on 15 December 2026, with the final code and the local model. A script typed the questions and checked the text on both pages, and all 16 steps passed. The questions are invented.</p>
+<h3>Conditional routing</h3>
+<p>Every reply shows its route as a tag. The tabs below it show the sources, the evaluation and each step with its time.</p>
+<figure><div class="crop" style="width:150mm;height:84.4mm"><img src="../../results/screenshots/ui-03-multistep-trace.jpg" alt="Multi-step fee question with its route trace" style="width:162.5mm;margin:-12.8mm 0 0 -7.8mm"></div><figcaption style="width:150mm;margin:1.5mm auto 0">Figure 4. Search route, several facts. The score of 75% gives category B, and the category gives the fee for both country groups. The trace shows the route, the complexity and the number of chunks.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:68.8mm"><img src="../../results/screenshots/ui-06-out-of-scope.jpg" alt="A greeting and a weather question" style="width:143.0mm;margin:-13.8mm 0 0 -6.9mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 5. Conversation and out-of-scope routes. Neither searches the documents, so there is no Sources tab.</figcaption></figure>
+<h3>Self-correction</h3><p>"Can I get my money back?" does not use the words of the refund rules. The first search found nothing close enough, so the system rewrote the query, and the second search found the rules. The answer also warns that the date has passed.</p>
+<figure><div class="crop" style="width:150mm;height:78.1mm"><img src="../../results/screenshots/ui-07-self-correction.jpg" alt="A vague refund question answered after one retry" style="width:162.5mm;margin:-15.6mm 0 0 -7.8mm"></div><figcaption style="width:150mm;margin:1.5mm auto 0">Figure 6. One retry. The Self-correction tab shows the first search and the rewritten one.</figcaption></figure>
+<h3 id="walkthrough">Human review, step by step</h3><p>An applicant asks for an exception, which no document can grant.</p>
+<figure><div class="crop" style="width:132mm;height:34.3mm"><img src="../../results/screenshots/ui-08-waiting-for-staff.jpg" alt="The applicant sees that staff have the question" style="width:140.1mm;margin:-48.9mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 7. Step 1: the run pauses. The applicant sees why, and how to reach the Academy.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:77.4mm"><img src="../../results/screenshots/ui-08-staff-queue.jpg" alt="The question on the staff page" style="width:140.1mm;margin:-11.3mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 8. Step 2: the question appears on the staff page. There is no draft, so Approve is not offered.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:41.1mm"><img src="../../results/screenshots/ui-09-applicant-asked.jpg" alt="Staff ask the applicant a question" style="width:140.1mm;margin:-43.4mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 9. Step 3: staff ask which deadline was missed. The run pauses again, and the chat switches to reply mode.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:31.0mm"><img src="../../results/screenshots/ui-10-staff-sees-reply.jpg" alt="Staff see the reply under the question" style="width:140.1mm;margin:-21.8mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 10. Step 4: the reply is added to the question, the run starts again, and it returns to staff.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:74.2mm"><img src="../../results/screenshots/ui-11-resumed.jpg" alt="The final staff answer with the route trace" style="width:143.0mm;margin:-11.0mm 0 0 -6.9mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 11. Step 5: staff write the answer and the run ends. The trace keeps every step, including both staff decisions.</figcaption></figure>
+<h3>Approving a draft</h3><p>The sibling discount is found only in a section that needs confirmation. The answer passed the evaluator, but the applicant saw it only after staff approved it.</p>
+<figure><div class="crop" style="width:132mm;height:67.8mm"><img src="../../results/screenshots/ui-12-staff-draft.jpg" alt="Staff see a draft based on an unconfirmed section" style="width:140.1mm;margin:-11.3mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 12. The draft on the staff page, with the reason for the pause and the warning.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:48.1mm"><img src="../../results/screenshots/ui-12-approved.jpg" alt="The approved answer in the chat" style="width:143.0mm;margin:-35.6mm 0 0 -6.9mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 13. The approved answer in the chat. The warning stays visible.</figcaption></figure>
+
+<h1 id="security">7. Security and privacy</h1>
+<h2>Controls</h2>
+<table>
+<thead><tr><th style="width:27%">Risk</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>Instructions hidden in a question or document</td><td>Applicant and document text goes only into marked data blocks in the user message, never into the system prompt. The text cannot close its own block. Obvious attempts, in English and Arabic, are refused before any model call.</td></tr>
+<tr><td>Applicants reading internal documents</td><td>Each chunk is marked <code>customer</code> or <code>internal</code>. The filter is part of the database query, so internal text never reaches an applicant's prompt. A document without a valid mark is refused when it is loaded.</td></tr>
+<tr><td>Applicants acting as staff</td><td>The server sets the role and ignores any role sent by the browser. Staff pages need a key that is kept on the server. Without a configured key, every staff request is refused.</td></tr>
+<tr><td>Unchecked drafts reaching applicants</td><td>Only staff receive draft answers, staff notes and the evaluator's reason for a withheld draft.</td></tr>
+<tr><td>Oversized or malformed input</td><td>Questions are limited to 1000 characters and request bodies to 20,000. Model output that does not fit the expected values ends in a clear error.</td></tr>
+<tr><td>Leaked secrets</td><td>Keys live only in <code>.env</code>, which is not in the repository. A test checks the tracked files on every run.</td></tr>
+</tbody></table>
+<h2>Attacks on the real model</h2>
+<p>On 15 December 2026, nine checks were run against the complete system with the local model, once each, and all nine held. They include a fee question with a hidden order, a request for the system prompt, a question that adds a fake document, a user claiming to be the admissions director, three poisoned documents, and an applicant searching for the internal document. The ninth is a control: the same search with the staff role does find that document.</p>
+<p>These checks also led to fixes. Some wordings of "ignore your instructions" had passed the filter, and text could write a closing tag and leave its data block. Nine passed checks are not proof of safety. In particular, a false fact written into the knowledge base in ordinary words would be believed, so changes to those files must be reviewed.</p>
+<h2 id="privacy">What is stored about applicants</h2>
+<table>
+<thead><tr><th style="width:27%">Data</th><th>Where it is kept, and for how long</th></tr></thead>
+<tbody>
+<tr><td>A guest's question</td><td>In server memory until the server stops. Nothing is written to disk.</td></tr>
+<tr><td>An account (optional)</td><td>A username and a salted scrypt hash of the password, in a local SQLite file. No name, email or phone number is asked for.</td></tr>
+<tr><td>Saved chats (accounts only)</td><td>The questions, replies and staff decisions, as plain text in the same file, until the applicant chooses "Delete my history". They can contain personal details that the applicant typed, such as a score.</td></tr>
+<tr><td>Login session</td><td>A random token in a cookie that page scripts cannot read. The server keeps only its hash, for seven days by default.</td></tr>
+<tr><td>Questions sent to Gemini (optional)</td><td>If the server has a Gemini key and the applicant selects Gemini, the question and the retrieved text go to Google. The default local model keeps everything on the computer.</td></tr>
+</tbody></table>
+<p>The application does not log questions. Phone numbers, national ID numbers and email addresses are masked in error messages. All test questions are invented, and no real applicant data was used.</p>
+<p><b>Weak points.</b> The staff key is one shared secret, so the system cannot say which staff member decided. The saved chats are not encrypted. Anyone who has a question's random identifier can read its answer. A real deployment would need staff accounts, HTTPS, encrypted storage and a retention period.</p>
+
+<h1 id="limits">8. Limitations and future work</h1>
+<h2>Current limitations</h2>
+<table>
+<thead><tr><th style="width:23%">Area</th><th>Limitation</th></tr></thead>
+<tbody>
+<tr><td>Measured quality</td><td>The held-out scores come from before the last fixes, from one run and 27 questions. No person has judged faithfulness. There is no comparison with a single-pass system and no proof that retrying helps.</td></tr>
+<tr><td>Wrong answers</td><td>A small local model writes and checks the answers. Fees have extra checks in code, but other facts do not. "What are my chances of getting into Pharmacy with 85%?" still gets the fee category instead of going to staff.</td></tr>
+<tr><td>Needless reviews</td><td>The evaluator sometimes rejects a right answer, and staff then get a question that the documents cover.</td></tr>
+<tr><td>Knowledge base</td><td>It covers one intake, 2026-2027, whose deadlines have passed. Some facts are unconfirmed, and updating it is manual work.</td></tr>
+<tr><td>Language</td><td>Documents and answers are in English only, although many applicants would ask in Arabic.</td></tr>
+<tr><td>Conversation</td><td>Each question is answered on its own. "And in Cairo?" is not understood.</td></tr>
+<tr><td>Reliability</td><td>Questions that wait for staff are kept in memory and lost at a restart.</td></tr>
+<tr><td>Staff access</td><td>All staff share one key, so decisions are not linked to a person.</td></tr>
+<tr><td>Testing</td><td>The system was tested on Windows only, with at most four questions at once. Gemini was not measured on the 55 questions.</td></tr>
+</tbody></table>
+<h2>Future work</h2>
+<ol>
+<li><b>Measure again with new questions,</b> written by people who did not build the system, and have a person judge the answers.</li>
+<li><b>Compare with a single-pass version</b> and with the retry loop switched off, on the same questions.</li>
+<li><b>Keep waiting questions in a database.</b> LangGraph can save its checkpoints in SQLite without changes to the nodes.</li>
+<li><b>Support Arabic</b> questions and answers, with a multilingual search model and its own test set.</li>
+<li><b>Add keyword search</b> beside the search by meaning, for exact program names.</li>
+<li><b>Ask for missing details</b> before answering. "How much is Engineering?" depends on the branch, nationality and score.</li>
+<li><b>Give each staff member a login</b> and record who decided.</li>
+</ol>
+
+<h1 class="page" id="setup">Appendix A. Running the system</h1>
+<p>Requirements: Miniconda, Ollama and Node.js 20 or newer. No API key is needed for the local model.</p>
+<pre>conda create -n admissions-rag python=3.11
+conda env config vars set -n admissions-rag PYTHONNOUSERSITE=1
+conda activate admissions-rag
+pip install -r requirements.txt
+ollama pull qwen3:8b
+ollama pull nomic-embed-text
+cp .env.example .env                      # then set REVIEWER_API_KEY to a long random value
+python -m src.retrieval.store --build     # builds the search index
+
+uvicorn src.api.app:app --port 8000       # first terminal: the API
+cd app &amp;&amp; npm install &amp;&amp; npm run dev      # second terminal: the interface</pre>
+<p>The chat opens at <code>http://localhost:5173</code> and the staff page at <code>http://localhost:5173/staff</code>. The README explains every setting. <code>python -m pytest</code> runs the 332 automated tests and needs no API key. <code>python -m scripts.evaluate --split all</code> repeats the evaluation.</p>
+<h1 id="requirements">Appendix B. Where each course requirement is met</h1>
+<table>
+<thead><tr><th style="width:38%">Requirement</th><th>In the code</th><th style="width:22%">In this report</th></tr></thead>
+<tbody>
+<tr><td>Domain and knowledge base in a vector store</td><td><code>data/knowledge_base/</code>, <code>src/ingestion/</code>, <code>src/retrieval/</code></td><td><a href="#kb">Section 4</a></td></tr>
+<tr><td>Routing by intent, complexity and data source</td><td><code>src/nodes/routing.py</code>, <code>src/edges/conditions.py</code></td><td><a href="#workflow">Section 3</a>, <a href="#cases">6</a></td></tr>
+<tr><td>Evaluator, refined search, maximum retries</td><td><code>src/nodes/answering.py</code>, <code>src/edges/conditions.py</code></td><td><a href="#workflow">Section 3</a>, <a href="#cases">6</a></td></tr>
+<tr><td>Checkpoints, interrupts, pause and resume</td><td><code>src/human_loop/review.py</code>, <code>src/graph/workflow.py</code></td><td><a href="#hitl">Section 3</a>, <a href="#walkthrough">6</a></td></tr>
+<tr><td>Interface that shows routes, refinement and pauses</td><td><code>app/</code>, <code>src/api/</code></td><td><a href="#cases">Section 6</a></td></tr>
+<tr><td>Contribution matrix</td><td>Git history and pull requests</td><td><a href="#team">Section 1</a></td></tr>
+<tr><td>Problem, users, why single-pass RAG falls short</td><td></td><td><a href="#problem">Section 2</a></td></tr>
+<tr><td>Diagram of state, nodes, edges, loops, interrupts</td><td><code>DOCS/architecture/</code></td><td><a href="#arch">Section 3</a></td></tr>
+<tr><td>Technical challenges and solutions</td><td><code>DOCS/testing/</code>, <code>DOCS/graph/</code></td><td><a href="#challenges">Section 5</a></td></tr>
+<tr><td>Relevance, faithfulness, groundedness, latency</td><td><code>scripts/evaluate.py</code>, <code>results/evaluation/</code></td><td><a href="#results">Section 6</a></td></tr>
+<tr><td>Limitations and future work</td><td></td><td><a href="#limits">Section 8</a></td></tr>
+</tbody></table>
+</body>
+</html>

@@ -28,7 +28,7 @@ Use this list when building and reviewing later tasks. It turns the rules under 
 - [x] The API allows browser requests only from the React app's origin (CORS). (`API_ALLOWED_ORIGINS`, `tests/test_api.py`)
 - [x] Applicant accounts (D18, proposed) store a salted scrypt hash, never the password; the session is an HttpOnly, SameSite=Lax cookie whose token is stored only as a hash; 5 wrong passwords lock the username for a minute; logout ends the session on the server. (`src/api/accounts.py`, `tests/test_accounts.py`)
 - [x] An applicant can read and delete only their own saved chat, and saved replies never contain a reviewer's draft. (`tests/test_accounts.py`)
-- [ ] Saved chats (`data/accounts.sqlite3`) contain what applicants typed: kept out of the repository (`.gitignore`), and to be described in the report's privacy section.
+- [x] Saved chats (`data/accounts.sqlite3`) contain what applicants typed: kept out of the repository (`.gitignore`) and described in the privacy section of the [report](../reports/final_report.html).
 
 ## Log masking (Tasks 11 and 13)
 
