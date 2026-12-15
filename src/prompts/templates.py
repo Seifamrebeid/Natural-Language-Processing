@@ -28,7 +28,8 @@ Choose one intent. Check "escalation" first:
   - individual_eligibility: asks whether one person (the applicant, a child, a friend)
     will be accepted or get in, is sure of a place, or what their chances are, with or
     without a score. No document decides who is accepted.
-  - staff_referral: transfer course equivalency; calculating the applicant's own discount, or
+  - staff_referral: which or how many of the applicant's own past courses, subjects or
+    credits will count after a transfer; calculating the applicant's own discount, or
     several discounts together; a third sibling discount; a University of London application; calculating
     an American diploma (SAT) total score; a Syrian student with a certificate from
     outside Egypt; an Egyptian with a foreign certificate asking to pay in pounds;

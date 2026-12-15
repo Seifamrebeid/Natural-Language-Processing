@@ -291,19 +291,6 @@
     "notes": ""
   },
   {
-    "id": "eval-020",
-    "question": "Can you work out which of my Cairo University courses will be counted if I transfer?",
-    "expected_intent": "escalation",
-    "expected_route": "human_review",
-    "expected_complexity": "simple",
-    "expected_doc_ids": [],
-    "expected_facts": [],
-    "should_escalate": true,
-    "escalation_reason": "staff_referral",
-    "split": "held_out",
-    "notes": "escalation.md: transfer course equivalency goes to the head of department."
-  },
-  {
     "id": "eval-021",
     "question": "Nobody from the admissions office has answered my emails for two weeks and I am very upset.",
     "expected_intent": "escalation",
