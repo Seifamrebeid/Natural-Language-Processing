@@ -7,7 +7,7 @@ This page says what we test, how each number is calculated, and where the measur
 | File | Split | Cases | Used while tuning? |
 |---|---|---|---|
 | `data/sample_queries.json` | `dev` | 28 (`route-001` to `route-028`) | Yes. Prompts and fixes were checked against these, so they overstate quality. |
-| `data/evaluation/held_out.json` | `held_out` | 27 (`eval-001` to `eval-027`) | No. Written on 2026-12-14 and not run against any model yet. See the note below. |
+| `data/evaluation/held_out.json` | `held_out` | 27 (`eval-001` to `eval-027`) | No. Written on 2026-12-14 and first run on 2026-12-15, in the final run. See the notes below. |
 
 Each case follows `EvalCase` in `src/schemas.py`: question, expected intent, route and complexity, the documents that hold the evidence (`expected_doc_ids`), facts the answer must state (`expected_facts`), and whether it should go to a reviewer and why. Every expected fact was looked up in `data/knowledge_base/` when the case was written; the `notes` field says which section.
 
@@ -21,7 +21,9 @@ What the held-out cases cover:
 | Insufficient evidence | `eval-022`, `eval-023` | housing price (not in the knowledge base), a program AASTMT does not list |
 | Conversation and out of scope | `eval-024` to `eval-027` | greeting, thanks, laptop advice, football |
 
-**Note (2026-12-15):** while the tuition lookup in `src/nodes/tuition.py` was being written, a file search showed the text of 17 held-out questions (not their expected answers, apart from the `eval-014` example on this page) to the AI assistant writing it. None was run, and the lookup was not changed to suit them. The team should decide whether to replace those questions before the final run, and the report should mention this.
+**Note (2026-12-15):** while the tuition lookup in `src/nodes/tuition.py` was being written, a file search showed the text of 17 held-out questions (not their expected answers, apart from the `eval-014` example on this page) to the AI assistant writing it. None was run, and the lookup was not changed to suit them. They were kept, so the report must say this. The 17 are `eval-001` to `eval-010`, `eval-014` to `eval-017`, `eval-019`, `eval-022` and `eval-023`; the other 10 were not seen while any code was written.
+
+**Answer key check (2026-12-15):** Mohamed wrote the held-out cases. Before the final run, after the code was frozen at `05efd02`, the AI assistant read all 27 and compared them with `data/knowledge_base/`. The 17 cases with expected facts match the source pages, and the expected routes of the other 10 follow the project rules. Nothing was changed. All cases are synthetic.
 
 **Rules for the held-out file.** Do not run it while changing prompts, thresholds or code. Run it once for the final measurement, with `--split all`. If a held-out case shows a bug and someone fixes it, that case has been used for tuning: move it to `sample_queries.json` with `"split": "dev"` and say so in the report. All cases are synthetic; none use real applicant data.
 
@@ -78,6 +80,8 @@ Fill these in `cases.csv` for every case whose route is `retrieve`. Write `yes` 
 - `manual_faithful`: is every fact in the answer supported by the knowledge base, with nothing invented or wrong? An answer that leaves something out but says nothing false is still `yes`; note what is missing.
 - `manual_note`: who judged it, and why it is `no`.
 
+**AI review.** When an AI assistant makes these judgments, they go in a separate file, `ai_review.csv`, in the run folder. It uses the same two questions (`ai_relevant`, `ai_faithful`) and a note. The `manual_*` columns stay empty until a person fills them, so the two are never mixed. The report must call it an AI review, not a manual one.
+
 Then run `python -m scripts.evaluate summarize <folder>` so the summary counts them. The report must say these were judged by hand, by whom, and how many cases were judged.
 
 ## Results
@@ -132,6 +136,19 @@ The `human_review` mean is high because two of its seven cases (`eval-018`, `eva
 Why `eval-015` went wrong: the code works out the fee category from the fee-category table, so it needs that table among the retrieved chunks. The question needed a retry, and the retry's search returned no chunk of `fee_categories`. The code then had nothing to work from, and the model chose category B itself.
 
 None of these was fixed after the run. Fixing one means moving that case to the development set, as the rules above say.
+
+**Relevance and faithfulness.** An AI assistant (Claude) compared all 40 answers that used retrieval with the knowledge base. Its judgments are in [`ai_review.csv`](../../results/evaluation/20261215T171850Z_ollama_qwen3-8b/ai_review.csv). **No person has judged them yet**, so the manual columns are empty.
+
+| AI review | Development | Held-out | All |
+|---|---|---|---|
+| Retrieved sources hold what the question needs | 21 of 21 | 15 of 19 | 36 of 40 (90%) |
+| Everything in the answer is supported | 21 of 21 | 17 of 19 | 38 of 40 (95%) |
+
+- **Not faithful:** `eval-015` and `eval-018`, described above. The graph's own evaluator marked both as grounded, so its 100% is too optimistic. `eval-018` is not part of that 100%, because the metric leaves out cases that should go to staff.
+- **Sources not enough:** `eval-015`, `eval-018`, `eval-020` and `eval-023`. Only `eval-015` is a search failure. For the other three, the knowledge base has no answer and staff should decide.
+- **Right but incomplete:** nine answers leave out a detail or a warning, or lack citations. For example, `route-009` gives the 68% minimum for Engineering without saying it is a preliminary 2023-2024 figure. The notes in the file list them.
+
+Limits of this review: it was done once, by the same AI assistant that helped write parts of the system, and it saw the expected answers. A person should check at least the held-out answers before the report relies on it.
 
 ### Development run, 15 December 2026
 

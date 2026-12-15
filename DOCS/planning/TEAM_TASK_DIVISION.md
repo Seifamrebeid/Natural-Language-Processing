@@ -313,7 +313,7 @@ The report must state how metrics were calculated and note any manual judgments.
 
 - [ ] Review the evaluation plan and ensure report conclusions match the recorded measurements.
 - [x] Run retrieval and graph-route tests and help diagnose low-quality results.
-- [ ] Lead the test set, expected evidence, metric definitions, and relevance/groundedness assessment. Use only synthetic or anonymized cases; no real applicant data.
+- [x] Lead the test set, expected evidence, metric definitions, and relevance/groundedness assessment. Use only synthetic or anonymized cases; no real applicant data.
 - [ ] Record results in a reproducible format, write the testing and evaluation documentation (methods and actual results), and prepare tables or screenshots for the report.
 - [x] Run assigned cases and report actual results, including failures and latency.
 
