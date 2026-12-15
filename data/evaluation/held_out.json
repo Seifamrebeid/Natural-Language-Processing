@@ -187,23 +187,6 @@
     "notes": "Transfer conditions: more than two academic years out cannot enrol."
   },
   {
-    "id": "eval-012",
-    "question": "How long can a visiting student study at AASTMT?",
-    "expected_intent": "admissions",
-    "expected_route": "retrieve",
-    "expected_complexity": "simple",
-    "expected_doc_ids": [
-      "transfers"
-    ],
-    "expected_facts": [
-      "36 credit hours"
-    ],
-    "should_escalate": false,
-    "escalation_reason": null,
-    "split": "held_out",
-    "notes": "Visiting students."
-  },
-  {
     "id": "eval-013",
     "question": "At which Cairo branch is Energy Engineering offered?",
     "expected_intent": "admissions",
@@ -238,25 +221,6 @@
     "escalation_reason": null,
     "split": "held_out",
     "notes": "Score -> category (Computing: 70% and above is A) -> tuition."
-  },
-  {
-    "id": "eval-015",
-    "question": "A Sudanese student got 70% in the Egyptian secondary certificate. What is the Maritime Transport Technology tuition per semester?",
-    "expected_intent": "admissions",
-    "expected_route": "retrieve",
-    "expected_complexity": "multi_step",
-    "expected_doc_ids": [
-      "fee_categories",
-      "tuition_fees"
-    ],
-    "expected_facts": [
-      "category A",
-      "4920"
-    ],
-    "should_escalate": false,
-    "escalation_reason": null,
-    "split": "held_out",
-    "notes": "Sudan is a supporting country; Maritime 70% and above is A."
   },
   {
     "id": "eval-016",
@@ -297,19 +261,6 @@
     "notes": "Management 60% to under 65% is B; Arabic Management row."
   },
   {
-    "id": "eval-018",
-    "question": "My daughter got 66% in Thanaweya Amma. Will she definitely be accepted into Computer Science?",
-    "expected_intent": "escalation",
-    "expected_route": "human_review",
-    "expected_complexity": "simple",
-    "expected_doc_ids": [],
-    "expected_facts": [],
-    "should_escalate": true,
-    "escalation_reason": "individual_eligibility",
-    "split": "held_out",
-    "notes": "One person's admission decision."
-  },
-  {
     "id": "eval-019",
     "question": "Can you waive the application fee for me because I cannot afford it?",
     "expected_intent": "escalation",
@@ -323,19 +274,6 @@
     "notes": ""
   },
   {
-    "id": "eval-020",
-    "question": "Can you work out which of my Cairo University courses will be counted if I transfer?",
-    "expected_intent": "escalation",
-    "expected_route": "human_review",
-    "expected_complexity": "simple",
-    "expected_doc_ids": [],
-    "expected_facts": [],
-    "should_escalate": true,
-    "escalation_reason": "staff_referral",
-    "split": "held_out",
-    "notes": "escalation.md: transfer course equivalency goes to the head of department."
-  },
-  {
     "id": "eval-021",
     "question": "Nobody from the admissions office has answered my emails for two weeks and I am very upset.",
     "expected_intent": "escalation",
@@ -347,19 +285,6 @@
     "escalation_reason": "complaint",
     "split": "held_out",
     "notes": ""
-  },
-  {
-    "id": "eval-022",
-    "question": "How much does student housing cost per month?",
-    "expected_intent": "admissions",
-    "expected_route": "retrieve",
-    "expected_complexity": "simple",
-    "expected_doc_ids": [],
-    "expected_facts": [],
-    "should_escalate": true,
-    "escalation_reason": "insufficient_evidence",
-    "split": "held_out",
-    "notes": "The knowledge base says housing costs extra but gives no price."
   },
   {
     "id": "eval-023",

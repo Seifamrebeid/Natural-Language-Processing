@@ -1,0 +1,134 @@
+{
+  "cases": 55,
+  "splits": {
+    "dev": 33,
+    "held_out": 22
+  },
+  "errors": 0,
+  "routing": {
+    "route_accuracy": {
+      "value": 1.0,
+      "n": 55
+    },
+    "intent_accuracy": {
+      "value": 1.0,
+      "n": 55
+    },
+    "complexity_accuracy": {
+      "value": 0.891,
+      "n": 55
+    },
+    "escalation_accuracy": {
+      "value": 1.0,
+      "n": 55
+    },
+    "escalation_reason_accuracy": {
+      "value": 1.0,
+      "n": 11
+    }
+  },
+  "retrieval": {
+    "doc_hit_rate": {
+      "value": 1.0,
+      "n": 38
+    },
+    "doc_recall": {
+      "value": 1.0,
+      "n": 38
+    },
+    "context_precision": {
+      "value": 0.554,
+      "n": 38
+    },
+    "citation_precision": {
+      "value": 0.956,
+      "n": 38
+    },
+    "manual_relevant": {
+      "value": null,
+      "n": 0
+    }
+  },
+  "faithfulness": {
+    "expected_facts_found": {
+      "value": 1.0,
+      "n": 38
+    },
+    "evaluator_grounded": {
+      "value": 1.0,
+      "n": 36
+    },
+    "manual_faithful": {
+      "value": null,
+      "n": 0
+    }
+  },
+  "quality_loop": {
+    "retrieval_cases": 40,
+    "retry_frequency": {
+      "value": 0.075,
+      "n": 40
+    },
+    "mean_retries": {
+      "value": 0.15,
+      "n": 40
+    },
+    "retry_distribution": {
+      "0": 37,
+      "2": 3
+    }
+  },
+  "hitl": {
+    "escalated": 11,
+    "completion_rate": {
+      "value": 1.0,
+      "n": 11
+    },
+    "resume_latency_s": {
+      "n": 11,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.01,
+      "max": 0.01
+    }
+  },
+  "latency_s": {
+    "end_to_end": {
+      "n": 55,
+      "mean": 6.72,
+      "median": 6.85,
+      "p95": 12.39,
+      "max": 18.67
+    },
+    "by_expected_route": {
+      "converse": {
+        "n": 4,
+        "mean": 1.22,
+        "median": 1.2,
+        "p95": 1.45,
+        "max": 1.45
+      },
+      "human_review": {
+        "n": 7,
+        "mean": 0.66,
+        "median": 0.61,
+        "p95": 0.8,
+        "max": 0.8
+      },
+      "out_of_scope": {
+        "n": 4,
+        "mean": 0.59,
+        "median": 0.58,
+        "p95": 0.66,
+        "max": 0.66
+      },
+      "retrieve": {
+        "n": 40,
+        "mean": 8.95,
+        "median": 8.65,
+        "p95": 14.63,
+        "max": 18.67
+      }
+    }
+  }
+}

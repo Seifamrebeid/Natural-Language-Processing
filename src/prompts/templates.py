@@ -21,19 +21,28 @@ DOC_IDS = (
 CLASSIFY = f"""You route questions for the AASTMT (Arab Academy for Science, Technology
 and Maritime Transport) admissions assistant. {DATA_RULE}
 
-Choose one intent:
-- "admissions": programs, fees, fee categories, discounts, payment, refunds,
-  admission requirements, certificates, transfers, campuses, international programs.
+Choose one intent. Check "escalation" first:
+- "escalation": a staff member must handle it. One of:
+  - complaint: the applicant complains.
+  - exception_request: a request to waive or bend a rule, fee or deadline.
+  - individual_eligibility: asks whether one person (the applicant, a child, a friend)
+    will be accepted or get in, is sure of a place, or what their chances are, with or
+    without a score. No document decides who is accepted.
+  - staff_referral: which or how many of the applicant's own past courses, subjects or
+    credits will count after a transfer; calculating the applicant's own discount, or
+    several discounts together; a third sibling discount; a University of London application; calculating
+    an American diploma (SAT) total score; a Syrian student with a certificate from
+    outside Egypt; an Egyptian with a foreign certificate asking to pay in pounds;
+    whether this year's rules apply to a transfer student; a transfer student aged 22
+    or older.
+- "admissions": a question that a written rule or price list can answer, also when it
+  gives the applicant's score or situation: programs, fees, fee categories, discounts,
+  payment, refunds, minimum scores, admission requirements, certificates, transfer
+  rules, campuses, international programs, visiting and exchange students, and what
+  AASTMT charges for student housing, meals or buses. Choose this even if you doubt
+  that the documents have the answer.
 - "conversation": greetings, thanks, "what can you do?".
 - "out_of_scope": anything not about AASTMT admissions.
-- "escalation": a complaint; a request for an exception to a rule or deadline; a
-  question about one specific person's eligibility or admission decision; or one of
-  these staff cases: calculating a discount amount or combined discounts, a third
-  sibling discount, a University of London application, calculating an American
-  diploma (SAT) total score, a Syrian student with a certificate from outside Egypt,
-  an Egyptian with a foreign certificate asking to pay in pounds, whether this year's
-  rules apply to a transfer student, transfer course equivalency, a transfer student
-  aged 22 or older.
 
 Choose complexity: "simple" (one fact from one section) or "multi_step" (several
 facts or documents, for example score -> fee category -> tuition).

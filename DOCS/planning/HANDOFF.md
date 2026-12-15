@@ -59,14 +59,14 @@ python -m src.graph.workflow "How much is Law per semester?"
 
 1. **Task 12:** done. Repeat the check after any change to routing or review: `python -m scripts.check_human_review`.
 2. **Task 13:** React app with a FastAPI layer (D17, architecture section 9). Build the graph once (`get_graph()`), use a new `thread_id` per question, and add the reviewer controls that call `resume()` and the applicant reply that calls `answer_clarification()`.
-3. **Task 14:** the held-out set (`data/evaluation/held_out.json`, 27 cases), `scripts/evaluate.py` and [EVALUATION.md](../evaluation/EVALUATION.md) exist (Mohamed). The final run is done (Ahmed, 15 December 2026). Left for a person: check the AI review (`ai_review.csv`), at least for the held-out cases, and fill the manual columns. The report uses only the final run's numbers.
-4. **Task 15:** start with the five failed cases in [EVALUATION.md](../evaluation/EVALUATION.md#final-run-15-december-2026). A case used for a fix moves to the development set. Then Tasks 16 and 17: report and final check.
+3. **Task 14:** the held-out set (`data/evaluation/held_out.json`, 27 cases, now 22), `scripts/evaluate.py` and [EVALUATION.md](../evaluation/EVALUATION.md) exist (Mohamed). The final run is done (Ahmed, 15 December 2026). Left for a person: check the AI review (`ai_review.csv`), at least for the held-out cases, and fill the manual columns. The report uses only the final run's numbers.
+4. **Task 15:** the five cases that failed in Task 14 are fixed; start with the weak answers listed under [After the fixes](../evaluation/EVALUATION.md#after-the-fixes-15-december-2026). Write new held-out questions before measuring quality again. Then Tasks 16 and 17: report and final check.
 
 ## 6. Known problems
 
-- On the 27 held-out questions, the local model chose the right route in 23 and gave one wrong fee (`eval-015`) and one wrong statement (`eval-018`). Gemini was not run on them.
-- After a retry, the search can lose the fee-category table. The code then cannot work out the category, and the model guesses it (`eval-015`).
-- "Will she definitely be accepted?" was answered instead of going to staff (`eval-018`). Questions about visiting students and housing prices were refused as out of scope (`eval-012`, `eval-022`).
+- On 27 new questions, the local model chose the right route in 23 and gave one wrong fee and one wrong statement. Those failures are fixed, but quality on new questions has not been measured again. Gemini was not run on them.
+- "What are my chances of getting in?" can still be answered instead of going to staff.
+- International Transport answers can give the Alamein price without naming the branch.
 - The evaluator sometimes rejects a correct answer, which sends it to human review, and sometimes passes a wrong one.
 - The tuition column is checked only when the category is stated or worked out from the score (`src/nodes/tuition.py`).
 - If the model cites nothing, every retrieved chunk counts as a source, which can send a good answer to review.

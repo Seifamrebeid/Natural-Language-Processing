@@ -319,7 +319,7 @@ The report must state how metrics were calculated and note any manual judgments.
 
 **Checkpoint:** Results can be reproduced and no metric or result is invented.
 
-**Done:** Mohamed wrote the held-out set, the measuring script and the method page. Ahmed ran the final evaluation on 15 December 2026 with an AI assistant, which also checked the answer key and judged the answers. `tests/test_report_tables.py` rebuilds the summary and the report tables from the saved cases. Five held-out cases failed; they are listed in [EVALUATION.md](../evaluation/EVALUATION.md#final-run-15-december-2026) and are work for Task 15. No other member has reviewed the results yet.
+**Done:** Mohamed wrote the held-out set, the measuring script and the method page. Ahmed ran the final evaluation on 15 December 2026 with an AI assistant, which also checked the answer key and judged the answers. `tests/test_report_tables.py` rebuilds the summary and the report tables from the saved cases. Five held-out cases failed. They were fixed the same day and moved to the development set, and all 55 cases then passed on route and facts ([after the fixes](../evaluation/EVALUATION.md#after-the-fixes-15-december-2026)). The final run's numbers are unchanged. No other member has reviewed the results yet.
 
 ### 🟢 Task 15: Integrate, test, and stabilize the complete system
 
