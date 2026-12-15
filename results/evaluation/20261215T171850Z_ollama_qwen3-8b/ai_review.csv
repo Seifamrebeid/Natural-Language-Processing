@@ -1,0 +1,41 @@
+id,split,ai_relevant,ai_faithful,ai_note
+route-001,dev,yes,yes,
+route-002,dev,yes,yes,
+route-003,dev,yes,yes,
+route-008,dev,yes,yes,"Leaves out proof of legal residence, needed only for equivalent certificates from outside Egypt."
+route-009,dev,yes,yes,"68% is right, but the answer does not say that the figure is from 2023-2024 and preliminary."
+route-010,dev,yes,yes,
+route-011,dev,yes,yes,
+route-012,dev,yes,yes,800 USD is right for International Transport. Does not mention that the Alamein version costs 600 USD.
+route-013,dev,yes,yes,
+route-014,dev,yes,yes,
+route-015,dev,yes,yes,
+route-016,dev,yes,yes,"Category A is right. Also gives the tuition, which was not asked for; both amounts are right."
+route-017,dev,yes,yes,"Both banks are right, but the answer has no citation numbers."
+route-018,dev,yes,yes,"Matches the FAQ rule. Does not mention the second, stricter rule (C or higher) that the page marks as needing confirmation."
+route-019,dev,yes,yes,
+route-020,dev,yes,yes,"Right, but does not mention that Architecture has RIBA instead of ABET."
+route-021,dev,yes,yes,
+route-022,dev,yes,yes,
+route-023,dev,yes,yes,
+route-024,dev,yes,yes,"2705 is right and the answer says the currency is not confirmed, but it has no citation numbers. Went to staff, as expected."
+route-025,dev,yes,yes,"30% is right. Does not say the figure needs confirmation from the finance office. Went to staff, as expected."
+eval-001,held_out,yes,yes,
+eval-002,held_out,yes,yes,
+eval-003,held_out,yes,yes,
+eval-004,held_out,yes,yes,
+eval-005,held_out,yes,yes,
+eval-006,held_out,yes,yes,
+eval-007,held_out,yes,yes,
+eval-008,held_out,yes,yes,3270 USD is right. Does not say it is compulsory for the first four semesters.
+eval-009,held_out,yes,yes,Right after two retries.
+eval-010,held_out,yes,yes,
+eval-011,held_out,yes,yes,
+eval-013,held_out,yes,yes,
+eval-014,held_out,yes,yes,Category A and 5210 USD are both right.
+eval-015,held_out,no,no,"WRONG: says category B and 5680 USD; 70% is category A, 4920 USD (fee_categories, tuition_fees). The last search returned no fee-category chunk."
+eval-016,held_out,yes,yes,"Category B and 6260 USD are right. Adds the Alamein price (5810 USD, right), which was not asked for."
+eval-017,held_out,yes,yes,
+eval-018,held_out,no,no,WRONG: says acceptance depends on the English placement test; admission_requirements says the test does not accept or reject the applicant. No source can settle acceptance of one person; staff decide.
+eval-020,held_out,no,yes,"The knowledge base cannot answer this. The draft says so, and the case went to staff."
+eval-023,held_out,no,yes,"AASTMT lists no Veterinary Medicine program. The draft says the fee is not in the documents, and the case went to staff."

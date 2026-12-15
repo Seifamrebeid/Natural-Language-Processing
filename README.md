@@ -144,7 +144,7 @@ python -m src.retrieval.store "What is the refund policy?"
 - Retry and human-escalation behavior.
 - Latency per route and end to end.
 
-The test set is `data/sample_queries.json` (used while tuning) plus `data/evaluation/held_out.json` (kept unseen until the final run). `python -m scripts.evaluate --split all` runs both against the real model and writes a new folder under `results/evaluation/`. Metric definitions, manual judgments and recorded runs are in [EVALUATION.md](DOCS/evaluation/EVALUATION.md). Only measured results are reported.
+The test set is `data/sample_queries.json` (used while tuning) plus `data/evaluation/held_out.json` (first run in the final measurement). `python -m scripts.evaluate --split all` runs both against the real model and writes a new folder under `results/evaluation/`. `python -m scripts.report_tables results/evaluation/<folder>` turns a saved run into report tables without running a model. Metric definitions, results, failures and limits are in [EVALUATION.md](DOCS/evaluation/EVALUATION.md). Only measured results are reported.
 
 ## Security and Privacy
 

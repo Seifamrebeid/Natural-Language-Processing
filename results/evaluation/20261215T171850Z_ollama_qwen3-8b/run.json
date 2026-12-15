@@ -1,0 +1,22 @@
+{
+  "started_utc": "20261215T171850Z",
+  "model": "qwen3:8b",
+  "provider": "ollama",
+  "embedding_model": "nomic-embed-text",
+  "settings": {
+    "top_k": 4,
+    "retrieval_min_score": 0.62,
+    "quality_threshold": 0.7,
+    "max_retries": 2,
+    "chunk_size": 1000,
+    "chunk_overlap": 150
+  },
+  "git_commit": "05efd026d4bb282472d5ed3ad13ecf6a53b17f4f",
+  "python": "3.11.18",
+  "machine": "Windows AMD64",
+  "split": "all",
+  "case_files": {
+    "data/sample_queries.json": "f5fbba5b7fb0021f0649aaea3dea3652230c0900d5925ffd65697fd3e5dc7570",
+    "data/evaluation/held_out.json": "f506d837f210ce1546b6878bb726ecd9624469647bad7a8ab68270bbc8456ee7"
+  }
+}

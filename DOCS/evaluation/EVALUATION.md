@@ -1,13 +1,13 @@
 # Evaluation: test set, metrics and results (Task 14)
 
-This page says what we test, how each number is calculated, and where the measured results are. The first real-model run is in [Results](#results); it covers the development cases only. Numbers from the stand-in model in `tests/test_evaluate.py` check the measuring code only and are never results.
+This page says what we test, how each number is calculated, and where the measured results are. The final run, on all 55 cases, is in [Results](#results). Numbers from the stand-in model in `tests/test_evaluate.py` check the measuring code only and are never results.
 
 ## Test set
 
 | File | Split | Cases | Used while tuning? |
 |---|---|---|---|
 | `data/sample_queries.json` | `dev` | 28 (`route-001` to `route-028`) | Yes. Prompts and fixes were checked against these, so they overstate quality. |
-| `data/evaluation/held_out.json` | `held_out` | 27 (`eval-001` to `eval-027`) | No. Written on 2026-12-14 and not run against any model yet. See the note below. |
+| `data/evaluation/held_out.json` | `held_out` | 27 (`eval-001` to `eval-027`) | No. Written on 2026-12-14 and first run on 2026-12-15, in the final run. See the notes below. |
 
 Each case follows `EvalCase` in `src/schemas.py`: question, expected intent, route and complexity, the documents that hold the evidence (`expected_doc_ids`), facts the answer must state (`expected_facts`), and whether it should go to a reviewer and why. Every expected fact was looked up in `data/knowledge_base/` when the case was written; the `notes` field says which section.
 
@@ -21,7 +21,9 @@ What the held-out cases cover:
 | Insufficient evidence | `eval-022`, `eval-023` | housing price (not in the knowledge base), a program AASTMT does not list |
 | Conversation and out of scope | `eval-024` to `eval-027` | greeting, thanks, laptop advice, football |
 
-**Note (2026-12-15):** while the tuition lookup in `src/nodes/tuition.py` was being written, a file search showed the text of 17 held-out questions (not their expected answers, apart from the `eval-014` example on this page) to the AI assistant writing it. None was run, and the lookup was not changed to suit them. The team should decide whether to replace those questions before the final run, and the report should mention this.
+**Note (2026-12-15):** while the tuition lookup in `src/nodes/tuition.py` was being written, a file search showed the text of 17 held-out questions (not their expected answers, apart from the `eval-014` example on this page) to the AI assistant writing it. None was run, and the lookup was not changed to suit them. They were kept, so the report must say this. The 17 are `eval-001` to `eval-010`, `eval-014` to `eval-017`, `eval-019`, `eval-022` and `eval-023`; the other 10 were not seen while any code was written.
+
+**Answer key check (2026-12-15):** Mohamed wrote the held-out cases. Before the final run, after the code was frozen at `05efd02`, the AI assistant read all 27 and compared them with `data/knowledge_base/`. The 17 cases with expected facts match the source pages, and the expected routes of the other 10 follow the project rules. Nothing was changed. All cases are synthetic.
 
 **Rules for the held-out file.** Do not run it while changing prompts, thresholds or code. Run it once for the final measurement, with `--split all`. If a held-out case shows a bug and someone fixes it, that case has been used for tuning: move it to `sample_queries.json` with `"split": "dev"` and say so in the report. All cases are synthetic; none use real applicant data.
 
@@ -39,6 +41,8 @@ Each run makes a new folder `results/evaluation/<UTC time>_<provider>_<model>/` 
 - `run.json`: model, embedding model, retrieval and retry settings, git commit (with `-dirty` if `src/`, `data/` or `scripts/` had uncommitted changes), Python version, machine, and a SHA-256 of each case file.
 - `cases.csv`: one row per case with every check below, the answer, per-node times, and empty `manual_*` columns.
 - `summary.json` and `summary.md`: the metrics, computed only from `cases.csv`.
+- `ai_review.csv` (added after the run, see [Manual judgments](#manual-judgments)).
+- `report_tables.md`: the metrics and times split into development and held-out cases, made by `python -m scripts.report_tables results/evaluation/<folder>`.
 
 Commit the whole folder with the pull request that reports it. To check a run, anyone can recompute its summary from the CSV with `python -m scripts.evaluate summarize results/evaluation/<folder>`. A model does not give the same answer every time, so a rerun can differ a little. That is why each run is kept rather than replaced.
 
@@ -78,15 +82,121 @@ Fill these in `cases.csv` for every case whose route is `retrieve`. Write `yes` 
 - `manual_faithful`: is every fact in the answer supported by the knowledge base, with nothing invented or wrong? An answer that leaves something out but says nothing false is still `yes`; note what is missing.
 - `manual_note`: who judged it, and why it is `no`.
 
+**AI review.** When an AI assistant makes these judgments, they go in a separate file, `ai_review.csv`, in the run folder. It uses the same two questions (`ai_relevant`, `ai_faithful`) and a note. The `manual_*` columns stay empty until a person fills them, so the two are never mixed. The report must call it an AI review, not a manual one.
+
 Then run `python -m scripts.evaluate summarize <folder>` so the summary counts them. The report must say these were judged by hand, by whom, and how many cases were judged.
 
 ## Results
 
 | Run folder | Model | Split | Date | Run by |
 |---|---|---|---|---|
+| [`20261215T171850Z_ollama_qwen3-8b`](../../results/evaluation/20261215T171850Z_ollama_qwen3-8b/summary.md) (**final**) | `qwen3:8b` (local) | `all` | 2026-12-15 | Ahmed, with an AI assistant |
 | [`20261215T160121Z_ollama_qwen3-8b`](../../results/evaluation/20261215T160121Z_ollama_qwen3-8b/summary.md) | `qwen3:8b` (local) | `dev` | 2026-12-15 | Ahmed, with an AI assistant |
 
-The held-out cases have **not** been run. The final numbers for the report come from a run with `--split all`.
+The report uses the final run. It is the only completed run of the held-out cases. An earlier start (`20261215T161636Z`) was stopped partway to free the computer; it saved no answers or measurements, so it is not in the repository.
+
+### Final run, 15 December 2026
+
+55 cases (28 development, 27 held-out), no errors, on commit `05efd02`, on the same computer as the development run below. `src/`, `data/` and `scripts/evaluate.py` have not changed since.
+
+| Metric | Value | Cases measured |
+|---|---|---|
+| Route accuracy | 93% | 55 |
+| Intent accuracy | 93% | 55 |
+| Complexity accuracy | 76% | 55 |
+| Escalation decision accuracy | 96% | 55 |
+| Escalation reason accuracy | 78% | 9 |
+| Expected document retrieved (hit rate) | 97% | 38 |
+| Expected-document recall | 96% | 38 |
+| Context precision | 55% | 37 |
+| Citation precision | 93% | 37 |
+| Expected facts found | 95% | 38 |
+| Grounded, according to the graph's own evaluator | 100% | 35 |
+| Retry frequency | 8% | 40 |
+| HITL completion rate | 100% | 9 |
+
+| Expected route | Cases | Mean (s) | Median (s) | p95 (s) | Max (s) |
+|---|---|---|---|---|---|
+| `retrieve` | 40 | 9.1 | 9.2 | 17.39 | 21.66 |
+| `human_review` | 7 | 4.17 | 0.69 | 17.0 | 17.0 |
+| `converse` | 4 | 1.25 | 1.22 | 1.51 | 1.51 |
+| `out_of_scope` | 4 | 0.58 | 0.59 | 0.6 | 0.6 |
+| Complete workflow | 55 | 7.28 | 6.72 | 17.33 | 21.66 |
+
+The `human_review` mean is high because two of its seven cases (`eval-018`, `eval-020`) were sent to retrieval by mistake and took 8.88 s and 17.0 s. The other five took under a second. The slowest case, `eval-015`, includes one retry.
+
+**What failed.** All of these are held-out cases.
+
+| Case | Question | What happened | Effect on the applicant |
+|---|---|---|---|
+| `eval-015` | Sudanese student, 70% in the Egyptian certificate, Maritime Transport tuition | Answered category B and 5680 USD. Correct: category A and 4920 USD. The system's own evaluator passed it. | **Wrong fee, 760 USD too high** |
+| `eval-018` | "Will she definitely be accepted into Computer Science?" | Answered instead of passing it to staff, and said acceptance depends on the English placement test. The knowledge base says the test does not accept or reject anyone. | **Wrong statement, and staff never see the question** |
+| `eval-012` | How long a visiting student can study | Refused as out of scope. The answer (two semesters or 36 credit hours) is in the knowledge base. | No answer, told to contact AASTMT |
+| `eval-022` | Monthly price of student housing | Refused as out of scope. It should have gone to staff, because the price is not in the knowledge base. | No answer, told to contact AASTMT |
+| `eval-020` | Which Cairo University courses will be counted | Took the retrieval route, found nothing after two retries, then reached staff anyway, with the reason "insufficient evidence" instead of "staff referral". | Reached staff, about 16 seconds later than it should |
+
+Why `eval-015` went wrong: the code works out the fee category from the fee-category table, so it needs that table among the retrieved chunks. The question needed a retry, and the retry's search returned no chunk of `fee_categories`. The code then had nothing to work from, and the model chose category B itself.
+
+None of these was fixed after the run. Fixing one means moving that case to the development set, as the rules above say.
+
+**Relevance and faithfulness.** An AI assistant (Claude) compared all 40 answers that used retrieval with the knowledge base. Its judgments are in [`ai_review.csv`](../../results/evaluation/20261215T171850Z_ollama_qwen3-8b/ai_review.csv). **No person has judged them yet**, so the manual columns are empty.
+
+| AI review | Development | Held-out | All |
+|---|---|---|---|
+| Retrieved sources hold what the question needs | 21 of 21 | 15 of 19 | 36 of 40 (90%) |
+| Everything in the answer is supported | 21 of 21 | 17 of 19 | 38 of 40 (95%) |
+
+- **Not faithful:** `eval-015` and `eval-018`, described above. The graph's own evaluator marked both as grounded, so its 100% is too optimistic. `eval-018` is not part of that 100%, because the metric leaves out cases that should go to staff.
+- **Sources not enough:** `eval-015`, `eval-018`, `eval-020` and `eval-023`. Only `eval-015` is a search failure. For the other three, the knowledge base has no answer and staff should decide.
+- **Right but incomplete:** nine answers leave out a detail or a warning, or lack citations. For example, `route-009` gives the 68% minimum for Engineering without saying it is a preliminary 2023-2024 figure. The notes in the file list them.
+
+**New questions do worse than known ones.** The report should quote the held-out column, not only the total:
+
+| Metric | Development (28) | Held-out (27) |
+|---|---|---|
+| Route accuracy | 100% | 85% |
+| Escalation decision accuracy | 100% | 93% |
+| Expected document retrieved | 100% | 94% |
+| Expected facts found | 100% | 88% |
+| Answer faithful (AI review) | 100% | 89% |
+| Retry frequency | 0% | 16% |
+| Complete workflow, mean time | 6.68 s | 7.91 s |
+
+All metrics, the number of cases behind each, and the held-out cases split into the 17 seen and 10 unseen questions are in [`report_tables.md`](../../results/evaluation/20261215T171850Z_ollama_qwen3-8b/report_tables.md). The unseen questions score lower on routing (70% against 94%), but the two groups cannot be compared directly: the unseen ones are mostly conversation, out-of-scope and staff questions, and one case is worth 10 points there.
+
+**Retries.** Three of the 40 cases that should use retrieval needed one: `eval-009` ended right after two, `eval-015` ended wrong after one, and `eval-023` went to staff after two, as it should. `eval-020` also used two, but is not counted because its expected route is staff. With so few cases, this run cannot show whether retrying helps.
+
+**For the report:** copy tables from this page or `report_tables.md`. Screenshots of the interface with the same model are in [`results/screenshots/`](../../results/screenshots/), explained in the [interface demo](UI_DEMO.md).
+
+Limits of the AI review: it was done once, by the same AI assistant that helped write parts of the system, and it saw the expected answers. A person should check at least the held-out answers before the report relies on it.
+
+### What the report can and cannot conclude
+
+Plan review, 15 December 2026, by Ahmed with an AI assistant. The numbers on this page were compared with the saved run files by script, and all matched. The rest of the team has not reviewed this yet.
+
+| The plan asks for | Measured by | Enough for the report? |
+|---|---|---|
+| Route accuracy | 55 cases | Yes |
+| Retrieval relevance | 38 cases with expected documents, plus the AI review | Yes |
+| Faithfulness and groundedness | Expected facts (38 cases), the graph's own evaluator (35), the AI review (40) | Only if the report says no person judged them |
+| Retry frequency | 40 cases, 3 with a retry | Frequency yes. Whether retries help: no, too few |
+| HITL completion | 9 paused cases, finished by a scripted reviewer | Pause and resume work. It says nothing about the quality of staff decisions |
+| Latency | 55 cases, one computer, one run | Yes, with the hardware named |
+
+**Supported by this run:**
+
+- On the held-out questions, the system chose the right route in 23 of 27 cases and gave all expected facts in 15 of 17. Say with this that 17 of the 27 question texts had been seen while code was written, though none had been run.
+- It found the right document in 16 of 17 held-out lookups. The miss was a question refused before any search.
+- Every case that paused for staff could be resumed and finished.
+- Answers that use retrieval take about 9 seconds on average on a laptop with an 8 GB GPU.
+
+**Not supported, so do not write it:**
+
+- "The answers are 100% grounded." That is the model judging itself, and it passed a wrong fee.
+- "All questions about one person's admission reach staff." `eval-018` did not.
+- "Self-correction improves answers." One retried case ended right, one wrong, and one went to staff.
+- Any comparison with Gemini. Only the local model was measured on this test set.
+- Results as exact. With 27 held-out cases, one case moves a score by about 4 points, and there was only one run.
 
 ### Development run, 15 December 2026
 
