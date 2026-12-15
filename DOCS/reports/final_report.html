@@ -152,6 +152,46 @@ caption { margin: 0 0 1.5mm; caption-side: top; break-after: avoid; }
 <tr><td>Checkpoints in memory</td><td>No setup</td><td>A restart loses the questions that wait for staff</td></tr>
 </tbody></table>
 
+<h1 id="kb">4. Knowledge base</h1>
+<h2>Sources</h2>
+<table>
+<caption>Table 6. Original documents</caption>
+<thead><tr><th style="width:30%">Document</th><th style="width:13%">Pages</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>Fee brochure 2026-2027 (Arabic)</td><td>8</td><td>Fees, deadlines, score bands, dual degrees. Wins when sources disagree.</td></tr>
+<tr><td>Admission fair questions (Arabic)</td><td>10</td><td>Admission rules, certificates, transfers. Its minimum scores date from 2023-2024.</td></tr>
+<tr><td>Additional details (English)</td><td>9</td><td>Study lengths, Aswan branch, campuses. An unofficial summary compiled in December 2026 from AASTMT pages.</td></tr>
+</tbody></table>
+<p>From these the team made 13 English Markdown files. Twelve are for applicants. One lists the cases that staff must decide, and is internal. Each file states its title, version, sources, audience and language, and its sections cite the pages of the original.</p>
+<h2>Preparation</h2>
+<ol>
+<li><b>Loading.</b> Each section becomes one document with its metadata. A file with missing or invalid metadata stops the process; it is never skipped in silence.</li>
+<li><b>Chunking.</b> A section stays whole if it fits 1000 characters. Longer tables are split between rows, and each piece repeats the heading and the column names. The 101 sections become 105 chunks.</li>
+<li><b>Indexing.</b> Each chunk is stored with its section path and version in front, so a fee carries its academic year into the search.</li>
+</ol>
+<h2>Data challenges</h2>
+<h3>Translation</h3>
+<p>The originals are in Arabic, and the system works in English. An AI assistant translated and organised the content. It was then checked against the originals with AI assistance, without a separate line-by-line check by a person. In Task 15 a script compared 227 numbers with the text of the cited PDF. It did not find 13 of them: 11 are years or the Academy's phone number, and 2 are the 300 USD application fee, which is visible on page 5 of the brochure but missing from the PDF's text. The Arabic originals remain the authority.</p>
+<h3>Conflicting sources</h3>
+<p>The fee brochure and the older list of questions disagreed on 17 topics. We kept the brochure's version and recorded what was removed. Examples:</p>
+<table>
+<thead><tr><th>Topic</th><th>Older document (removed)</th><th>Brochure 2026-2027 (used)</th></tr></thead>
+<tbody>
+<tr><td>Application fee</td><td>200 USD or 1800 EGP</td><td>300 USD</td></tr>
+<tr><td>Yearly tuition increase</td><td>100 USD</td><td>150 USD</td></tr>
+<tr><td>Last day for a full deposit refund</td><td>15 August</td><td>13 August 2026</td></tr>
+</tbody></table>
+<h3>Outdated and unconfirmed facts</h3>
+<p>Some facts exist only in an old or unofficial source. We kept them but marked them. Minimum scores are labelled as 2023-2024 figures. The brochure's deadlines have passed, so an answer that gives one adds a warning. A section marked "needs confirmation" sends the answer to staff. Open questions include:</p>
+<ul>
+<li>the currency of the Aswan fees: the source says Egyptian pounds, but the amounts look like US dollars;</li>
+<li>whether Engineering takes four or five years;</li>
+<li>which tuition applies to Management at El Alamein: the brochure gives a separate price only for two dual degrees.</li>
+</ul>
+<p>One gap was closed by a team decision. The brochure gives an El Alamein price for Engineering only with a dual degree. Seif decided to present it as the general price there. AASTMT has not confirmed this.</p>
+<h3>Permission to publish</h3>
+<p>The repository is public. Seif confirmed that the team may publish the admission questions and their translation. The project notes record no separate permission for the other two files, so this should be settled before the repository is used beyond the course.</p>
+
 <h1 id="challenges">5. Technical challenges and solutions</h1>
 <h2>Right number, wrong row</h2>
 <p><b>Problem.</b> This was the most serious one. In the first run with the real model on 14 December, three answers with wrong fees reached the applicant. The model took real numbers from the wrong row, column or category. The evaluator passed them, because the numbers did appear in the documents.</p>
@@ -186,6 +226,74 @@ caption { margin: 0 0 1.5mm; caption-side: top; break-after: avoid; }
 <h2>Unreliable output from a small model</h2>
 <p><b>Problem.</b> In a full test run, the local model added one closing brace too many after a valid reply, and a correct answer was thrown away. We then simulated other faults. An empty reply reached the applicant as an empty answer, and a score written in words crashed the run.</p>
 <p><b>Solution.</b> Every model reply is checked before it is used. Harmless extra text is ignored. Anything unclear ends in a readable error and is never guessed.</p>
+
+<h1 id="eval">6. Evaluation and case studies</h1>
+<h2>Method</h2>
+<p>The test set has 55 invented questions. Each states the expected route, the documents that hold the evidence, the facts the answer must contain, and whether staff should decide.</p>
+<ul>
+<li><b>Development questions (28)</b> were used while building the system, so their scores are too optimistic.</li>
+<li><b>Held-out questions (27)</b> were first run in the final measurement. The text of 17 of them had been shown to the AI assistant while it wrote one lookup, although none had been run. The other 10 were unseen.</li>
+</ul>
+<p>The code was frozen, all 55 questions were run once, and the results were saved before anything was fixed. The run used <code>qwen3:8b</code> and <code>nomic-embed-text</code> on a laptop with an Intel Core i7-13650HX, 24 GB of memory and an NVIDIA RTX 5050 with 8 GB.</p>
+<table>
+<caption>Table 7. What the quality metrics mean</caption>
+<tbody>
+<tr><td style="width:34%"><b>Expected document found</b></td><td>At least one document with the evidence is among the retrieved chunks.</td></tr>
+<tr><td><b>Context precision</b></td><td>Share of retrieved chunks that come from an expected document.</td></tr>
+<tr><td><b>Expected facts found</b></td><td>Share of the required numbers or words that appear in the answer.</td></tr>
+<tr><td><b>Supported (own evaluator)</b></td><td>The system's own model says every fact is in the documents. This is self-judgment.</td></tr>
+<tr><td><b>Relevant, faithful (AI review)</b></td><td>An AI assistant compared each answer with the knowledge base. <b>No person has repeated this review.</b></td></tr>
+</tbody></table>
+<h2 id="results">Results</h2>
+<table>
+<caption>Table 8. Final run, 15 December 2026. The number of measured cases is in brackets.</caption>
+<thead><tr><th>Metric</th><th class="n">Development</th><th class="n">Held-out</th><th class="n">All</th></tr></thead>
+<tbody>
+<tr><td>Correct route</td><td class="n">100% (28)</td><td class="n"><b>85% (27)</b></td><td class="n">93% (55)</td></tr>
+<tr><td>Correct decision to involve staff</td><td class="n">100% (28)</td><td class="n"><b>93% (27)</b></td><td class="n">96% (55)</td></tr>
+<tr><td>Correct complexity</td><td class="n">82% (28)</td><td class="n"><b>70% (27)</b></td><td class="n">76% (55)</td></tr>
+<tr><td>Retrieval: expected document found</td><td class="n">100% (21)</td><td class="n"><b>94% (17)</b></td><td class="n">97% (38)</td></tr>
+<tr><td>Retrieval: context precision</td><td class="n">56% (21)</td><td class="n"><b>53% (16)</b></td><td class="n">55% (37)</td></tr>
+<tr><td>Retrieval: relevant (AI review)</td><td class="n">100% (21)</td><td class="n"><b>79% (19)</b></td><td class="n">90% (40)</td></tr>
+<tr><td>Expected facts found</td><td class="n">100% (21)</td><td class="n"><b>88% (17)</b></td><td class="n">95% (38)</td></tr>
+<tr><td>Groundedness (own evaluator)</td><td class="n">100% (19)</td><td class="n"><b>100% (16)</b></td><td class="n">100% (35)</td></tr>
+<tr><td>Faithfulness (AI review)</td><td class="n">100% (21)</td><td class="n"><b>89% (19)</b></td><td class="n">95% (40)</td></tr>
+<tr><td>Questions with a retry</td><td class="n">0% (21)</td><td class="n"><b>16% (19)</b></td><td class="n">8% (40)</td></tr>
+<tr><td>Paused runs resumed and finished</td><td class="n">100% (5)</td><td class="n"><b>100% (4)</b></td><td class="n">100% (9)</td></tr>
+</tbody></table>
+<p><b>The held-out column is the one that matters.</b> New questions did clearly worse than known ones. On the 10 unseen questions, the route was right for 7.</p>
+<table id="latency">
+<caption>Table 9. Time from question to answer or pause, in seconds, by expected route</caption>
+<thead><tr><th>Route</th><th class="n">Cases</th><th class="n">Mean</th><th class="n">Median</th><th class="n">95th percentile</th><th class="n">Longest</th></tr></thead>
+<tbody>
+<tr><td>Search</td><td class="n">40</td><td class="n">9.10</td><td class="n">9.20</td><td class="n">17.39</td><td class="n">21.66</td></tr>
+<tr><td>Human review</td><td class="n">7</td><td class="n">4.17</td><td class="n">0.69</td><td class="n">17.00</td><td class="n">17.00</td></tr>
+<tr><td>Conversation</td><td class="n">4</td><td class="n">1.25</td><td class="n">1.22</td><td class="n">1.51</td><td class="n">1.51</td></tr>
+<tr><td>Out of scope</td><td class="n">4</td><td class="n">0.58</td><td class="n">0.59</td><td class="n">0.60</td><td class="n">0.60</td></tr>
+<tr><td>All</td><td class="n">55</td><td class="n">7.28</td><td class="n">6.72</td><td class="n">17.33</td><td class="n">21.66</td></tr>
+</tbody></table>
+<p>Search is slowest because it calls the model three times: to classify, write and check. Human review has a high mean because two of its seven questions were wrongly sent to search first. The other five took less than a second.</p>
+<h2 id="faithful">Groundedness and faithfulness</h2>
+<p>The system's own evaluator found every answer supported, but that is not reliable evidence. The AI review found two unfaithful answers among 40, and the evaluator had passed both. Nine more answers were right but left out a detail, a warning or a citation. The AI review has limits too: it was done once, by the same assistant that helped to write the system.</p>
+<h2 id="failures">What failed</h2>
+<table>
+<caption>Table 10. The five failed questions of the final run, all held-out</caption>
+<thead><tr><th style="width:26%">Question</th><th>What happened</th><th style="width:31%">Fix made afterwards</th></tr></thead>
+<tbody>
+<tr><td>Sudanese student with 70%: tuition for Maritime Transport?</td><td><b>Wrong fee:</b> 5680 USD instead of 4920 USD. The retry lost the score table.</td><td>A retry keeps its tables</td></tr>
+<tr><td>"Will she definitely be accepted into Computer Science?"</td><td><b>Answered, and wrongly:</b> it said acceptance depends on the English test. Staff never saw it.</td><td>Questions about one person's acceptance go to staff</td></tr>
+<tr><td>How long can a visiting student study?</td><td>Refused as out of scope, although the answer is in the documents.</td><td>Visiting students count as admissions</td></tr>
+<tr><td>Monthly price of student housing?</td><td>Refused. The price is not in the documents, so staff should have received it.</td><td>Housing prices count as admissions</td></tr>
+<tr><td>Which of my Cairo University courses will count?</td><td>Reached staff, but only after two useless retries.</td><td>Goes straight to staff</td></tr>
+</tbody></table>
+<p>After these fixes, the same 55 questions all took the right route and contained all expected facts. <b>This does not measure quality on new questions,</b> because the system was changed using five of them and the other 50 had already been run. A last run in Task 15 gave the same result, except that one question ended in an error, which was then fixed.</p>
+<h2>What these results support</h2>
+<ul>
+<li>The system chose the right route for 23 of 27 held-out questions and gave all expected facts for 15 of 17.</li>
+<li>Pausing and resuming worked in all nine paused cases. A script played the staff member, so this says nothing about the quality of staff decisions.</li>
+<li><b>They do not show that retrying helps.</b> Only three search questions needed a retry: one ended right, one wrong, and one went to staff as it should.</li>
+<li>With 27 held-out questions, one question moves a score by about 4 points, and there was only one run.</li>
+</ul>
 
 <h1 id="security">7. Security and privacy</h1>
 <h2>Controls</h2>

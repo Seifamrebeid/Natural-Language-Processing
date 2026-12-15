@@ -358,7 +358,7 @@ The report must be a PDF (`DOCS/reports/final_report.pdf`) and must include the 
 - [x] Write the problem definition and project motivation (target users, why single-pass RAG is inadequate, how agentic orchestration helps), the contribution matrix from the git history, and the security and privacy section ([source](../reports/final_report.html)).
 - [ ] Each member confirms their row in the contribution matrix.
 - [x] Write the RAG architecture, LangGraph state/routes, retrieval/refinement loop, and workflow diagram explanation; include the state-schema diagram and the technical challenges and solutions for the graph and retrieval.
-- [ ] Write the knowledge-base section, document the data challenges (Arabic translation, conflicting sources, outdated figures, items needing confirmation, publishing permission) and how they were handled, and report evaluation methods and measured results.
+- [x] Write the knowledge-base section, document the data challenges (Arabic translation, conflicting sources, outdated figures, items needing confirmation, publishing permission) and how they were handled, and report evaluation methods and measured results.
 - [ ] Assemble the README (including a sample-queries section with one query per conditional branch and the HITL interrupt, taken from `data/sample_queries.json`), setup instructions, title page with GitHub usernames, UI screenshots, HITL walkthrough, limitations, future work, and the PDF export of the report.
 - [ ] Review the section describing your work and verify the report against the assignment requirements.
 
