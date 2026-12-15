@@ -170,6 +170,34 @@ All metrics, the number of cases behind each, and the held-out cases split into 
 
 Limits of the AI review: it was done once, by the same AI assistant that helped write parts of the system, and it saw the expected answers. A person should check at least the held-out answers before the report relies on it.
 
+### What the report can and cannot conclude
+
+Plan review, 15 December 2026, by Ahmed with an AI assistant. The numbers on this page were compared with the saved run files by script, and all matched. The rest of the team has not reviewed this yet.
+
+| The plan asks for | Measured by | Enough for the report? |
+|---|---|---|
+| Route accuracy | 55 cases | Yes |
+| Retrieval relevance | 38 cases with expected documents, plus the AI review | Yes |
+| Faithfulness and groundedness | Expected facts (38 cases), the graph's own evaluator (35), the AI review (40) | Only if the report says no person judged them |
+| Retry frequency | 40 cases, 3 with a retry | Frequency yes. Whether retries help: no, too few |
+| HITL completion | 9 paused cases, finished by a scripted reviewer | Pause and resume work. It says nothing about the quality of staff decisions |
+| Latency | 55 cases, one computer, one run | Yes, with the hardware named |
+
+**Supported by this run:**
+
+- On the held-out questions, the system chose the right route in 23 of 27 cases and gave all expected facts in 15 of 17. Say with this that 17 of the 27 question texts had been seen while code was written, though none had been run.
+- It found the right document in 16 of 17 held-out lookups. The miss was a question refused before any search.
+- Every case that paused for staff could be resumed and finished.
+- Answers that use retrieval take about 9 seconds on average on a laptop with an 8 GB GPU.
+
+**Not supported, so do not write it:**
+
+- "The answers are 100% grounded." That is the model judging itself, and it passed a wrong fee.
+- "All questions about one person's admission reach staff." `eval-018` did not.
+- "Self-correction improves answers." One retried case ended right, one wrong, and one went to staff.
+- Any comparison with Gemini. Only the local model was measured on this test set.
+- Results as exact. With 27 held-out cases, one case moves a score by about 4 points, and there was only one run.
+
 ### Development run, 15 December 2026
 
 28 cases, no errors, one run. Hardware: Intel Core i7-13650HX, 24 GB RAM, NVIDIA RTX 5050 Laptop (8 GB), both models fully on the GPU, Ollama 0.40.16.
