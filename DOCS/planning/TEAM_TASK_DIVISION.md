@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 12 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 was finished on 2026-12-15 with the real-model acceptance check and the staff page. Task 13 has started: the FastAPI layer and the React app are built and tested; the demo through the UI and the team's approval of D17 and D18 are open. Task 14 has started: the held-out test set, the measuring script and the method page ([EVALUATION.md](../evaluation/EVALUATION.md)) are built and tested with a stand-in model; no real-model results exist yet, and Ahmed will make the first run.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 13 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 was finished on 2026-12-15 with the real-model acceptance check and the staff page. Task 13 was finished the same day: the FastAPI layer and the React app are built, and the demo passed in a browser; the team's approval of D17 and D18 is open. Task 14 has started: the held-out test set, the measuring script and the method page ([EVALUATION.md](../evaluation/EVALUATION.md)) are built and tested with a stand-in model; no real-model results exist yet, and Ahmed will make the first run.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -286,16 +286,16 @@ Supply the graph interface, test the integrated application, and check that sour
 
 #### Small tasks and checkpoints
 
-- [ ] Review the interface against the assignment requirements and coordinate a complete demo.
+- [x] Review the interface against the assignment requirements and coordinate a complete demo.
 - [x] Provide and integrate the graph invocation/result interface, including route history and resume state.
 - [x] Build the FastAPI endpoints with the reviewer key and allowed-origin checks, and test them.
 - [x] Check that fee and program details, source citations, and evaluation messages are understandable and accurate.
 - [x] Build the query input, answer/source views, progress details, and HITL controls.
-- [ ] Run program, fee, multi-step, general conversation, out-of-scope, retry, and human-escalation examples through the UI.
+- [x] Run program, fee, multi-step, general conversation, out-of-scope, retry, and human-escalation examples through the UI.
 
 **Checkpoint:** A user can see and complete each required workflow from the interface.
 
-**Progress (2026-12-15):** every required workflow passes through the running API, and the fee answers were checked against the knowledge base ([results](../graph/CHECKS.md#task-13-answer-check-15-december-2026)). Still open: someone clicks through the [demo checklist](../evaluation/UI_DEMO.md) in a browser, the team holds the demo, and the team decides on D17 and D18.
+**Progress (2026-12-15):** every required workflow passes through the running API, and the fee answers were checked against the knowledge base ([results](../graph/CHECKS.md#task-13-answer-check-15-december-2026)). The interface was compared with the assignment, and the complete demo passed in Chrome as an automated run ([checklist and screenshots](../evaluation/UI_DEMO.md)). The team's decision on D17 and D18 is still open.
 
 ### 🟢 Task 14: Create the evaluation set and measure results
 

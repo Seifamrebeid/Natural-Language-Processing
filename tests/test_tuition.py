@@ -41,11 +41,14 @@ def _prices(question: str) -> set[tuple[str, str, str, str]]:
 
 
 def test_score_gives_the_price_for_each_branch_group() -> None:
-    assert _prices(ENGINEERING) == {("Alamein", "A", "5810", "6455"), ("other branches", "B", "6260", "6455")}
+    assert _prices(ENGINEERING) == {
+        ("Alamein", "A", "5810", "6455"),
+        ("all branches except Alamein", "B", "6260", "6455"),
+    }
 
 
 def test_the_closest_program_row_is_used() -> None:
-    assert _prices(PHARMACY) == {("other branches", "A", "6000", "6200")}
+    assert _prices(PHARMACY) == {("all branches except Alamein", "A", "6000", "6200")}
 
 
 def test_a_stated_category_needs_no_score() -> None:

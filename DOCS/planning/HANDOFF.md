@@ -50,7 +50,8 @@ python -m src.graph.workflow "How much is Law per semester?"
 |---|---|
 | 1 to 11 | Finished |
 | 12 human review | Finished on 15 December 2026: pause and resume by Mohamed (`src/human_loop/review.py`, D15, D16), staff page by Ahmed, [acceptance check](../graph/CHECKS.md#task-12-acceptance-check-15-december-2026) |
-| 13, 14 | In progress |
+| 13 interface | Finished on 15 December 2026, [demo results](../evaluation/UI_DEMO.md); D17 and D18 still need the team's approval |
+| 14 | In progress |
 | 15 to 17 | Not started |
 
 ## 5. What to do, in order

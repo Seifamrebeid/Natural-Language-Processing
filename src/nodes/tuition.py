@@ -32,9 +32,12 @@ _FROM_OTHER = re.compile(
 _SAYS_OTHER = re.compile(r"\bother (?:countr|national)|non-egyptian|foreign", re.IGNORECASE)
 
 
+_ALAMEIN, _NOT_ALAMEIN = "Alamein", "all branches except Alamein"
+
+
 class TuitionOption(NamedTuple):
     program: str
-    place: str  # "Alamein", "other branches", or "" when the category was stated
+    place: str  # _ALAMEIN, _NOT_ALAMEIN, or "" when the category was stated
     category: str
     supporting: str  # USD per semester for Egypt and Sudan
     other: str  # USD per semester for other countries
@@ -51,10 +54,10 @@ def tuition_options(question: str, documents: list[RetrievedChunk]) -> list[Tuit
     general, alamein = _named_rows(question, documents)
     options: list[TuitionOption] = []
     for place, category in _categories(question, documents):
-        if place == "Alamein" or (not place and not general):
+        if place == _ALAMEIN or (not place and not general):
             rows = alamein or general
         else:
-            rows = [row for row in general if place != "other branches" or "(Alamein)" not in row["Program"]]
+            rows = [row for row in general if place != _NOT_ALAMEIN or "(Alamein)" not in row["Program"]]
         for row in rows:
             supporting, other = _price(row, _SUPPORTING, category), _price(row, _OTHER, category)
             option = TuitionOption(row["Program"], place, category, supporting, other)
@@ -119,7 +122,7 @@ def _categories(question: str, documents: list[RetrievedChunk]) -> list[tuple[st
     if len(stated) == 1:
         return [("", stated.pop())]
     return [
-        ("Alamein" if line.startswith("Alamein") else "other branches", category)
+        (_ALAMEIN if line.startswith(_ALAMEIN) else _NOT_ALAMEIN, category)
         for line, category in worked_categories(question, documents)
     ]
 
