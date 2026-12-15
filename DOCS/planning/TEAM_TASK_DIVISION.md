@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 13 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 was finished on 2026-12-15 with the real-model acceptance check and the staff page. Task 13 was finished the same day: the FastAPI layer and the React app are built, and the demo passed in a browser; the team's approval of D17 and D18 is open. Task 14 has started: the held-out test set, the measuring script and the method page ([EVALUATION.md](../evaluation/EVALUATION.md)) are built and tested with a stand-in model; no real-model results exist yet, and Ahmed will make the first run.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 13 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 was finished on 2026-12-15 with the real-model acceptance check and the staff page. Task 13 was finished the same day: the FastAPI layer and the React app are built, and the demo passed in a browser; the team's approval of D17 and D18 is open. Task 14 has started: the held-out test set, the measuring script and the method page ([EVALUATION.md](../evaluation/EVALUATION.md)) are built, and Ahmed ran the 28 development cases with the real model on 2026-12-15 ([results](../evaluation/EVALUATION.md#results)). The held-out run, the manual judgments and the team's review of the plan are open.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -312,7 +312,7 @@ The report must state how metrics were calculated and note any manual judgments.
 #### Small tasks and checkpoints
 
 - [ ] Review the evaluation plan and ensure report conclusions match the recorded measurements.
-- [ ] Run retrieval and graph-route tests and help diagnose low-quality results.
+- [x] Run retrieval and graph-route tests and help diagnose low-quality results.
 - [ ] Lead the test set, expected evidence, metric definitions, and relevance/groundedness assessment. Use only synthetic or anonymized cases; no real applicant data.
 - [ ] Record results in a reproducible format, write the testing and evaluation documentation (methods and actual results), and prepare tables or screenshots for the report.
 - [ ] Run assigned cases and report actual results, including failures and latency.

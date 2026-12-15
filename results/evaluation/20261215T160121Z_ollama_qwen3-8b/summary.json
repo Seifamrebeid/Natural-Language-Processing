@@ -1,0 +1,132 @@
+{
+  "cases": 28,
+  "splits": {
+    "dev": 28
+  },
+  "errors": 0,
+  "routing": {
+    "route_accuracy": {
+      "value": 1.0,
+      "n": 28
+    },
+    "intent_accuracy": {
+      "value": 1.0,
+      "n": 28
+    },
+    "complexity_accuracy": {
+      "value": 0.821,
+      "n": 28
+    },
+    "escalation_accuracy": {
+      "value": 1.0,
+      "n": 28
+    },
+    "escalation_reason_accuracy": {
+      "value": 0.8,
+      "n": 5
+    }
+  },
+  "retrieval": {
+    "doc_hit_rate": {
+      "value": 1.0,
+      "n": 21
+    },
+    "doc_recall": {
+      "value": 1.0,
+      "n": 21
+    },
+    "context_precision": {
+      "value": 0.563,
+      "n": 21
+    },
+    "citation_precision": {
+      "value": 0.921,
+      "n": 21
+    },
+    "manual_relevant": {
+      "value": null,
+      "n": 0
+    }
+  },
+  "faithfulness": {
+    "expected_facts_found": {
+      "value": 1.0,
+      "n": 21
+    },
+    "evaluator_grounded": {
+      "value": 1.0,
+      "n": 19
+    },
+    "manual_faithful": {
+      "value": null,
+      "n": 0
+    }
+  },
+  "quality_loop": {
+    "retrieval_cases": 21,
+    "retry_frequency": {
+      "value": 0.0,
+      "n": 21
+    },
+    "mean_retries": {
+      "value": 0.0,
+      "n": 21
+    },
+    "retry_distribution": {
+      "0": 21
+    }
+  },
+  "hitl": {
+    "escalated": 5,
+    "completion_rate": {
+      "value": 1.0,
+      "n": 5
+    },
+    "resume_latency_s": {
+      "n": 5,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    }
+  },
+  "latency_s": {
+    "end_to_end": {
+      "n": 28,
+      "mean": 6.79,
+      "median": 6.59,
+      "p95": 12.72,
+      "max": 16.16
+    },
+    "by_expected_route": {
+      "converse": {
+        "n": 2,
+        "mean": 1.2,
+        "median": 1.2,
+        "p95": 1.29,
+        "max": 1.29
+      },
+      "human_review": {
+        "n": 3,
+        "mean": 0.68,
+        "median": 0.61,
+        "p95": 0.84,
+        "max": 0.84
+      },
+      "out_of_scope": {
+        "n": 2,
+        "mean": 0.6,
+        "median": 0.6,
+        "p95": 0.61,
+        "max": 0.61
+      },
+      "retrieve": {
+        "n": 21,
+        "mean": 8.79,
+        "median": 7.96,
+        "p95": 12.72,
+        "max": 16.16
+      }
+    }
+  }
+}

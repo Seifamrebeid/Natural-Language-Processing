@@ -1,13 +1,13 @@
 # Evaluation: test set, metrics and results (Task 14)
 
-This page says what we test, how each number is calculated, and where the measured results are. It has no results yet: the first real-model run is Ahmed's (see [Running it](#running-it)). Numbers from the stand-in model in `tests/test_evaluate.py` check the measuring code only and are never results.
+This page says what we test, how each number is calculated, and where the measured results are. The first real-model run is in [Results](#results); it covers the development cases only. Numbers from the stand-in model in `tests/test_evaluate.py` check the measuring code only and are never results.
 
 ## Test set
 
 | File | Split | Cases | Used while tuning? |
 |---|---|---|---|
 | `data/sample_queries.json` | `dev` | 28 (`route-001` to `route-028`) | Yes. Prompts and fixes were checked against these, so they overstate quality. |
-| `data/evaluation/held_out.json` | `held_out` | 27 (`eval-001` to `eval-027`) | No. Written on 2026-12-14 and not run against any model yet. |
+| `data/evaluation/held_out.json` | `held_out` | 27 (`eval-001` to `eval-027`) | No. Written on 2026-12-14 and not run against any model yet. See the note below. |
 
 Each case follows `EvalCase` in `src/schemas.py`: question, expected intent, route and complexity, the documents that hold the evidence (`expected_doc_ids`), facts the answer must state (`expected_facts`), and whether it should go to a reviewer and why. Every expected fact was looked up in `data/knowledge_base/` when the case was written; the `notes` field says which section.
 
@@ -20,6 +20,8 @@ What the held-out cases cover:
 | Escalation | `eval-018` to `eval-021` | eligibility of one person, fee waiver, course equivalency, complaint |
 | Insufficient evidence | `eval-022`, `eval-023` | housing price (not in the knowledge base), a program AASTMT does not list |
 | Conversation and out of scope | `eval-024` to `eval-027` | greeting, thanks, laptop advice, football |
+
+**Note (2026-12-15):** while the tuition lookup in `src/nodes/tuition.py` was being written, a file search showed the text of 17 held-out questions (not their expected answers, apart from the `eval-014` example on this page) to the AI assistant writing it. None was run, and the lookup was not changed to suit them. The team should decide whether to replace those questions before the final run, and the report should mention this.
 
 **Rules for the held-out file.** Do not run it while changing prompts, thresholds or code. Run it once for the final measurement, with `--split all`. If a held-out case shows a bug and someone fixes it, that case has been used for tuning: move it to `sample_queries.json` with `"split": "dev"` and say so in the report. All cases are synthetic; none use real applicant data.
 
@@ -80,8 +82,51 @@ Then run `python -m scripts.evaluate summarize <folder>` so the summary counts t
 
 ## Results
 
-No real-model run has been recorded yet. When one is, list it here with its folder, model, date and who ran it, and copy the main table from its `summary.md`. Report failures and slow cases as they are.
-
 | Run folder | Model | Split | Date | Run by |
 |---|---|---|---|---|
-| (none yet) | | | | |
+| [`20261215T160121Z_ollama_qwen3-8b`](../../results/evaluation/20261215T160121Z_ollama_qwen3-8b/summary.md) | `qwen3:8b` (local) | `dev` | 2026-12-15 | Ahmed, with an AI assistant |
+
+The held-out cases have **not** been run. The final numbers for the report come from a run with `--split all`.
+
+### Development run, 15 December 2026
+
+28 cases, no errors, one run. Hardware: Intel Core i7-13650HX, 24 GB RAM, NVIDIA RTX 5050 Laptop (8 GB), both models fully on the GPU, Ollama 0.40.16.
+
+| Metric | Value | Cases measured |
+|---|---|---|
+| Route accuracy | 100% | 28 |
+| Intent accuracy | 100% | 28 |
+| Complexity accuracy | 82% | 28 |
+| Escalation decision accuracy | 100% | 28 |
+| Escalation reason accuracy | 80% | 5 |
+| Expected document retrieved (hit rate) | 100% | 21 |
+| Expected-document recall | 100% | 21 |
+| Context precision | 56% | 21 |
+| Citation precision | 92% | 21 |
+| Expected facts found | 100% | 21 |
+| Grounded, according to the graph's own evaluator | 100% | 19 |
+| Retrieval relevant, faithful (manual) | not judged yet | 0 |
+| Retry frequency | 0% | 21 |
+| HITL completion rate | 100% | 5 |
+
+| Expected route | Cases | Mean (s) | Median (s) | Max (s) |
+|---|---|---|---|---|
+| `retrieve` | 21 | 8.79 | 7.96 | 16.16 |
+| `converse` | 2 | 1.2 | 1.2 | 1.29 |
+| `human_review` | 3 | 0.68 | 0.61 | 0.84 |
+| `out_of_scope` | 2 | 0.6 | 0.6 | 0.61 |
+| Complete workflow | 28 | 6.79 | 6.59 | 16.16 |
+
+**These numbers overstate quality.** The same 28 questions were used to find and fix problems, up to the day of this run. They show that the known cases work, not how well new questions will do.
+
+What is behind the weaker numbers:
+
+- **Complexity (5 misses: route-013, 014, 016, 024, 026):** the model says `multi_step` where the label says `simple`. The route does not depend on it, and all five routes are right.
+- **Escalation reason (1 miss: route-026):** "exception request" instead of "staff referral". It still reaches staff.
+- **Context precision:** fee questions get whole fee and category tables on purpose, so that a row is never cut from its table. The lowest is route-020 (8%), where one of the 12 retrieved chunks was from the expected document; the answer was still right.
+- **Citation precision (route-016, 017, 024):** route-016 adds the tuition, which was not asked for. route-017 and route-024 cite nothing, so every retrieved chunk is listed as a source.
+
+What this run does not show:
+
+- **Self-correction:** no case needed a retry, so the loop is not measured here. "Can I get my money back?" does trigger one; see the [interface demo](UI_DEMO.md), step 7.
+- **Independent faithfulness:** "grounded" is the same model judging itself. An AI assistant read all 21 answers and found no wrong fee, date or score, but that is not the manual judgment described above, so those columns are empty.
