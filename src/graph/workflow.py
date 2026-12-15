@@ -132,7 +132,7 @@ def _claim(graph, thread_id: str) -> Iterator[None]:
     key = (id(graph), thread_id)
     with _busy_lock:
         if key in _busy:
-            raise ReviewError(f"Thread {thread_id!r} is already being handled.")
+            raise ReviewError("This question is already being handled by someone else.")
         _busy.add(key)
     try:
         yield
@@ -159,7 +159,7 @@ def resume(thread_id: str, decision: ReviewDecision, graph=None) -> GraphResult:
     graph = graph or get_graph()
     with _claim(graph, thread_id):
         if _paused_at(graph, thread_id) != (Node.REVIEW_DECISION,):
-            raise ReviewError(f"Thread {thread_id!r} is not waiting for a reviewer.")
+            raise ReviewError("This question is not waiting for a reviewer. It may already be decided.")
         state = graph.get_state(_config(thread_id)).values
         problem = check_decision(decision, state["review"])
         if problem:

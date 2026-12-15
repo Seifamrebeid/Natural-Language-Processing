@@ -337,7 +337,7 @@ Coordinate an end-to-end integration pass. Each member tests the branch they imp
 - [x] Run the security pass against the Task 4 checklist: prompt-injection attempts in queries and in a poisoned retrieved document, an attempt to retrieve an internal-only document, oversized or malformed input, and a check that logs and the repository contain no secrets or personal data ([results](../testing/INTEGRATION.md#1-security-pass)).
 - [x] Test and fix graph, retrieval, and retry integration issues ([results](../testing/INTEGRATION.md#2-graph-retrieval-and-retry-loop)).
 - [x] Test ingestion, metadata, source accuracy, and evaluation behavior ([results](../testing/INTEGRATION.md#3-ingestion-metadata-source-accuracy-and-evaluation)).
-- [ ] Test configuration, model errors, interface behavior, and HITL controls.
+- [x] Test configuration, model errors, interface behavior, and HITL controls ([results](../testing/INTEGRATION.md#4-setup-model-errors-interface-and-staff-review)).
 - [ ] Review a teammate's pull request, run the full tests, and record remaining limitations.
 
 **Checkpoint:** The integrated app starts cleanly and the required branches and failure paths have been tested.

@@ -7,7 +7,7 @@
 // Replies waiting for staff are checked again every few seconds.
 
 import { useEffect, useRef, useState } from "react";
-import { api } from "../api";
+import { ApiError, api } from "../api";
 import { PROVIDER_LABELS, REASON_LABELS, ROUTE_LABELS, label, withoutConfirmLine } from "../labels";
 import type { GraphResult, HistoryItem, ProvidersInfo } from "../types";
 import { Answer } from "./Answer";
@@ -94,6 +94,18 @@ export function ChatView({ username }: { username: string | null }) {
       return copy;
     });
 
+  // The server no longer knows the thread: it restarted, and the waiting run was lost (D10).
+  const expireThread = (threadId: string) => {
+    setEntries((current) => {
+      const index = current.findLastIndex((e) => e.role === "assistant" && e.result.thread_id === threadId);
+      if (index < 0) return current;
+      const copy = [...current];
+      copy[index] = { ...copy[index], expired: true } as Entry;
+      return copy;
+    });
+    setReplyTo((current) => (current?.thread_id === threadId ? null : current));
+  };
+
   const latest = new Map<string, GraphResult>();
   for (const entry of entries) {
     if (entry.role !== "assistant") continue;
@@ -121,7 +133,10 @@ export function ChatView({ username }: { username: string | null }) {
               toast("Staff replied to your question.", "success");
             }
           })
-          .catch(() => undefined); // try again on the next tick
+          .catch((err) => {
+            if (err instanceof ApiError && err.status === 404) expireThread(id);
+            // anything else: try again on the next tick
+          });
       }
     }, POLL_MS);
     return () => clearInterval(timer);
@@ -152,6 +167,8 @@ export function ChatView({ username }: { username: string | null }) {
       if (target) setReplyTo(null);
       setEntries((current) => [...current, { id: nextId++, role: "assistant", result }]);
     } catch (err) {
+      // Nothing can be replied to any more: leave reply mode, so the next message is a new question.
+      if (target && err instanceof ApiError && err.status === 404) expireThread(target.thread_id);
       setEntries((current) => [...current, { id: nextId++, role: "failed", text: (err as Error).message }]);
     } finally {
       setWorking(false);

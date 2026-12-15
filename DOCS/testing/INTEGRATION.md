@@ -71,3 +71,31 @@ Tests: `tests/test_knowledge_base.py`, `tests/test_loader.py`, `tests/test_chunk
 **Evaluation script:** when the model stops or replies with nothing, the case is counted as an error with no facts found. It does not raise any score.
 
 **For the team to decide:** for Management at El Alamein, the brochure lists 5500 USD for Egypt/Sudan, but only in the dual-degree rows (Hull, ESTIAM). The general table has no separate Alamein price, so the assistant gives the general one (for example 5215 USD in category A). Engineering at El Alamein had the same question and Seif decided it. This one is in `_NOTES.md`.
+
+## 4. Setup, model errors, interface and staff review
+
+Tests: `tests/test_config.py`, `tests/test_failures.py`, `tests/test_api.py`.
+
+**Clean setup:** the repository was cloned from GitHub into an empty folder, with a new Python environment, only the README steps and an untouched `.env.example`. The packages installed without conflicts, the tests passed and the site built. This was one Windows computer that already had Ollama and both models; macOS and Linux were not tried.
+
+**Interface:** a script used the site in Chrome against that clean copy, with the local model. All 16 steps passed: answers with sources, a passed deadline, a retry, an out-of-scope question, all four staff decisions, accounts and saved chats.
+
+| Tested in the running app | Result |
+|---|---|
+| Ollama not running; a model that is not installed | Clear error in the chat that names the command to run |
+| Gemini without a key; with a wrong key | Clear error; the key is not shown |
+| API not running | "Cannot reach the API" in the chat |
+| Four questions at once | Four correct answers |
+| A question over 1000 characters | The box stops at 1000 |
+| Two staff pages decide the same question at once | One is accepted, the other is told; the applicant gets the accepted answer |
+
+| Found | Fix |
+|---|---|
+| **The server restarts while a question waits for staff: the chat kept promising a reply that could not come** | The chat marks the question as expired and asks for it again. Saved chats already did this |
+| Replying to staff after a restart failed and left the chat stuck in reply mode | Reply mode ends, so the next message is a new question |
+| The README did not say to build the search index in the setup steps | Added |
+| `TOP_K=four` gave an error that did not name the setting | The message names it |
+| An empty line such as `TOP_K=` in `.env` stopped the program | Empty means the default |
+| The staff page showed a long internal id in its "already handled" message | Plain wording |
+
+A restart still loses the questions that wait for staff (decision D10). The applicant is now told, but staff are not.

@@ -60,35 +60,49 @@ class Settings:
             raise ValueError("API_ALLOWED_ORIGINS must list origins; '*' would let any website call the API")
 
 
+def _text(name: str, default: str) -> str:
+    """An environment value; a line left empty in .env means the default."""
+    return os.getenv(name, "").strip() or default
+
+
+def _number(name: str, default: str, kind: type[int] | type[float]) -> int | float:
+    value = _text(name, default)
+    try:
+        return kind(value)
+    except ValueError as error:
+        wanted = "a whole number" if kind is int else "a number"
+        raise ValueError(f"{name} must be {wanted}, not {value!r}") from error
+
+
 def load_settings() -> Settings:
     """Build settings from the environment; real variables override the .env file."""
     load_dotenv(PROJECT_ROOT / ".env")
     return Settings(
-        ollama_base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
-        llm_model=os.getenv("LLM_MODEL", "qwen3:8b"),
-        llm_provider=os.getenv("LLM_PROVIDER", "ollama").strip().lower(),
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
-        gemini_requests_per_minute=int(os.getenv("GEMINI_REQUESTS_PER_MINUTE", "14")),
-        llm_context_tokens=int(os.getenv("LLM_CONTEXT_TOKENS", "8192")),
-        embedding_model=os.getenv("EMBEDDING_MODEL", "nomic-embed-text"),
-        knowledge_base_dir=PROJECT_ROOT / os.getenv("KNOWLEDGE_BASE_DIR", "data/knowledge_base"),
-        vector_store_dir=PROJECT_ROOT / os.getenv("VECTOR_STORE_DIR", "vectorstore"),
+        ollama_base_url=_text("OLLAMA_BASE_URL", "http://localhost:11434"),
+        llm_model=_text("LLM_MODEL", "qwen3:8b"),
+        llm_provider=_text("LLM_PROVIDER", "ollama").strip().lower(),
+        gemini_model=_text("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+        gemini_requests_per_minute=_number("GEMINI_REQUESTS_PER_MINUTE", "14", int),
+        llm_context_tokens=_number("LLM_CONTEXT_TOKENS", "8192", int),
+        embedding_model=_text("EMBEDDING_MODEL", "nomic-embed-text"),
+        knowledge_base_dir=PROJECT_ROOT / _text("KNOWLEDGE_BASE_DIR", "data/knowledge_base"),
+        vector_store_dir=PROJECT_ROOT / _text("VECTOR_STORE_DIR", "vectorstore"),
         sample_queries_path=PROJECT_ROOT
-        / os.getenv("SAMPLE_QUERIES_PATH", "data/sample_queries.json"),
-        chunk_size=int(os.getenv("CHUNK_SIZE", "1000")),
-        chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "150")),
-        top_k=int(os.getenv("TOP_K", "4")),
-        retrieval_min_score=float(os.getenv("RETRIEVAL_MIN_SCORE", "0.62")),
-        quality_threshold=float(os.getenv("QUALITY_THRESHOLD", "0.7")),
-        max_retries=int(os.getenv("MAX_RETRIES", "2")),
-        max_query_chars=int(os.getenv("MAX_QUERY_CHARS", "1000")),
+        / _text("SAMPLE_QUERIES_PATH", "data/sample_queries.json"),
+        chunk_size=_number("CHUNK_SIZE", "1000", int),
+        chunk_overlap=_number("CHUNK_OVERLAP", "150", int),
+        top_k=_number("TOP_K", "4", int),
+        retrieval_min_score=_number("RETRIEVAL_MIN_SCORE", "0.62", float),
+        quality_threshold=_number("QUALITY_THRESHOLD", "0.7", float),
+        max_retries=_number("MAX_RETRIES", "2", int),
+        max_query_chars=_number("MAX_QUERY_CHARS", "1000", int),
         reviewer_api_key=os.getenv("REVIEWER_API_KEY", "").strip(),
         api_allowed_origins=tuple(
             origin.strip()
-            for origin in os.getenv("API_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
+            for origin in _text("API_ALLOWED_ORIGINS", "http://localhost:5173").split(",")
             if origin.strip()
         ),
-        accounts_db_path=PROJECT_ROOT / os.getenv("ACCOUNTS_DB_PATH", "data/accounts.sqlite3"),
-        session_days=int(os.getenv("SESSION_DAYS", "7")),
-        session_cookie_secure=os.getenv("SESSION_COOKIE_SECURE", "false").strip().lower() in ("1", "true", "yes"),
+        accounts_db_path=PROJECT_ROOT / _text("ACCOUNTS_DB_PATH", "data/accounts.sqlite3"),
+        session_days=_number("SESSION_DAYS", "7", int),
+        session_cookie_secure=_text("SESSION_COOKIE_SECURE", "false").strip().lower() in ("1", "true", "yes"),
     )

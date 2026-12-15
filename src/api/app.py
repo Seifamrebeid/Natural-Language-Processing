@@ -233,12 +233,13 @@ def create_app(
     @app.post("/api/questions/{thread_id}/clarification")
     def clarify(thread_id: str, body: ClarificationIn, user: User = Depends(current_user)) -> dict:
         provider = thread_provider(thread_id)
-        staff_question = None
-        if user:
-            try:
-                staff_question = applicant_view(thread_id, provider)["answer"]
-            except ReviewError:
-                pass  # answer_clarification below reports the problem
+        try:
+            staff_question = applicant_view(thread_id, provider)["answer"]
+        except ReviewError as error:
+            # Waiting runs are kept in memory, so a restart loses them (D10).
+            raise HTTPException(
+                status.HTTP_404_NOT_FOUND, "This question is no longer on the server. Please ask it again."
+            ) from error
         try:
             result = workflow.answer_clarification(
                 thread_id, body.reply, graph=graph_for(provider), settings=settings

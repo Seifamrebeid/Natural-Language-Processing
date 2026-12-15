@@ -68,7 +68,10 @@ pip install -r requirements.txt
 ollama pull qwen3:8b
 ollama pull nomic-embed-text
 cp .env.example .env
+python -m src.retrieval.store --build   # the search index; Ollama must be running
 ```
+
+To check the setup, run `python -m pytest`. It needs no API key.
 
 `PYTHONNOUSERSITE=1` stops the environment from using packages installed in your user folder. Without it, `pip` can skip a requirement that is already there and leave the environment incomplete.
 

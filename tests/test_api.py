@@ -80,6 +80,13 @@ def test_unknown_thread_is_404() -> None:
     assert response.status_code == 404
 
 
+def test_reply_to_a_run_lost_in_a_restart_is_404() -> None:
+    # 404, not 409: the chat then stops waiting and leaves reply mode.
+    response = client_for(ScriptedLLM(ADMISSIONS)).post("/api/questions/lost/clarification", json={"reply": "Law"})
+    assert response.status_code == 404
+    assert "ask it again" in response.json()["detail"]
+
+
 def test_invalid_question_returns_the_graph_status() -> None:
     client = client_for(ScriptedLLM(ADMISSIONS))
     result = ask(client, "   ")
