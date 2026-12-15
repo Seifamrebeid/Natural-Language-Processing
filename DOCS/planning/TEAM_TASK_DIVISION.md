@@ -381,7 +381,7 @@ Lead a final checklist review with all members. Confirm that:
 
 - [x] Lead the final checklist, confirm the repository/report submission, and verify team contributions are represented fairly. Compare each member's commits and PRs against the contribution matrix and rebalance any remaining work so contributions are roughly equal, as the course spec requires. (Checked in [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#1-submission-and-contributions). The matrix is accurate, but contributions are **not** roughly equal: 44, 31, 6 and 2 commits. The remaining work is listed there for each member.)
 - [x] Demonstrate the complete RAG graph, including retrieval, refinement, retry limit, and source-grounded response. (`python -m scripts.demo_graph`, 7 of 7 paths as expected on the real model: [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#2-the-graph-on-the-real-model), [output](../../results/demo/graph_demo.txt).)
-- [ ] Verify the data sources, sample cases, evaluation results, and report figures.
+- [x] Verify the data sources, sample cases, evaluation results, and report figures. (Numbers and tables compared with the three PDFs, 55 cases checked against the knowledge base, 58 report values compared with the saved run: [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#3-data-sources-sample-cases-evaluation-results-and-report-figures). The translation was still not read line by line by a person.)
 - [ ] Verify setup instructions, `.env.example`, UI screenshots, and HITL pause/resume demonstration.
 - [ ] Confirm personal commits, pull requests, reviews, and remaining limitations before submission.
 
@@ -457,7 +457,7 @@ docs(report): document architecture and results
 
 ### Application
 
-- [ ] Custom domain documents are loaded, chunked, embedded, and indexed.
+- [x] Custom domain documents are loaded, chunked, embedded, and indexed.
 - [x] Domain-specific queries use vector retrieval.
 - [x] General conversation bypasses retrieval.
 - [x] Out-of-scope requests are handled appropriately.
@@ -475,7 +475,7 @@ docs(report): document architecture and results
 - [ ] README contains architecture, setup, environment, and sample queries for each conditional branch and the HITL interrupt.
 - [ ] The knowledge-base sources are credited, verified against the originals, and cleared for publishing.
 - [ ] `.env.example` contains placeholders only; no secrets are committed.
-- [ ] Results include relevance, faithfulness, groundedness, and latency measures.
+- [x] Results include relevance, faithfulness, groundedness, and latency measures.
 - [ ] Screenshots show conditional routing, self-correction, and HITL.
-- [ ] The report is a PDF and contains the title page with GitHub usernames, contribution matrix, problem definition, state-schema and workflow diagram, challenges, results, limitations, and future work.
+- [x] The report is a PDF and contains the title page with GitHub usernames, contribution matrix, problem definition, state-schema and workflow diagram, challenges, results, limitations, and future work.
 - [ ] All four members have verifiable personal commits, pull requests, and reviews.

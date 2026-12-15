@@ -65,3 +65,33 @@ Limits of this demonstration:
 - The model does not answer the same way twice. The refund answer was worded differently in two runs of the script, both correct; the script checks the path and the counters, not the exact words.
 - The swimming-pool question has no answer in the documents, so it shows the limit being reached. The other path to the limit, a wrong answer that the evaluator rejects, is covered by `scripts/check_graph.py`, which gives the evaluator right and wrong drafts directly. In the run of section 4 below it rejected all 4 wrong drafts and accepted all 4 right ones; [CHECKS.md](../graph/CHECKS.md) records an earlier run in which one right answer was rejected, so the evaluator is not fully reliable.
 - The pause and resume of human review are shown in the browser in section 4.
+
+## 3. Data sources, sample cases, evaluation results and report figures
+
+### Data sources
+
+| Check | Result |
+|---|---|
+| The three original PDFs in `data/` | 8 pages (fee brochure), 10 pages (admission FAQ) and 9 pages (additional details), as `_NOTES.md` says |
+| Fee brochure pages 3, 4 and 6 compared with `tuition_fees.md` and `fee_categories.md` | Read as page images, next to the tables: every tuition amount for the programs on page 3, the Alamein and dual-degree prices, and every score band on page 6 are the same |
+| Every number in the knowledge-base files looked up in the PDFs (script, text of the three originals) | All found, except years and links: "2023-2024" is the FAQ's "23/24" label, "2021", "2025" and "6788" are in addresses or the outdated 2024/25 lines, and "2028" comes from "2027/28" |
+| Knowledge-base files with metadata and `audience` | 13 files, 105 chunks, built in the fresh install of section 4 |
+
+**What this does not show.** The English text was translated with an AI assistant and checked with AI assistance. This review compared numbers and the three brochure tables. It did not re-translate the Arabic sentences, so a wrong rule written in words (not in a number) could remain. No person has read every line against the Arabic. The publishing permission covers the admission FAQ only; the fee brochure and the additional-details PDF are in the public repository without a recorded permission.
+
+### Sample cases
+
+All 55 test cases (28 in `data/sample_queries.json`, 27 in `data/evaluation/held_out.json`) were checked by script: every document they expect exists, and every expected fact appears in those documents. **0 cases with a problem**, so no case asks for something the knowledge base cannot give. The 28 development cases and 5 of the held-out cases that were fixed afterwards were run again in the fresh install (section 4): `scripts/check_graph.py` passed 28 of 33. All five that it marks as failed are explained in [CHECKS.md](../graph/CHECKS.md): route-013, 014 and 026 differ only in the complexity label, and route-024 (also a complexity label) and route-025 are drafts held for staff because their source needs confirmation, which the applicant does not see, so the script finds no answer text. Route-025 is the case where the script looks for the 30% discount, and the draft with it is on the staff page. No wrong fact was given.
+
+### Evaluation results
+
+- `python -m scripts.report_tables` was run on a copy of the final run (`20261215T171850Z_ollama_qwen3-8b`). The tables are the same as the committed `report_tables.md`.
+- All 58 values in tables 8 and 9 of the report (11 metrics in 3 columns, and 5 latency rows in 5 columns) were compared with that file by script: **0 differences**.
+- The report states the measures that the course asks for: relevance, faithfulness, groundedness (the system's own evaluator) and latency. Faithfulness and relevance were judged by an AI assistant, not by a person, and the report says so next to every table.
+- The results were not measured again in this task. The measured held-out result (23 of 27 right routes) is from before five fixes. Quality on new questions after the fixes is unknown.
+
+### Report figures
+
+The PDF has 21 pages. Figures 1 to 3 are drawings (layers, workflow, state schema) and figures 4 to 13 are 10 screenshots, all present in `results/screenshots/`. The figures, the 54 outline entries and the four GitHub usernames on the title page were checked in the PDF itself, not only in its source. The report's commit and pull-request counts (table 2) are dated "up to pull request #48"; section 1 above has the newer counts.
+
+`tests/test_demo_graph.py` tests the number check used by the demonstration script.
