@@ -45,6 +45,7 @@ from src.schemas import (
     UserRole,
     WorkflowStatus,
 )
+from src.security.validation import mask_personal_data
 
 
 def build_graph(
@@ -167,9 +168,10 @@ def _invoke(graph, thread_id: str, graph_input, viewer_role: UserRole) -> GraphR
         state = graph.get_state(config).values
     except (LLMError, RetrievalError) as error:
         # Never hide a failed component (PROJECT_INSTRUCTIONS.md).
+        # The message can quote a model reply that repeats the applicant's text, so it is masked.
         # The checkpoint holds every step that finished before the failure.
         state = graph.get_state(config).values or graph_input  # graph_input is a dict only for run()
-        state = {**state, "status": WorkflowStatus.ERROR, "error": str(error)}
+        state = {**state, "status": WorkflowStatus.ERROR, "error": mask_personal_data(str(error))}
     return to_result(thread_id, state, viewer_role)
 
 

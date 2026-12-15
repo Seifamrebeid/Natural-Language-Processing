@@ -133,7 +133,7 @@ def retrieve_documents(state: GraphState, retriever: Retriever) -> dict:
 def generate(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
     documents = state["documents"]
-    user = f"<question>\n{state['question']}\n</question>\n\n{templates.documents_block(documents)}"
+    user = f"{templates.data_block('question', state['question'])}\n\n{templates.documents_block(documents)}"
     user += _worked_note(state["question"], documents)
     answer = ask(llm, templates.GENERATE, user)
 
@@ -164,9 +164,9 @@ def generate(state: GraphState, llm: BaseChatModel) -> dict:
 def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
     started = time.perf_counter()
     user = (
-        f"<question>\n{state['question']}\n</question>\n\n"
+        f"{templates.data_block('question', state['question'])}\n\n"
         f"{templates.documents_block(state['documents'])}\n\n"
-        f"<answer>\n{state['draft_answer']}\n</answer>"
+        f"{templates.data_block('answer', state['draft_answer'])}"
         + _worked_note(state["question"], state["documents"])
     )
     reply = ask_json(llm, templates.EVALUATE, user)
@@ -200,7 +200,7 @@ def refine_query(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
     reason = state["evaluation"]["reason"] if state["evaluation"] else ""
     user = (
-        f"<question>\n{state['question']}\n</question>\n"
+        f"{templates.data_block('question', state['question'])}\n"
         f"Last search query: {state['search_query']}\n"
         f"Why it failed: {reason}"
     )

@@ -54,7 +54,7 @@ def validate_input(state: GraphState, max_chars: int) -> dict:
 
 def classify(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
-    reply = ask_json(llm, templates.CLASSIFY, f"<question>\n{state['question']}\n</question>")
+    reply = ask_json(llm, templates.CLASSIFY, templates.data_block("question", state["question"]))
     try:
         intent = Intent(reply.get("intent"))
         complexity = Complexity(reply.get("complexity") or Complexity.SIMPLE)
@@ -84,7 +84,7 @@ def classify(state: GraphState, llm: BaseChatModel) -> dict:
 
 def converse(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
-    answer = ask(llm, templates.CONVERSE, f"<question>\n{state['question']}\n</question>")
+    answer = ask(llm, templates.CONVERSE, templates.data_block("question", state["question"]))
     return {"final_answer": answer, "history": step(Node.CONVERSE, "replied", started)}
 
 

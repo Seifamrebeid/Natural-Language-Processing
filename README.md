@@ -163,6 +163,7 @@ The test set is `data/sample_queries.json` (used while tuning) plus `data/evalua
 - [Knowledge-base ingestion](DOCS/ingestion/INGESTION.md)
 - [Embeddings, vector store and retrieval](DOCS/retrieval/RETRIEVAL.md)
 - [Security and privacy checklist](DOCS/security/CHECKLIST.md)
+- [Integration tests, fixes and remaining limitations](DOCS/testing/INTEGRATION.md)
 - [Evaluation: test set, metrics and results](DOCS/evaluation/EVALUATION.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
 

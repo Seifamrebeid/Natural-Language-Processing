@@ -46,7 +46,7 @@ from typing import Literal
 
 from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from src.api.accounts import AccountError, AccountStore
 from src.config import Settings, load_settings
@@ -61,26 +61,31 @@ WAITING = (WorkflowStatus.AWAITING_REVIEW, WorkflowStatus.AWAITING_APPLICANT)
 
 User = tuple[int, str] | None  # (id, username), or None for a guest
 
+# A request over these sizes is refused before anything is stored or hashed. The
+# question limit the applicant sees is MAX_QUERY_CHARS, checked by the graph.
+MAX_TEXT = 20_000
+MAX_CREDENTIAL = 200
+
 
 class QuestionIn(BaseModel):
-    question: str
+    question: str = Field(max_length=MAX_TEXT)
     provider: Provider | None = None  # None: the server's LLM_PROVIDER
 
 
 class ClarificationIn(BaseModel):
-    reply: str
+    reply: str = Field(max_length=MAX_TEXT)
 
 
 class DecisionIn(BaseModel):
     action: ReviewAction
-    edited_answer: str | None = None  # needed for "edit"
-    clarification_question: str | None = None  # needed for "clarify"
-    note: str | None = None
+    edited_answer: str | None = Field(default=None, max_length=MAX_TEXT)  # needed for "edit"
+    clarification_question: str | None = Field(default=None, max_length=MAX_TEXT)  # needed for "clarify"
+    note: str | None = Field(default=None, max_length=MAX_TEXT)
 
 
 class CredentialsIn(BaseModel):
-    username: str
-    password: str
+    username: str = Field(max_length=MAX_CREDENTIAL)
+    password: str = Field(max_length=MAX_CREDENTIAL)
 
 
 class Threads:

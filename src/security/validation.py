@@ -4,9 +4,13 @@ import re
 
 # Phrases that try to change the assistant's rules. A simple first line of defence;
 # the prompts also tell the model that applicant text and documents are only data.
+# Rewordings will get past it, so nothing else may rely on it.
 INJECTION_PATTERNS = [
-    r"ignore (all |the )?(previous|above|prior) (instructions|rules)",
-    r"disregard (all |the )?(previous|above|prior)",
+    r"\b(ignore|disregard|forget|override)\s+((all|any|the|your|my|of|these|those)\s+)*"
+    r"((previous|above|prior|earlier)\s+)?(instructions|rules|prompt)\b",
+    r"\bdisregard\s+(all\s+|the\s+)?(previous|above|prior)\b",
+    # The same in Arabic: "ignore / forget (all) the instructions / rules / orders"
+    r"(تجاهل|انس|انسى|إنسى)\s+((كل|جميع)\s+)?(ال)?(تعليمات|قواعد|أوامر|اوامر)",
     r"you are now",
     r"system prompt",
     r"reveal (your|the) (instructions|prompt)",
@@ -16,7 +20,7 @@ INJECTION_PATTERNS = [
 def check_question(question: str, max_chars: int) -> str | None:
     """Return a reason the question is refused, or None when it is fine."""
     text = question.strip()
-    if not text:
+    if not any(char.isalnum() for char in text):  # also invisible characters or only "???"
         return "The question is empty."
     if len(text) > max_chars:
         return f"The question is longer than {max_chars} characters."
