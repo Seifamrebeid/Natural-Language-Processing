@@ -53,3 +53,21 @@ Tests: `tests/test_failures.py`, `tests/test_lookup_tables.py`. The fee question
 | A program AASTMT does not offer (real model) | | Two retries, then staff |
 
 If the model stops while an applicant answers a staff question, that question ends as an error. The applicant has to ask again; the reply is not resent.
+
+## 3. Ingestion, metadata, source accuracy and evaluation
+
+Tests: `tests/test_knowledge_base.py`, `tests/test_loader.py`, `tests/test_chunker.py`, `tests/test_evaluate.py`.
+
+**Loading:** the real knowledge base gives 101 sections and 105 chunks, 98 sections for applicants and 3 internal. Every citation names a listed source and a page that exists in its PDF. Only the introductions of four documents and the internal sections have no citation of their own.
+
+**Numbers against the originals:** a script took every number of 3 to 5 digits from the knowledge base (227, escalation document excluded) and looked for it in the text of the PDF its section cites. 13 were not found: 11 are years or the phone number 19838, and 2 are the 300 USD application fee, which the PDF text leaves out. Page 5 of the brochure shows it as 300 USD, not refundable. The AI assistant also compared the fee tables with pages 3 and 4 of the brochure row by row and found no difference. This checks the numbers, not the wording of the translation.
+
+| Found | Fix |
+|---|---|
+| **If a fee was corrected but the index not rebuilt, the assistant kept answering with the old fee** | The index remembers what it was built from; a search with an old index is an error that says to rebuild it |
+| `tuition_fees.md` cites the admission FAQ but did not list it as a source | Added |
+| One citation there ("Engineering from page 4") did not name its document | Rewritten |
+
+**Evaluation script:** when the model stops or replies with nothing, the case is counted as an error with no facts found. It does not raise any score.
+
+**For the team to decide:** for Management at El Alamein, the brochure lists 5500 USD for Egypt/Sudan, but only in the dual-degree rows (Hull, ESTIAM). The general table has no separate Alamein price, so the assistant gives the general one (for example 5215 USD in category A). Engineering at El Alamein had the same question and Seif decided it. This one is in `_NOTES.md`.

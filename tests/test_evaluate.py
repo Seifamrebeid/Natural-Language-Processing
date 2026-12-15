@@ -10,6 +10,7 @@ import pytest
 
 from scripts import evaluate as ev
 from src.graph.workflow import build_graph
+from src.prompts import templates
 from src.schemas import EvalCase
 from tests.test_graph import ADMISSIONS, SETTINGS, ScriptedLLM, chunk, fake_retriever
 
@@ -133,3 +134,16 @@ def test_held_out_cases_are_separate_from_the_dev_cases() -> None:
     assert len(held_out) >= 20 and len(cases) == len(ev.load_cases("dev")) + len(held_out)
     dev_questions = {c["question"].lower() for c in ev.load_cases("dev")}
     assert not dev_questions & {c["question"].lower() for c in held_out}
+
+
+def test_a_model_that_stops_is_counted_as_an_error_not_a_pass(tmp_path) -> None:
+    llm = ScriptedLLM(ADMISSIONS)
+    llm.replies[templates.GENERATE] = ""  # unusable reply
+    graph = build_graph(llm=llm, retriever=fake_retriever([chunk()]), settings=SETTINGS)
+    folder = ev.evaluate([case(1), case(2)], graph, SETTINGS, "stand-in", "dev", tmp_path)
+
+    summary = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
+    assert summary["errors"] == 2
+    assert summary["faithfulness"]["expected_facts_found"]["value"] == 0
+    assert summary["faithfulness"]["evaluator_grounded"]["n"] == 0
+    assert summary["hitl"]["escalated"] == 0

@@ -9,6 +9,7 @@ an applicant. See DOCS/retrieval/RETRIEVAL.md. Command line:
 """
 
 import argparse
+import hashlib
 import re
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -29,6 +30,8 @@ from src.schemas import ALLOWED_AUDIENCES, ChunkMetadata, RetrievedChunk, UserRo
 from src.table_rows import names_a_row
 
 COLLECTION = "admissions_kb"
+FINGERPRINT_FILE = "built_from.txt"
+CUSTOM_CHUNKS = "chunks given by the caller"  # in tests: nothing to compare with
 
 FEE_DOCUMENT = "tuition_fees"
 _ASKS_FOR_A_FEE = re.compile(r"how much|fee|tuition|cost|price|\bpay", re.IGNORECASE)
@@ -56,6 +59,27 @@ def indexed_text(chunk: Document) -> str:
     return f"{info['section']} (version {info['version']})\n\n{chunk.page_content}"
 
 
+def index_fingerprint(settings: Settings) -> str:
+    """Identifies what the index is built from: the documents, chunk sizes and embedding model."""
+    digest = hashlib.sha256(
+        f"{settings.chunk_size}/{settings.chunk_overlap}/{settings.embedding_model}".encode()
+    )
+    for path in sorted(settings.knowledge_base_dir.glob("[!_]*.md")):
+        # The same file can have Windows line endings on one machine only.
+        digest.update(path.name.encode() + path.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()
+
+
+def _check_index_is_current(settings: Settings) -> None:
+    """An old index would answer with old fees and look right, so it is an error."""
+    saved = settings.vector_store_dir / FINGERPRINT_FILE
+    if not saved.is_file() or saved.read_text(encoding="utf-8") not in (CUSTOM_CHUNKS, index_fingerprint(settings)):
+        raise RetrievalError(
+            "The knowledge base or its settings changed after the index was built. "
+            "Build it again with: python -m src.retrieval.store --build"
+        )
+
+
 def build_index(
     chunks: list[Document] | None = None,
     embeddings: Embeddings | None = None,
@@ -63,6 +87,7 @@ def build_index(
 ) -> int:
     """Embed the chunks and replace the saved index with them; returns the chunk count."""
     settings = settings or load_settings()
+    fingerprint = CUSTOM_CHUNKS if chunks is not None else index_fingerprint(settings)
     if chunks is None:
         chunks = chunk_documents(load_knowledge_base(settings.knowledge_base_dir))
     if not chunks:
@@ -76,6 +101,7 @@ def build_index(
             metadatas=[chunk.metadata for chunk in chunks],
             ids=[chunk.metadata["chunk_id"] for chunk in chunks],
         )
+    (settings.vector_store_dir / FINGERPRINT_FILE).write_text(fingerprint, encoding="utf-8")
     return len(chunks)
 
 
@@ -111,6 +137,7 @@ def retrieve(
             raise RetrievalError(
                 "The index is empty or missing. Build it with: python -m src.retrieval.store --build"
             )
+        _check_index_is_current(settings)
 
         allowed: dict = {"audience": {"$in": audiences}}
         # Hints only add to the general search, so a wrong hint cannot hide the answer.

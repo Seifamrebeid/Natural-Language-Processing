@@ -129,7 +129,7 @@ To ask the graph one question from the command line (Ollama running, index built
 python -m src.graph.workflow "How much is Law per semester?"
 ```
 
-To build the search index and try a question (Ollama must be running):
+To build the search index and try a question (Ollama must be running). Build it again after pulling changes to `data/knowledge_base/`; the app says so if you forget:
 
 ```bash
 python -m src.retrieval.store --build

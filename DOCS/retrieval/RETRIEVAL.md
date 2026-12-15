@@ -55,7 +55,7 @@ The default 0.62 was chosen from measurements with `nomic-embed-text`: the best 
 
 ## Errors
 
-`RetrievalError` is raised, with the fix in the message, when the index is missing or empty (run `--build`), when there are no chunks to index, when the index is damaged or was built with another embedding model (delete the folder and build it again), or when Ollama or the embedding model cannot be reached.
+`RetrievalError` is raised, with the fix in the message, when the index is missing or empty (run `--build`), when the knowledge base, chunk sizes or embedding model changed after the index was built (run `--build` again), when there are no chunks to index, when the index is damaged or was built with another embedding model (delete the folder and build it again), or when Ollama or the embedding model cannot be reached.
 
 ## Tests
 
