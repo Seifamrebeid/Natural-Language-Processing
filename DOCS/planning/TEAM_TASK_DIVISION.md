@@ -382,7 +382,7 @@ Lead a final checklist review with all members. Confirm that:
 - [x] Lead the final checklist, confirm the repository/report submission, and verify team contributions are represented fairly. Compare each member's commits and PRs against the contribution matrix and rebalance any remaining work so contributions are roughly equal, as the course spec requires. (Checked in [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#1-submission-and-contributions). The matrix is accurate, but contributions are **not** roughly equal: 44, 31, 6 and 2 commits. The remaining work is listed there for each member.)
 - [x] Demonstrate the complete RAG graph, including retrieval, refinement, retry limit, and source-grounded response. (`python -m scripts.demo_graph`, 7 of 7 paths as expected on the real model: [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#2-the-graph-on-the-real-model), [output](../../results/demo/graph_demo.txt).)
 - [x] Verify the data sources, sample cases, evaluation results, and report figures. (Numbers and tables compared with the three PDFs, 55 cases checked against the knowledge base, 58 report values compared with the saved run: [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#3-data-sources-sample-cases-evaluation-results-and-report-figures). The translation was still not read line by line by a person.)
-- [ ] Verify setup instructions, `.env.example`, UI screenshots, and HITL pause/resume demonstration.
+- [x] Verify setup instructions, `.env.example`, UI screenshots, and HITL pause/resume demonstration. (Fresh clone set up with the README, 332 tests, interface demo 16 of 16: [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#4-setup-envexample-screenshots-and-the-human-review-demonstration). Tested on one Windows computer.)
 - [ ] Confirm personal commits, pull requests, reviews, and remaining limitations before submission.
 
 **Checkpoint:** The complete repository and report are ready for submission and the contribution history is verifiable.
@@ -464,18 +464,18 @@ docs(report): document architecture and results
 - [x] LangGraph conditional routing controls the branches.
 - [x] The evaluator can trigger query refinement and re-retrieval.
 - [x] The retry counter prevents an infinite loop.
-- [ ] LangGraph checkpointing and interrupts support human review and resume.
-- [ ] The UI displays route, sources, refinements, and HITL state.
+- [x] LangGraph checkpointing and interrupts support human review and resume.
+- [x] The UI displays route, sources, refinements, and HITL state.
 - [x] Routing considers intent, complexity, and required data source.
-- [ ] Input validation, prompt-injection defenses, role-based access (`audience` filter and reviewer roles), and log masking are implemented and tested.
-- [ ] Tests cover the important branches and failure cases.
+- [x] Input validation, prompt-injection defenses, role-based access (`audience` filter and reviewer roles), and log masking are implemented and tested.
+- [x] Tests cover the important branches and failure cases.
 
 ### Repository and Report
 
-- [ ] README contains architecture, setup, environment, and sample queries for each conditional branch and the HITL interrupt.
+- [x] README contains architecture, setup, environment, and sample queries for each conditional branch and the HITL interrupt.
 - [ ] The knowledge-base sources are credited, verified against the originals, and cleared for publishing.
-- [ ] `.env.example` contains placeholders only; no secrets are committed.
+- [x] `.env.example` contains placeholders only; no secrets are committed.
 - [x] Results include relevance, faithfulness, groundedness, and latency measures.
-- [ ] Screenshots show conditional routing, self-correction, and HITL.
+- [x] Screenshots show conditional routing, self-correction, and HITL.
 - [x] The report is a PDF and contains the title page with GitHub usernames, contribution matrix, problem definition, state-schema and workflow diagram, challenges, results, limitations, and future work.
 - [ ] All four members have verifiable personal commits, pull requests, and reviews.

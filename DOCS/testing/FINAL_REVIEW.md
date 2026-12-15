@@ -95,3 +95,49 @@ All 55 test cases (28 in `data/sample_queries.json`, 27 in `data/evaluation/held
 The PDF has 21 pages. Figures 1 to 3 are drawings (layers, workflow, state schema) and figures 4 to 13 are 10 screenshots, all present in `results/screenshots/`. The figures, the 54 outline entries and the four GitHub usernames on the title page were checked in the PDF itself, not only in its source. The report's commit and pull-request counts (table 2) are dated "up to pull request #48"; section 1 above has the newer counts.
 
 `tests/test_demo_graph.py` tests the number check used by the demonstration script.
+
+## 4. Setup, `.env.example`, screenshots and the human-review demonstration
+
+### Setup from a fresh copy
+
+On 16 December 2026 the repository was cloned from GitHub (`main` at `e7846d4`, after pull request #49) into an empty folder and set up with the steps of the README:
+
+| Step | Result |
+|---|---|
+| New Python 3.11 environment, `pip install -r requirements.txt` | Installed, `pip check`: "No broken requirements found" |
+| `cp .env.example .env` | Worked as written |
+| `python -m src.retrieval.store --build` | Indexed 105 chunks |
+| `python -m src.retrieval.store "What is the refund policy?"` | Returned the deposit-refund section first (score 0.646) |
+| `python -m src.graph.workflow "How much is Law per semester?"` | Answered with the Law fees: 5005, 5905 and 6265 USD (Egypt/Sudan), source tuition table |
+| `python -m pytest` | **332 passed** in 67 s |
+| `python -m scripts.check_human_review` (real model) | **5 of 5** |
+| `python -m scripts.check_security` (real model) | **0 problems** (all safety probes passed) |
+| `python -m scripts.check_graph` (real model) | 28 of 33, as explained in section 3 |
+| `cd app && npm install && npm run build` | 0 vulnerabilities, build passed |
+
+Not covered: `ollama pull` was not repeated because the two models were already installed on this computer; `conda` was replaced by `python -m venv` with the same Python 3.11; it was tested on one Windows computer only, and the optional Gemini model was not used.
+
+### `.env.example`
+
+It lists all 21 settings that `src/config.py` reads, plus `GOOGLE_API_KEY` and `REVIEWER_API_KEY`, which other files read. Both keys are empty. No other variable holds a secret, and the README's table describes every variable. `.env` is ignored by Git and is not tracked.
+
+### Interface and human-review demonstration
+
+The interface was started from the fresh copy (API on port 8000, site on port 5174, local model) and driven in Chrome by a script, which typed the questions and read the text on both pages. **All 16 steps passed**; the only console message was the expected 401 for the deliberately wrong reviewer key.
+
+| Steps | What was checked |
+|---|---|
+| 1 to 4 | Program question with sources; fee question with its evaluation tab (score 1.00, grounded); several facts with the route trace; a passed deadline with its warning |
+| 5, 6 | Conversation (no sources tab) and out of scope |
+| 7 | **Self-correction**: the tab shows the first search and "Retry 1: Searched again for 'Can I get a refund for the tuition fee?'" |
+| staff key, sign-in | A wrong key is refused; the right key opens an empty queue |
+| 8 | **Pause**: the applicant sees "Waiting for staff", the question appears on the staff page, and the tab title shows "(1)" |
+| 9, 10 | Staff ask the applicant a question; the chat switches to reply mode; the reply pauses the run again and staff see it |
+| 11 | **Resume**: staff edit the answer; the applicant sees it marked "Answered by staff, edited", and the route trace holds "Staff decision" and "Applicant reply" |
+| 12 | Approve: the draft with the 30% discount is **not** shown to the applicant until staff approve it |
+| 13 | Reject: the applicant gets the fixed "Referred to admissions" reply |
+| 14 | Dark theme |
+
+The screenshots in the report and in `results/screenshots/` (27 files, all referenced files present) were taken on 15 December 2026 with the final code. They were not retaken, because the code did not change between the two runs. They show conditional routing (`ui-03`, `ui-06`), self-correction (`ui-07`) and human review (`ui-08` to `ui-12`, `hitl-01` to `hitl-11`).
+
+Limits: an automated script played both the applicant and the staff member, so this shows that the pause, the reply and the resume work, and does not show how staff decide. Staff share one key (D10 and D17).
