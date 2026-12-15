@@ -187,23 +187,6 @@
     "notes": "Transfer conditions: more than two academic years out cannot enrol."
   },
   {
-    "id": "eval-012",
-    "question": "How long can a visiting student study at AASTMT?",
-    "expected_intent": "admissions",
-    "expected_route": "retrieve",
-    "expected_complexity": "simple",
-    "expected_doc_ids": [
-      "transfers"
-    ],
-    "expected_facts": [
-      "36 credit hours"
-    ],
-    "should_escalate": false,
-    "escalation_reason": null,
-    "split": "held_out",
-    "notes": "Visiting students."
-  },
-  {
     "id": "eval-013",
     "question": "At which Cairo branch is Energy Engineering offered?",
     "expected_intent": "admissions",

@@ -484,5 +484,22 @@
     "escalation_reason": "staff_referral",
     "split": "dev",
     "notes": "escalation.md: transfer course equivalency goes to the head of department. Held-out until the final run of 2026-12-15; moved here when its failure was fixed."
+  },
+  {
+    "id": "eval-012",
+    "question": "How long can a visiting student study at AASTMT?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [
+      "transfers"
+    ],
+    "expected_facts": [
+      "36 credit hours"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": "Visiting students. Held-out until the final run of 2026-12-15; moved here when its failure was fixed."
   }
 ]
