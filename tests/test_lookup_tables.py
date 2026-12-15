@@ -5,7 +5,7 @@ from langchain_core.messages import AIMessage
 
 from src.nodes.answering import generate, retrieve_documents
 from src.nodes.score_category import worked_categories
-from src.nodes.tuition import tuition_note
+from src.nodes.tuition import tuition_note, wrong_column
 from src.table_rows import program_words
 
 QUESTION = ("A Sudanese student got 70% in the Egyptian secondary certificate. "
@@ -137,3 +137,28 @@ def test_a_major_takes_the_category_of_its_college(program: str, score: int, cat
 def test_the_fee_of_a_major_is_looked_up() -> None:
     question = "I have 64% in Thanaweya Amma. How much is Computer Science for an Egyptian?"
     assert "6470 USD" in tuition_note(question, [COLLEGES, MAJORS])
+
+
+TRANSPORT = _chunk("tuition_fees", "Bachelor tuition per semester",
+                   """| Program | Egypt/Sudan A | Egypt/Sudan B | Egypt/Sudan C | Other A | Other B | Other C |
+|---|---|---|---|---|---|---|
+| Logistics: Supply Chain, Transport (Arabic) | 4565 | 4925 | 5285 | 4695 | 5055 | 5505 |
+| Logistics: Supply Chain, Transport (English) | 5005 | 5905 | 6265 | 5135 | 6125 | 6485 |""")
+BRANCHES = [TRANSPORT, ALAMEIN_TUITION, CATEGORIES, ALAMEIN]
+TRANSPORT_QUESTION = "I am Egyptian with 66% in Thanaweya Amma. How much is International Transport and Logistics in English?"
+
+
+def test_a_price_only_for_alamein_must_say_so() -> None:
+    problem = wrong_column(TRANSPORT_QUESTION, "Category A, 5250 USD for Egypt/Sudan [2].", BRANCHES)
+
+    assert "Alamein" in problem
+    assert wrong_column(TRANSPORT_QUESTION, "5005 USD, or 5250 USD at Alamein [2].", BRANCHES) == ""
+    assert wrong_column(TRANSPORT_QUESTION, "Category A, 5005 USD [1].", BRANCHES) == ""
+
+
+def test_the_named_language_and_branch_choose_the_row() -> None:
+    english = tuition_note(TRANSPORT_QUESTION, BRANCHES)
+    assert "5005" in english and "5250" in english and "4565" not in english
+
+    alamein = tuition_note(TRANSPORT_QUESTION.replace("in English", "at Alamein"), BRANCHES)
+    assert "5250" in alamein and "5005" not in alamein and "4565" not in alamein

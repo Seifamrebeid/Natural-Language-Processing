@@ -77,7 +77,10 @@ def ask(llm: BaseChatModel, system: str, user: str) -> str:
             f"ollama pull {load_settings().llm_model} ({error})"
         ) from error
     text = str(reply.text)  # Gemini returns a list of blocks; .text joins them
-    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+    if not text:
+        raise LLMError("The model returned an empty reply. Please try again.")
+    return text
 
 
 def ask_json(llm: BaseChatModel, system: str, user: str) -> dict:

@@ -8,7 +8,7 @@ from datetime import date
 
 from langchain_core.language_models import BaseChatModel
 
-from src.llm.client import ask, ask_json
+from src.llm.client import LLMError, ask, ask_json
 from src.nodes.deadlines import passed_dates
 from src.nodes.fee_check import AMOUNT, wrong_branch_amounts, wrong_row_amounts
 from src.nodes.routing import step
@@ -161,6 +161,22 @@ def generate(state: GraphState, llm: BaseChatModel) -> dict:
     }
 
 
+def _score(value) -> float:
+    """The evaluator's score. Anything but a number from 0 to 1 is an error, not a guess (decision D3)."""
+    try:
+        score = float(value)
+    except (TypeError, ValueError):
+        score = -1.0
+    if not 0.0 <= score <= 1.0:  # also false for NaN
+        raise LLMError(f"The evaluator returned an unusable score: {value!r}")
+    return score
+
+
+def _yes(value) -> bool:
+    """True only for true or "true": bool("false") would let a failed check pass."""
+    return value is True or str(value).strip().lower() == "true"
+
+
 def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
     started = time.perf_counter()
     user = (
@@ -170,11 +186,11 @@ def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
         + _worked_note(state["question"], state["documents"])
     )
     reply = ask_json(llm, templates.EVALUATE, user)
-    score = min(max(float(reply.get("score", 0)), 0.0), 1.0)
-    grounded = bool(reply.get("grounded", False))
+    score = _score(reply.get("score"))
+    grounded = _yes(reply.get("grounded"))
     evaluation = Evaluation(
         score=score,
-        retrieval_relevant=bool(reply.get("retrieval_relevant", False)),
+        retrieval_relevant=_yes(reply.get("retrieval_relevant")),
         grounded=grounded,
         passed=score >= threshold and grounded,  # decision D5
         reason=str(reply.get("reason", "")),

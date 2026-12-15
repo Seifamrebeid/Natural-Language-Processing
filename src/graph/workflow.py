@@ -16,6 +16,9 @@ Command line (Ollama must be running and the index built):
 """
 
 import sys
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from functools import lru_cache, partial
 
 from langchain_core.language_models import BaseChatModel
@@ -115,6 +118,29 @@ def _paused_at(graph, thread_id: str) -> tuple[str, ...]:
     return tuple(graph.get_state(_config(thread_id)).next)
 
 
+_busy: set[tuple[int, str]] = set()
+_busy_lock = threading.Lock()
+
+
+@contextmanager
+def _claim(graph, thread_id: str) -> Iterator[None]:
+    """Let one caller at a time continue a paused run.
+
+    Without it, two staff members deciding at the same moment would both be told
+    that their answer was sent.
+    """
+    key = (id(graph), thread_id)
+    with _busy_lock:
+        if key in _busy:
+            raise ReviewError(f"Thread {thread_id!r} is already being handled.")
+        _busy.add(key)
+    try:
+        yield
+    finally:
+        with _busy_lock:
+            _busy.discard(key)
+
+
 def run(request: GraphInput, graph=None) -> GraphResult:
     """Run one question and return what the applicant sees."""
     graph = graph or get_graph()
@@ -131,25 +157,27 @@ def resume(thread_id: str, decision: ReviewDecision, graph=None) -> GraphResult:
     a reviewer or the decision is not allowed.
     """
     graph = graph or get_graph()
-    if _paused_at(graph, thread_id) != (Node.REVIEW_DECISION,):
-        raise ReviewError(f"Thread {thread_id!r} is not waiting for a reviewer.")
-    state = graph.get_state(_config(thread_id)).values
-    problem = check_decision(decision, state["review"])
-    if problem:
-        raise ReviewError(problem)
-    return _invoke(graph, thread_id, Command(resume=decision), UserRole.REVIEWER)
+    with _claim(graph, thread_id):
+        if _paused_at(graph, thread_id) != (Node.REVIEW_DECISION,):
+            raise ReviewError(f"Thread {thread_id!r} is not waiting for a reviewer.")
+        state = graph.get_state(_config(thread_id)).values
+        problem = check_decision(decision, state["review"])
+        if problem:
+            raise ReviewError(problem)
+        return _invoke(graph, thread_id, Command(resume=decision), UserRole.REVIEWER)
 
 
 def answer_clarification(thread_id: str, reply: str, graph=None, settings: Settings | None = None) -> GraphResult:
     """Give the applicant's reply to a reviewer's question; the run starts again (Task 12)."""
     graph = graph or get_graph()
     settings = settings or load_settings()
-    if _paused_at(graph, thread_id) != (Node.AWAIT_CLARIFICATION,):
-        raise ReviewError(f"Thread {thread_id!r} is not waiting for the applicant.")
-    problem = check_applicant_reply(reply, settings.max_query_chars)
-    if problem:
-        raise ReviewError(problem)
-    return _invoke(graph, thread_id, Command(resume=reply), UserRole.APPLICANT)
+    with _claim(graph, thread_id):
+        if _paused_at(graph, thread_id) != (Node.AWAIT_CLARIFICATION,):
+            raise ReviewError(f"Thread {thread_id!r} is not waiting for the applicant.")
+        problem = check_applicant_reply(reply, settings.max_query_chars)
+        if problem:
+            raise ReviewError(problem)
+        return _invoke(graph, thread_id, Command(resume=reply), UserRole.APPLICANT)
 
 
 def get_result(thread_id: str, viewer_role: UserRole, graph=None) -> GraphResult:
@@ -170,8 +198,10 @@ def _invoke(graph, thread_id: str, graph_input, viewer_role: UserRole) -> GraphR
         # Never hide a failed component (PROJECT_INSTRUCTIONS.md).
         # The message can quote a model reply that repeats the applicant's text, so it is masked.
         # The checkpoint holds every step that finished before the failure.
-        state = graph.get_state(config).values or graph_input  # graph_input is a dict only for run()
-        state = {**state, "status": WorkflowStatus.ERROR, "error": mask_personal_data(str(error))}
+        failure = {"status": WorkflowStatus.ERROR, "error": mask_personal_data(str(error))}
+        # Saved as the end of the run: otherwise a later read would say "running" for ever.
+        graph.update_state(config, failure, as_node=Node.FINALIZE)
+        state = graph.get_state(config).values
     return to_result(thread_id, state, viewer_role)
 
 

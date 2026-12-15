@@ -335,7 +335,7 @@ Coordinate an end-to-end integration pass. Each member tests the branch they imp
 
 - [ ] Coordinate integration order, review completion, and merge approved pull requests. (Open: 47 pull requests are merged, but GitHub shows no review on any of them.)
 - [x] Run the security pass against the Task 4 checklist: prompt-injection attempts in queries and in a poisoned retrieved document, an attempt to retrieve an internal-only document, oversized or malformed input, and a check that logs and the repository contain no secrets or personal data ([results](../testing/INTEGRATION.md#1-security-pass)).
-- [ ] Test and fix graph, retrieval, and retry integration issues.
+- [x] Test and fix graph, retrieval, and retry integration issues ([results](../testing/INTEGRATION.md#2-graph-retrieval-and-retry-loop)).
 - [ ] Test ingestion, metadata, source accuracy, and evaluation behavior.
 - [ ] Test configuration, model errors, interface behavior, and HITL controls.
 - [ ] Review a teammate's pull request, run the full tests, and record remaining limitations.

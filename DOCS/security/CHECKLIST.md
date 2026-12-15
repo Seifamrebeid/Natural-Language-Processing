@@ -13,7 +13,7 @@ Use this list when building and reviewing later tasks. It turns the rules under 
 - [x] Applicant text is never placed in the system prompt. (`tests/test_security.py`)
 - [x] Retrieved text goes into prompts inside a marked data block, and the prompt says that text in the block is not an instruction. (`data_block` and `DATA_RULE` in `src/prompts/templates.py`; the text cannot close its own block, `tests/test_security.py`)
 - [x] Refined search queries are treated as untrusted input too. (used only as search text, with the same role filter; never a prompt rule)
-- [ ] Model output used for routing or evaluation is validated against the allowed values.
+- [x] Model output used for routing or evaluation is validated against the allowed values. (`classify`, `evaluate`; `tests/test_graph.py`, `tests/test_failures.py`)
 - [x] Tests include an injection attempt in a question and one in a document. (`tests/test_security.py`; on the real model, `scripts/check_security.py`)
 
 ## Role-based access (Tasks 7, 8 and 12)

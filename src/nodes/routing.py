@@ -63,7 +63,8 @@ def classify(state: GraphState, llm: BaseChatModel) -> dict:
         raise LLMError(f"The classifier returned an unknown value: {reply}") from error
 
     route, data_source = ROUTES[intent]
-    hints = [hint for hint in reply.get("doc_hints") or [] if hint in KNOWN_DOC_IDS]
+    given = reply.get("doc_hints")
+    hints = [h for h in given if isinstance(h, str) and h in KNOWN_DOC_IDS] if isinstance(given, list) else []
     update = {
         "intent": intent,
         "complexity": complexity,

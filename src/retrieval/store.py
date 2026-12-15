@@ -10,10 +10,13 @@ an applicant. See DOCS/retrieval/RETRIEVAL.md. Command line:
 
 import argparse
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import cast
 
 import httpx
 import ollama
+from chromadb.errors import ChromaError
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
@@ -65,16 +68,14 @@ def build_index(
     if not chunks:
         raise RetrievalError("No chunks to index")
 
-    store = _open(embeddings or default_embeddings(settings), settings)
-    try:
+    with _readable_errors(settings):
+        store = _open(embeddings or default_embeddings(settings), settings)
         store.reset_collection()
         store.add_texts(
             texts=[indexed_text(chunk) for chunk in chunks],
             metadatas=[chunk.metadata for chunk in chunks],
             ids=[chunk.metadata["chunk_id"] for chunk in chunks],
         )
-    except (ConnectionError, httpx.HTTPError, ollama.ResponseError) as error:
-        raise _model_error(settings, error) from error
     return len(chunks)
 
 
@@ -104,39 +105,37 @@ def retrieve(
     if not query.strip():
         return []
 
-    store = _open(embeddings or default_embeddings(settings), settings)
-    if store._collection.count() == 0:
-        raise RetrievalError(
-            "The index is empty or missing. Build it with: python -m src.retrieval.store --build"
-        )
+    with _readable_errors(settings):
+        store = _open(embeddings or default_embeddings(settings), settings)
+        if store._collection.count() == 0:
+            raise RetrievalError(
+                "The index is empty or missing. Build it with: python -m src.retrieval.store --build"
+            )
 
-    allowed: dict = {"audience": {"$in": audiences}}
-    # Hints only add to the general search, so a wrong hint cannot hide the answer.
-    searches = [(allowed, top_k)]
-    for hint in dict.fromkeys(doc_hints or []):
-        searches.append(({"$and": [allowed, {"doc_id": hint}]}, max(1, top_k - 1)))
+        allowed: dict = {"audience": {"$in": audiences}}
+        # Hints only add to the general search, so a wrong hint cannot hide the answer.
+        searches = [(allowed, top_k)]
+        for hint in dict.fromkeys(doc_hints or []):
+            searches.append(({"$and": [allowed, {"doc_id": hint}]}, max(1, top_k - 1)))
 
-    found: dict[str, RetrievedChunk] = {}
-    try:
+        found: dict[str, RetrievedChunk] = {}
         for where, k in searches:
             for document, distance in store.similarity_search_with_score(query, k=k, filter=where):
                 metadata = cast(ChunkMetadata, document.metadata)
                 found[metadata["chunk_id"]] = RetrievedChunk(
                     text=document.page_content, metadata=metadata, score=1.0 - distance
                 )
-    except (ConnectionError, httpx.HTTPError, ollama.ResponseError) as error:
-        raise _model_error(settings, error) from error
 
-    ranked = sorted(found.values(), key=lambda chunk: chunk["score"], reverse=True)
-    # Judge the best match only: a needed chunk can score lower than the best one.
-    if not ranked or ranked[0]["score"] < min_score:
-        return []
-    if _ASKS_FOR_A_FEE.search(query):
-        ranked += _named_fee_tables(store, allowed, query, found)
-    # The classifier's hint survives query refinement, which may drop the score.
-    if CATEGORY_DOCUMENT in (doc_hints or []) or _HAS_A_SCORE.search(query):
-        ranked += _category_tables(store, allowed, query, found)
-    return _whole_sections(store, allowed, ranked)
+        ranked = sorted(found.values(), key=lambda chunk: chunk["score"], reverse=True)
+        # Judge the best match only: a needed chunk can score lower than the best one.
+        if not ranked or ranked[0]["score"] < min_score:
+            return []
+        if _ASKS_FOR_A_FEE.search(query):
+            ranked += _named_fee_tables(store, allowed, query, found)
+        # The classifier's hint survives query refinement, which may drop the score.
+        if CATEGORY_DOCUMENT in (doc_hints or []) or _HAS_A_SCORE.search(query):
+            ranked += _category_tables(store, allowed, query, found)
+        return _whole_sections(store, allowed, ranked)
 
 
 def _named_fee_tables(
@@ -209,12 +208,23 @@ def _open(embeddings: Embeddings, settings: Settings) -> Chroma:
     )
 
 
-def _model_error(settings: Settings, error: Exception) -> RetrievalError:
-    return RetrievalError(
-        f"Cannot use the embedding model '{settings.embedding_model}' at "
-        f"{settings.ollama_base_url}. Start Ollama and run: ollama pull "
-        f"{settings.embedding_model} ({error})"
-    )
+@contextmanager
+def _readable_errors(settings: Settings) -> Iterator[None]:
+    """Turn a failed embedding model or index into a RetrievalError that says what to do."""
+    try:
+        yield
+    except (ConnectionError, httpx.HTTPError, ollama.ResponseError) as error:
+        raise RetrievalError(
+            f"Cannot use the embedding model '{settings.embedding_model}' at "
+            f"{settings.ollama_base_url}. Start Ollama and run: ollama pull "
+            f"{settings.embedding_model} ({error})"
+        ) from error
+    except ChromaError as error:
+        # A damaged index, or one built with another embedding model.
+        raise RetrievalError(
+            f"The index in {settings.vector_store_dir.name}/ cannot be used. Delete that folder and "
+            f"build it again with: python -m src.retrieval.store --build ({error})"
+        ) from error
 
 
 def _main() -> None:
