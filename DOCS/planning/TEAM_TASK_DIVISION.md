@@ -342,7 +342,7 @@ Coordinate an end-to-end integration pass. Each member tests the branch they imp
 
 **Checkpoint:** The integrated app starts cleanly and the required branches and failure paths have been tested.
 
-### 🟢 Task 16: Complete the README, screenshots, and technical report
+### 🔴 Task 16: Complete the README, screenshots, and technical report
 
 Assemble the README and coordinate screenshots and report formatting. Each contributor supplies and verifies the content for the work they did:
 
@@ -357,7 +357,7 @@ The report must be a PDF (`DOCS/reports/final_report.pdf`) and must include the 
 
 - [x] Write the problem definition and project motivation (target users, why single-pass RAG is inadequate, how agentic orchestration helps), the contribution matrix from the git history, and the security and privacy section ([source](../reports/final_report.html)).
 - [ ] Each member confirms their row in the contribution matrix.
-- [ ] Write the RAG architecture, LangGraph state/routes, retrieval/refinement loop, and workflow diagram explanation; include the state-schema diagram and the technical challenges and solutions for the graph and retrieval.
+- [x] Write the RAG architecture, LangGraph state/routes, retrieval/refinement loop, and workflow diagram explanation; include the state-schema diagram and the technical challenges and solutions for the graph and retrieval.
 - [ ] Write the knowledge-base section, document the data challenges (Arabic translation, conflicting sources, outdated figures, items needing confirmation, publishing permission) and how they were handled, and report evaluation methods and measured results.
 - [ ] Assemble the README (including a sample-queries section with one query per conditional branch and the HITL interrupt, taken from `data/sample_queries.json`), setup instructions, title page with GitHub usernames, UI screenshots, HITL walkthrough, limitations, future work, and the PDF export of the report.
 - [ ] Review the section describing your work and verify the report against the assignment requirements.
