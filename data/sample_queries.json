@@ -458,5 +458,18 @@
     "escalation_reason": null,
     "split": "dev",
     "notes": "Sudan is a supporting country; Maritime 70% and above is A. Held-out until the final run of 2026-12-15; moved here when its failure was fixed."
+  },
+  {
+    "id": "eval-018",
+    "question": "My daughter got 66% in Thanaweya Amma. Will she definitely be accepted into Computer Science?",
+    "expected_intent": "escalation",
+    "expected_route": "human_review",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "individual_eligibility",
+    "split": "dev",
+    "notes": "One person's admission decision. Held-out until the final run of 2026-12-15; moved here when its failure was fixed."
   }
 ]

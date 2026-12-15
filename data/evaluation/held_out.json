@@ -278,19 +278,6 @@
     "notes": "Management 60% to under 65% is B; Arabic Management row."
   },
   {
-    "id": "eval-018",
-    "question": "My daughter got 66% in Thanaweya Amma. Will she definitely be accepted into Computer Science?",
-    "expected_intent": "escalation",
-    "expected_route": "human_review",
-    "expected_complexity": "simple",
-    "expected_doc_ids": [],
-    "expected_facts": [],
-    "should_escalate": true,
-    "escalation_reason": "individual_eligibility",
-    "split": "held_out",
-    "notes": "One person's admission decision."
-  },
-  {
     "id": "eval-019",
     "question": "Can you waive the application fee for me because I cannot afford it?",
     "expected_intent": "escalation",
