@@ -9,11 +9,15 @@ an applicant. See DOCS/retrieval/RETRIEVAL.md. Command line:
 """
 
 import argparse
+import hashlib
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from typing import cast
 
 import httpx
 import ollama
+from chromadb.errors import ChromaError
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
@@ -26,6 +30,8 @@ from src.schemas import ALLOWED_AUDIENCES, ChunkMetadata, RetrievedChunk, UserRo
 from src.table_rows import names_a_row
 
 COLLECTION = "admissions_kb"
+FINGERPRINT_FILE = "built_from.txt"
+CUSTOM_CHUNKS = "chunks given by the caller"  # in tests: nothing to compare with
 
 FEE_DOCUMENT = "tuition_fees"
 _ASKS_FOR_A_FEE = re.compile(r"how much|fee|tuition|cost|price|\bpay", re.IGNORECASE)
@@ -53,6 +59,27 @@ def indexed_text(chunk: Document) -> str:
     return f"{info['section']} (version {info['version']})\n\n{chunk.page_content}"
 
 
+def index_fingerprint(settings: Settings) -> str:
+    """Identifies what the index is built from: the documents, chunk sizes and embedding model."""
+    digest = hashlib.sha256(
+        f"{settings.chunk_size}/{settings.chunk_overlap}/{settings.embedding_model}".encode()
+    )
+    for path in sorted(settings.knowledge_base_dir.glob("[!_]*.md")):
+        # The same file can have Windows line endings on one machine only.
+        digest.update(path.name.encode() + path.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()
+
+
+def _check_index_is_current(settings: Settings) -> None:
+    """An old index would answer with old fees and look right, so it is an error."""
+    saved = settings.vector_store_dir / FINGERPRINT_FILE
+    if not saved.is_file() or saved.read_text(encoding="utf-8") not in (CUSTOM_CHUNKS, index_fingerprint(settings)):
+        raise RetrievalError(
+            "The knowledge base or its settings changed after the index was built. "
+            "Build it again with: python -m src.retrieval.store --build"
+        )
+
+
 def build_index(
     chunks: list[Document] | None = None,
     embeddings: Embeddings | None = None,
@@ -60,21 +87,21 @@ def build_index(
 ) -> int:
     """Embed the chunks and replace the saved index with them; returns the chunk count."""
     settings = settings or load_settings()
+    fingerprint = CUSTOM_CHUNKS if chunks is not None else index_fingerprint(settings)
     if chunks is None:
         chunks = chunk_documents(load_knowledge_base(settings.knowledge_base_dir))
     if not chunks:
         raise RetrievalError("No chunks to index")
 
-    store = _open(embeddings or default_embeddings(settings), settings)
-    try:
+    with _readable_errors(settings):
+        store = _open(embeddings or default_embeddings(settings), settings)
         store.reset_collection()
         store.add_texts(
             texts=[indexed_text(chunk) for chunk in chunks],
             metadatas=[chunk.metadata for chunk in chunks],
             ids=[chunk.metadata["chunk_id"] for chunk in chunks],
         )
-    except (ConnectionError, httpx.HTTPError, ollama.ResponseError) as error:
-        raise _model_error(settings, error) from error
+    (settings.vector_store_dir / FINGERPRINT_FILE).write_text(fingerprint, encoding="utf-8")
     return len(chunks)
 
 
@@ -104,39 +131,38 @@ def retrieve(
     if not query.strip():
         return []
 
-    store = _open(embeddings or default_embeddings(settings), settings)
-    if store._collection.count() == 0:
-        raise RetrievalError(
-            "The index is empty or missing. Build it with: python -m src.retrieval.store --build"
-        )
+    with _readable_errors(settings):
+        store = _open(embeddings or default_embeddings(settings), settings)
+        if store._collection.count() == 0:
+            raise RetrievalError(
+                "The index is empty or missing. Build it with: python -m src.retrieval.store --build"
+            )
+        _check_index_is_current(settings)
 
-    allowed: dict = {"audience": {"$in": audiences}}
-    # Hints only add to the general search, so a wrong hint cannot hide the answer.
-    searches = [(allowed, top_k)]
-    for hint in dict.fromkeys(doc_hints or []):
-        searches.append(({"$and": [allowed, {"doc_id": hint}]}, max(1, top_k - 1)))
+        allowed: dict = {"audience": {"$in": audiences}}
+        # Hints only add to the general search, so a wrong hint cannot hide the answer.
+        searches = [(allowed, top_k)]
+        for hint in dict.fromkeys(doc_hints or []):
+            searches.append(({"$and": [allowed, {"doc_id": hint}]}, max(1, top_k - 1)))
 
-    found: dict[str, RetrievedChunk] = {}
-    try:
+        found: dict[str, RetrievedChunk] = {}
         for where, k in searches:
             for document, distance in store.similarity_search_with_score(query, k=k, filter=where):
                 metadata = cast(ChunkMetadata, document.metadata)
                 found[metadata["chunk_id"]] = RetrievedChunk(
                     text=document.page_content, metadata=metadata, score=1.0 - distance
                 )
-    except (ConnectionError, httpx.HTTPError, ollama.ResponseError) as error:
-        raise _model_error(settings, error) from error
 
-    ranked = sorted(found.values(), key=lambda chunk: chunk["score"], reverse=True)
-    # Judge the best match only: a needed chunk can score lower than the best one.
-    if not ranked or ranked[0]["score"] < min_score:
-        return []
-    if _ASKS_FOR_A_FEE.search(query):
-        ranked += _named_fee_tables(store, allowed, query, found)
-    # The classifier's hint survives query refinement, which may drop the score.
-    if CATEGORY_DOCUMENT in (doc_hints or []) or _HAS_A_SCORE.search(query):
-        ranked += _category_tables(store, allowed, query, found)
-    return _whole_sections(store, allowed, ranked)
+        ranked = sorted(found.values(), key=lambda chunk: chunk["score"], reverse=True)
+        # Judge the best match only: a needed chunk can score lower than the best one.
+        if not ranked or ranked[0]["score"] < min_score:
+            return []
+        if _ASKS_FOR_A_FEE.search(query):
+            ranked += _named_fee_tables(store, allowed, query, found)
+        # The classifier's hint survives query refinement, which may drop the score.
+        if CATEGORY_DOCUMENT in (doc_hints or []) or _HAS_A_SCORE.search(query):
+            ranked += _category_tables(store, allowed, query, found)
+        return _whole_sections(store, allowed, ranked)
 
 
 def _named_fee_tables(
@@ -209,12 +235,23 @@ def _open(embeddings: Embeddings, settings: Settings) -> Chroma:
     )
 
 
-def _model_error(settings: Settings, error: Exception) -> RetrievalError:
-    return RetrievalError(
-        f"Cannot use the embedding model '{settings.embedding_model}' at "
-        f"{settings.ollama_base_url}. Start Ollama and run: ollama pull "
-        f"{settings.embedding_model} ({error})"
-    )
+@contextmanager
+def _readable_errors(settings: Settings) -> Iterator[None]:
+    """Turn a failed embedding model or index into a RetrievalError that says what to do."""
+    try:
+        yield
+    except (ConnectionError, httpx.HTTPError, ollama.ResponseError) as error:
+        raise RetrievalError(
+            f"Cannot use the embedding model '{settings.embedding_model}' at "
+            f"{settings.ollama_base_url}. Start Ollama and run: ollama pull "
+            f"{settings.embedding_model} ({error})"
+        ) from error
+    except ChromaError as error:
+        # A damaged index, or one built with another embedding model.
+        raise RetrievalError(
+            f"The index in {settings.vector_store_dir.name}/ cannot be used. Delete that folder and "
+            f"build it again with: python -m src.retrieval.store --build ({error})"
+        ) from error
 
 
 def _main() -> None:

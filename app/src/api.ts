@@ -32,7 +32,10 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
     let detail = response.statusText;
     try {
       const body = await response.json();
-      detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+      // A body the API refuses as malformed or too long comes back as a list of problems.
+      detail = Array.isArray(body.detail)
+        ? body.detail.map((problem: { msg?: string }) => problem.msg ?? "Invalid request").join(". ")
+        : String(body.detail);
     } catch {
       // keep the status text
     }

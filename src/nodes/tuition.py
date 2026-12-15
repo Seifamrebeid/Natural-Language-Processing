@@ -33,6 +33,7 @@ _SAYS_OTHER = re.compile(r"\bother (?:countr|national)|non-egyptian|foreign", re
 
 
 _ALAMEIN, _NOT_ALAMEIN = "Alamein", "all branches except Alamein"
+_SAYS_ALAMEIN = re.compile(r"alamein", re.IGNORECASE)
 
 
 class TuitionOption(NamedTuple):
@@ -63,6 +64,17 @@ def tuition_options(question: str, documents: list[RetrievedChunk]) -> list[Tuit
             option = TuitionOption(row["Program"], place, category, supporting, other)
             if supporting and other and option not in options:
                 options.append(option)
+    return _asked_for(question, options)
+
+
+def _asked_for(question: str, options: list[TuitionOption]) -> list[TuitionOption]:
+    """Only the branch and teaching language the question names, when there is such an option."""
+    if _SAYS_ALAMEIN.search(question):
+        options = [o for o in options if o.place != _NOT_ALAMEIN] or options
+    languages = [name for name in ("Arabic", "English") if re.search(rf"\b{name}\b", question, re.IGNORECASE)]
+    if len(languages) == 1:
+        other = "(Arabic)" if languages[0] == "English" else "(English)"
+        options = [o for o in options if other not in o.program] or options
     return options
 
 
@@ -105,6 +117,9 @@ def wrong_column(question: str, answer: str, documents: list[RetrievedChunk]) ->
             return f"{amount} USD is the tuition for Egypt/Sudan, not other countries"
         if not country and amount not in supporting and not _SAYS_OTHER.search(answer):
             return f"{amount} USD is the tuition for other countries, and the answer does not say so"
+        places = {option.place for option in options if amount in (option.supporting, option.other)}
+        if places == {_ALAMEIN} and not _SAYS_ALAMEIN.search(question + answer):
+            return f"{amount} USD is the tuition at the Alamein branch, and the answer does not say so"
     return ""
 
 

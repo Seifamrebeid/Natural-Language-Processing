@@ -199,7 +199,7 @@ class ReviewDecision(TypedDict):
 
     action: ReviewAction
     reviewer_role: UserRole  # must be REVIEWER; the review node checks it
-    note: NotRequired[str]  # reviewer comment, kept in history
+    note: NotRequired[str]  # reviewer comment; never shown to the applicant
     edited_answer: NotRequired[str]  # required when action == EDIT
     clarification_question: NotRequired[str]  # required when action == CLARIFY
 

@@ -54,7 +54,7 @@ def validate_input(state: GraphState, max_chars: int) -> dict:
 
 def classify(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
-    reply = ask_json(llm, templates.CLASSIFY, f"<question>\n{state['question']}\n</question>")
+    reply = ask_json(llm, templates.CLASSIFY, templates.data_block("question", state["question"]))
     try:
         intent = Intent(reply.get("intent"))
         complexity = Complexity(reply.get("complexity") or Complexity.SIMPLE)
@@ -63,7 +63,8 @@ def classify(state: GraphState, llm: BaseChatModel) -> dict:
         raise LLMError(f"The classifier returned an unknown value: {reply}") from error
 
     route, data_source = ROUTES[intent]
-    hints = [hint for hint in reply.get("doc_hints") or [] if hint in KNOWN_DOC_IDS]
+    given = reply.get("doc_hints")
+    hints = [h for h in given if isinstance(h, str) and h in KNOWN_DOC_IDS] if isinstance(given, list) else []
     update = {
         "intent": intent,
         "complexity": complexity,
@@ -84,7 +85,7 @@ def classify(state: GraphState, llm: BaseChatModel) -> dict:
 
 def converse(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
-    answer = ask(llm, templates.CONVERSE, f"<question>\n{state['question']}\n</question>")
+    answer = ask(llm, templates.CONVERSE, templates.data_block("question", state["question"]))
     return {"final_answer": answer, "history": step(Node.CONVERSE, "replied", started)}
 
 

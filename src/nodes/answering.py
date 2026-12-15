@@ -8,7 +8,7 @@ from datetime import date
 
 from langchain_core.language_models import BaseChatModel
 
-from src.llm.client import ask, ask_json
+from src.llm.client import LLMError, ask, ask_json
 from src.nodes.deadlines import passed_dates
 from src.nodes.fee_check import AMOUNT, wrong_branch_amounts, wrong_row_amounts
 from src.nodes.routing import step
@@ -133,7 +133,7 @@ def retrieve_documents(state: GraphState, retriever: Retriever) -> dict:
 def generate(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
     documents = state["documents"]
-    user = f"<question>\n{state['question']}\n</question>\n\n{templates.documents_block(documents)}"
+    user = f"{templates.data_block('question', state['question'])}\n\n{templates.documents_block(documents)}"
     user += _worked_note(state["question"], documents)
     answer = ask(llm, templates.GENERATE, user)
 
@@ -161,20 +161,36 @@ def generate(state: GraphState, llm: BaseChatModel) -> dict:
     }
 
 
+def _score(value) -> float:
+    """The evaluator's score. Anything but a number from 0 to 1 is an error, not a guess (decision D3)."""
+    try:
+        score = float(value)
+    except (TypeError, ValueError):
+        score = -1.0
+    if not 0.0 <= score <= 1.0:  # also false for NaN
+        raise LLMError(f"The evaluator returned an unusable score: {value!r}")
+    return score
+
+
+def _yes(value) -> bool:
+    """True only for true or "true": bool("false") would let a failed check pass."""
+    return value is True or str(value).strip().lower() == "true"
+
+
 def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
     started = time.perf_counter()
     user = (
-        f"<question>\n{state['question']}\n</question>\n\n"
+        f"{templates.data_block('question', state['question'])}\n\n"
         f"{templates.documents_block(state['documents'])}\n\n"
-        f"<answer>\n{state['draft_answer']}\n</answer>"
+        f"{templates.data_block('answer', state['draft_answer'])}"
         + _worked_note(state["question"], state["documents"])
     )
     reply = ask_json(llm, templates.EVALUATE, user)
-    score = min(max(float(reply.get("score", 0)), 0.0), 1.0)
-    grounded = bool(reply.get("grounded", False))
+    score = _score(reply.get("score"))
+    grounded = _yes(reply.get("grounded"))
     evaluation = Evaluation(
         score=score,
-        retrieval_relevant=bool(reply.get("retrieval_relevant", False)),
+        retrieval_relevant=_yes(reply.get("retrieval_relevant")),
         grounded=grounded,
         passed=score >= threshold and grounded,  # decision D5
         reason=str(reply.get("reason", "")),
@@ -200,7 +216,7 @@ def refine_query(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
     reason = state["evaluation"]["reason"] if state["evaluation"] else ""
     user = (
-        f"<question>\n{state['question']}\n</question>\n"
+        f"{templates.data_block('question', state['question'])}\n"
         f"Last search query: {state['search_query']}\n"
         f"Why it failed: {reason}"
     )

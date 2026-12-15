@@ -51,6 +51,7 @@ The brochure's general table (page 3) has no Alamein price for Engineering. The 
 
 ## Still needs confirmation
 
+- Management tuition at Alamein (Egypt/Sudan): the brochure gives 5500 USD only for the dual degrees with Hull and ESTIAM (page 4), and no Alamein price in the general table (page 3). The assistant uses the general table.
 - Aswan tuition currency: the source says EGP, but the amounts look like USD. Its score thresholds are unreliable.
 - Engineering study length: five years in the additional details, four in the FAQ.
 - English placement test: the additional details (CEPT) differ from the FAQ's score bands.

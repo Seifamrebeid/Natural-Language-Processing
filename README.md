@@ -68,7 +68,10 @@ pip install -r requirements.txt
 ollama pull qwen3:8b
 ollama pull nomic-embed-text
 cp .env.example .env
+python -m src.retrieval.store --build   # the search index; Ollama must be running
 ```
+
+To check the setup, run `python -m pytest`. It needs no API key.
 
 `PYTHONNOUSERSITE=1` stops the environment from using packages installed in your user folder. Without it, `pip` can skip a requirement that is already there and leave the environment incomplete.
 
@@ -129,7 +132,7 @@ To ask the graph one question from the command line (Ollama running, index built
 python -m src.graph.workflow "How much is Law per semester?"
 ```
 
-To build the search index and try a question (Ollama must be running):
+To build the search index and try a question (Ollama must be running). Build it again after pulling changes to `data/knowledge_base/`; the app says so if you forget:
 
 ```bash
 python -m src.retrieval.store --build
@@ -163,6 +166,7 @@ The test set is `data/sample_queries.json` (used while tuning) plus `data/evalua
 - [Knowledge-base ingestion](DOCS/ingestion/INGESTION.md)
 - [Embeddings, vector store and retrieval](DOCS/retrieval/RETRIEVAL.md)
 - [Security and privacy checklist](DOCS/security/CHECKLIST.md)
+- [Integration tests, fixes and remaining limitations](DOCS/testing/INTEGRATION.md)
 - [Evaluation: test set, metrics and results](DOCS/evaluation/EVALUATION.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
 

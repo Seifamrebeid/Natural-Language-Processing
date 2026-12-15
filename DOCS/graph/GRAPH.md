@@ -30,10 +30,11 @@ python -m src.graph.workflow "How much is Law per semester?"   # Ollama running,
 - `evaluate` also fails an answer when `src/nodes/fee_check.py` finds a fee from another program's table row, or an Aswan fee that is not in the Aswan document.
 - When a question gives a score and names a program, `src/nodes/score_category.py` works out the fee category from the retrieved tables, gives it to `generate`, and fails an answer that states only other categories. A major such as Computer Science takes the category of its college, read from the tuition table. A row that shares fewer words with the question than another row is ignored, so Maritime Transport is not mixed with International Transport.
 - A retry keeps the fee and category tables the category was worked out from, because the new search can lose them. If an answer cites nothing, those tables are its sources instead of every retrieved chunk.
-- When the category is known (stated, or from the score), `src/nodes/tuition.py` looks up the tuition for it and gives it to `generate`. It fails an answer that uses another category's column, or the price for other countries without saying so.
+- When the category is known (stated, or from the score), `src/nodes/tuition.py` looks up the tuition for it and gives it to `generate`. It fails an answer that uses another category's column, or the price for other countries or for El Alamein without saying so.
 - `warnings` also lists dates in the answer that have passed (`src/nodes/deadlines.py`) and cited sections with preliminary figures.
 - `refine_query` rewrites `search_query` and adds the **new** query to `refined_queries`, so the UI can list every query that was tried after the first.
-- Errors from the model or the index end the run with `status = error` and a readable message.
+- Errors from the model or the index end the run with `status = error` and a readable message, saved so that a later read shows it too. An empty model reply or an evaluator score outside 0 to 1 is such an error.
+- One caller at a time can continue a paused run; a second decision made at the same moment is refused.
 
 ## Human review (Task 12)
 

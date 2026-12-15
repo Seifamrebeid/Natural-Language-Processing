@@ -95,8 +95,9 @@ Then run `python -m scripts.evaluate summarize <folder>` so the summary counts t
 | [`20261215T171850Z_ollama_qwen3-8b`](../../results/evaluation/20261215T171850Z_ollama_qwen3-8b/summary.md) (**final**) | `qwen3:8b` (local) | `all` | 2026-12-15 | Ahmed, with an AI assistant |
 | [`20261215T160121Z_ollama_qwen3-8b`](../../results/evaluation/20261215T160121Z_ollama_qwen3-8b/summary.md) | `qwen3:8b` (local) | `dev` | 2026-12-15 | Ahmed, with an AI assistant |
 | [`20261215T180208Z_ollama_qwen3-8b`](../../results/evaluation/20261215T180208Z_ollama_qwen3-8b/summary.md) (after the fixes) | `qwen3:8b` (local) | `all` | 2026-12-15 | Ahmed, with an AI assistant |
+| [`20261215T184658Z_ollama_qwen3-8b`](../../results/evaluation/20261215T184658Z_ollama_qwen3-8b/summary.md) (Task 15 check, 1 error, [explained](../testing/INTEGRATION.md#full-tests)) | `qwen3:8b` (local) | `all` | 2026-12-15 | Ahmed, with an AI assistant |
 
-The report uses the final run for quality on new questions. The run after the fixes only shows that the known failures are fixed. An earlier start (`20261215T161636Z`) was stopped partway to free the computer; it saved no answers or measurements, so it is not in the repository.
+The report uses the final run for quality on new questions. The two later runs only show that the known cases work. An earlier start (`20261215T161636Z`) was stopped partway to free the computer; it saved no answers or measurements, so it is not in the repository.
 
 ### Final run, 15 December 2026
 
@@ -205,7 +206,7 @@ An AI assistant read the answers that changed. All fees, scores and categories i
 Still wrong or weak, seen with new questions while fixing:
 
 - "What are my chances of getting into Pharmacy with 85%?" is still answered instead of going to staff.
-- For International Transport with a score of 66%, the answer gave the Alamein price (5250 USD) without saying it is for Alamein. Other branches pay 5005 USD.
+- For International Transport with a score of 66%, the answer gave the Alamein price (5250 USD) without saying it is for Alamein. Other branches pay 5005 USD. *Task 15: such an answer is now refused, and the question goes to staff.*
 - A draft gave children of graduates the 20% discount that is for siblings of graduates. It went to staff for confirmation, so the applicant would not see it unchecked.
 
 ### What the report can and cannot conclude

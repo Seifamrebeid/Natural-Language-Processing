@@ -3,7 +3,7 @@ title: Tuition Fees 2026-2027
 doc_id: tuition_fees
 version: "2026-2027"
 source_type: translation
-sources: [fee_brochure_2026_2027]
+sources: [fee_brochure_2026_2027, admission_faq]
 audience: customer
 language: en
 ---
@@ -37,7 +37,7 @@ All amounts are per semester, in US dollars. Engineering at the Alamein branch h
 
 ## Alamein programs with different pricing
 
-All amounts are per semester, in US dollars. Where one value is shown, it applies to all categories. Source: Fee brochure, page 3; Engineering from page 4.
+All amounts are per semester, in US dollars. Where one value is shown, it applies to all categories. Engineering is from the dual-degree table. Source: Fee brochure, pages 3 and 4.
 
 | Program | Egypt/Sudan | Other countries |
 |---|---|---|
