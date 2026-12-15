@@ -19,8 +19,14 @@ def table_rows(text: str) -> list[list[str]]:
     ]
 
 
+# A program of the Maritime college (programs.md). Its name also matches the rows of the
+# Engineering college, which has a separate Marine Engineering program with other fees.
+_MARITIME_PROGRAM = re.compile(r"marine engineering technology", re.IGNORECASE)
+
+
 def program_words(text: str) -> set[str]:
     """The words that can identify a program, such as "law" or "dentistry"."""
+    text = _MARITIME_PROGRAM.sub("maritime transport", text)
     return {word for word in re.findall(r"[a-z]{3,}", text.lower()) if word not in _COMMON}
 
 

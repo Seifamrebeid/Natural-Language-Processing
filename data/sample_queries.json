@@ -439,5 +439,24 @@
     "escalation_reason": null,
     "split": "dev",
     "notes": ""
+  },
+  {
+    "id": "eval-015",
+    "question": "A Sudanese student got 70% in the Egyptian secondary certificate. What is the Maritime Transport Technology tuition per semester?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "multi_step",
+    "expected_doc_ids": [
+      "fee_categories",
+      "tuition_fees"
+    ],
+    "expected_facts": [
+      "category A",
+      "4920"
+    ],
+    "should_escalate": false,
+    "escalation_reason": null,
+    "split": "dev",
+    "notes": "Sudan is a supporting country; Maritime 70% and above is A. Held-out until the final run of 2026-12-15; moved here when its failure was fixed."
   }
 ]

@@ -16,6 +16,7 @@ from src.nodes.score_category import other_certificate, worked_categories, wrong
 from src.nodes.tuition import tuition_note, wrong_column
 from src.prompts import templates
 from src.schemas import Evaluation, GraphState, Node, RetrievedChunk, SourceRef
+from src.table_rows import names_a_row
 
 # retrieve(query, user_role, doc_hints) -> chunks; src.retrieval.store.retrieve fits.
 Retriever = Callable[..., list[RetrievedChunk]]
@@ -39,6 +40,20 @@ def _applies(question: str, chunk: RetrievedChunk) -> bool:
     if info["doc_id"] == "fee_categories":
         return not other_certificate(question, info["section"].split(" > ")[-1])
     return True
+
+
+def _lookup_tables(question: str, documents: list[RetrievedChunk]) -> list[RetrievedChunk]:
+    """The fee and category tables the category was worked out from, if it was.
+
+    A retry searches with other words and can lose them. The code then has nothing
+    to work from, and the model guesses the category.
+    """
+    if not worked_categories(question, documents):
+        return []
+    return [
+        chunk for chunk in documents
+        if chunk["metadata"]["doc_id"] in ("fee_categories", "tuition_fees") and names_a_row(question, chunk["text"])
+    ]
 
 
 def _worked_note(question: str, documents: list[RetrievedChunk]) -> str:
@@ -100,6 +115,9 @@ def retrieve_documents(state: GraphState, retriever: Retriever) -> dict:
     # The audience filter is applied inside the retriever, by user_role (decision D8).
     found = retriever(state["search_query"], state["user_role"], state["doc_hints"])
     documents = [chunk for chunk in found if _applies(state["question"], chunk)]
+    if state.get("retry_count"):
+        texts = {chunk["text"] for chunk in documents}
+        documents += [c for c in _lookup_tables(state["question"], state["documents"]) if c["text"] not in texts]
     update: dict = {
         "documents": documents,
         "history": step(Node.RETRIEVE, f"{len(documents)} chunks for '{state['search_query']}'", started),
@@ -119,9 +137,10 @@ def generate(state: GraphState, llm: BaseChatModel) -> dict:
     user += _worked_note(state["question"], documents)
     answer = ask(llm, templates.GENERATE, user)
 
-    # Sources are the chunks the answer cites as [n]; if it cites none, all of them.
+    # Sources are the chunks the answer cites as [n]. If it cites none: the tables the
+    # category and fee were looked up in, or else all chunks.
     cited = cited_numbers(answer, len(documents))
-    used = [documents[n - 1] for n in sorted(cited)] or documents
+    used = [documents[n - 1] for n in sorted(cited)] or _lookup_tables(state["question"], documents) or documents
     used = used + uncited_marked(state["question"], answer, documents, used)
     sources: list[SourceRef] = []
     for chunk in used:

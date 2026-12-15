@@ -29,15 +29,17 @@ def worked_categories(question: str, documents: list[RetrievedChunk]) -> list[tu
     """(description, category) for each retrieved category table that applies.
 
     Empty unless the question gives exactly one score and names a program that
-    has a row in a category table.
+    has a row in a category table. Only the rows sharing the most words with the
+    question count: "Maritime Transport" is not International Transport. A major
+    such as Computer Science counts as its college, taken from the tuition table.
     """
     scores = {float(s) for s in _SCORE.findall(question)}
     if len(scores) != 1:
         return []
     score = scores.pop()
-    asked = program_words(question)
+    asked = program_words(question) | _college_words(question, documents)
 
-    found: dict[tuple[str, str], str] = {}
+    found: dict[tuple[str, str], tuple[int, str]] = {}
     for chunk in documents:
         table = chunk["metadata"]["section"].split(" > ")[-1]
         if other_certificate(question, table):
@@ -47,16 +49,39 @@ def worked_categories(question: str, documents: list[RetrievedChunk]) -> list[tu
             if "Category A" in row:
                 header = row
                 continue
-            if not header or len(row) != len(header) or not asked & program_words(row[0]):
+            # "Management; Language and Media" is one row for several colleges.
+            shared = max(len(asked & program_words(college)) for college in row[0].split(";"))
+            if not header or len(row) != len(header) or not shared:
                 continue
             for name, rule in zip(header[1:], row[1:]):
                 if _in_range(score, rule):
-                    found[(table, row[0])] = name.removeprefix("Category ")
+                    found[(table, row[0])] = (shared, name.removeprefix("Category "))
                     break
+    most = max((shared for shared, _ in found.values()), default=0)
     return [
         (f"{table} | {college} | score {score:g}% is in Category {category}", category)
-        for (table, college), category in found.items()
+        for (table, college), (shared, category) in found.items()
+        if shared == most
     ]
+
+
+def _college_words(question: str, documents: list[RetrievedChunk]) -> set[str]:
+    """The college of the major the question names, from tuition rows like
+    "Computing and Information Technology: Computer Science, Cyber Security".
+
+    The longest name wins: "Computer Science" is not the Engineering major "Computer".
+    """
+    asked = question.lower()
+    found: dict[str, str] = {}
+    for chunk in documents:
+        if chunk["metadata"].get("doc_id") != "tuition_fees":
+            continue
+        for row in table_rows(chunk["text"]):
+            college, _, majors = row[0].partition(":")
+            for major in re.sub(r"\(.*?\)", "", majors).lower().split(","):
+                if major.strip() and re.search(rf"\b{re.escape(major.strip())}\b", asked):
+                    found[major.strip()] = college
+    return program_words(found[max(found, key=len)]) if found else set()
 
 
 def wrong_category(question: str, answer: str, documents: list[RetrievedChunk]) -> str:
