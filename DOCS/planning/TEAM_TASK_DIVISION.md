@@ -359,7 +359,7 @@ The report must be a PDF (`DOCS/reports/final_report.pdf`) and must include the 
 - [ ] Each member confirms their row in the contribution matrix.
 - [x] Write the RAG architecture, LangGraph state/routes, retrieval/refinement loop, and workflow diagram explanation; include the state-schema diagram and the technical challenges and solutions for the graph and retrieval.
 - [x] Write the knowledge-base section, document the data challenges (Arabic translation, conflicting sources, outdated figures, items needing confirmation, publishing permission) and how they were handled, and report evaluation methods and measured results.
-- [ ] Assemble the README (including a sample-queries section with one query per conditional branch and the HITL interrupt, taken from `data/sample_queries.json`), setup instructions, title page with GitHub usernames, UI screenshots, HITL walkthrough, limitations, future work, and the PDF export of the report.
+- [x] Assemble the README (including a sample-queries section with one query per conditional branch and the HITL interrupt, taken from `data/sample_queries.json`), setup instructions, title page with GitHub usernames, UI screenshots, HITL walkthrough, limitations, future work, and the PDF export of the report.
 - [ ] Review the section describing your work and verify the report against the assignment requirements.
 
 **Checkpoint:** README is runnable as written and the report has all required sections and evidence.

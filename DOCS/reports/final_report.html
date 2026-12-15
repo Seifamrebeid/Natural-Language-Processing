@@ -16,14 +16,14 @@ h2 { font-size: 13pt; color: #16365f; margin: 7mm 0 2mm; }
 h3 { font-size: 11pt; margin: 5mm 0 1mm; }
 h1, h2, h3 { break-after: avoid; }
 p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
-ul, ol { margin: 0 0 3mm; padding-left: 6mm; } li { margin-bottom: 1mm; }
+ul, ol { orphans: 2; widows: 2; margin: 0 0 3mm; padding-left: 6mm; } li { margin-bottom: 1mm; break-inside: avoid; }
 a { color: #1b569c; text-decoration: none; }
 code { font: 9pt Consolas, monospace; }
 pre { font: 8.5pt/1.45 Consolas, monospace; background: #f3f5f8; padding: 3mm 4mm; white-space: pre-wrap; break-inside: avoid; }
 table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9pt; line-height: 1.4; }
 th, td { text-align: left; vertical-align: top; padding: 1.5mm 2mm; border-bottom: 0.2mm solid #ccd3dc; }
 th { border-bottom: 0.4mm solid #16365f; color: #16365f; }
-tr { break-inside: avoid; } thead { display: table-header-group; }
+table, tr { break-inside: avoid; } thead { display: table-header-group; }
 td.n, th.n { text-align: right; white-space: nowrap; }
 figure { margin: 3mm 0 5mm; break-inside: avoid; }
 figure svg { display: block; width: 100%; height: auto; }
@@ -40,6 +40,46 @@ caption { margin: 0 0 1.5mm; caption-side: top; break-after: avoid; }
 </style>
 </head>
 <body>
+<section class="title">
+<h1>AASTMT Admissions Assistant</h1>
+<p class="sub">An agentic RAG system with LangChain and LangGraph<br>Technical project report, December 2026</p>
+<table>
+<thead><tr><th>Team member</th><th>GitHub username</th></tr></thead>
+<tbody>
+<tr><td>Seif Ebeid</td><td><a href="https://github.com/Seifamrebeid">Seifamrebeid</a></td></tr>
+<tr><td>Mohamed Sherif</td><td><a href="https://github.com/sherifprojects">sherifprojects</a></td></tr>
+<tr><td>Abdullah Nagy</td><td><a href="https://github.com/Nagy2811">Nagy2811</a></td></tr>
+<tr><td>Ahmed Elmandouh</td><td><a href="https://github.com/ahmedelmandouh53-creator">ahmedelmandouh53-creator</a></td></tr>
+</tbody></table>
+<p>Repository: <a href="https://github.com/Seifamrebeid/Natural-Language-Processing">github.com/Seifamrebeid/Natural-Language-Processing</a></p>
+<p class="foot">This is a student project built on official AASTMT admission documents. It is not an official AASTMT service. Confirm any fee, date or rule with the Academy (19838, www.aast.edu).</p>
+</section>
+<h1 class="page">Summary</h1>
+<p>The AASTMT Admissions Assistant answers applicants' questions about programs, fees, discounts, payment, requirements and transfers. It searches 12 documents prepared from AASTMT's own material, writes an answer with sources, checks that answer, searches again if the evidence is weak, and passes the question to a staff member when the documents cannot or should not decide.</p>
+<ul>
+<li><b>What it does.</b> A LangGraph workflow sends each question to one of four routes, allows at most two retries, and pauses for staff or for the applicant. A web interface shows each of these steps.</li>
+<li><b>How well it works.</b> On 27 held-out questions, the final run chose the right route for 85% and gave 88% of the expected facts. An AI assistant judged 89% of the answers that used search faithful to the documents; no person has repeated that judgment. One answer gave a wrong fee.</li>
+<li><b>What we learned.</b> The hardest problem was a real number taken from the wrong row of a table. The model's own check did not notice it. We now look up fees in code and reject answers that do not match.</li>
+<li><b>Main limits.</b> The failures were fixed, but quality on new questions has not been measured since. Questions that wait for staff are lost when the server restarts.</li>
+</ul>
+<h2>Contents</h2>
+<ol class="toc">
+<li class="l1"><a href="#team">1. Team and contributions</a><span>3</span></li>
+<li class="l1"><a href="#problem">2. Problem and motivation</a><span>4</span></li>
+<li class="l1"><a href="#arch">3. Architecture and workflow</a><span>5</span></li>
+<li class="l2"><a href="#workflow">Workflow</a><span>6</span></li>
+<li class="l2"><a href="#state">State</a><span>7</span></li>
+<li class="l1"><a href="#kb">4. Knowledge base</a><span>8</span></li>
+<li class="l1"><a href="#challenges">5. Technical challenges and solutions</a><span>10</span></li>
+<li class="l1"><a href="#eval">6. Evaluation and case studies</a><span>11</span></li>
+<li class="l2"><a href="#results">Results</a><span>12</span></li>
+<li class="l2"><a href="#cases">Case studies in the interface</a><span>14</span></li>
+<li class="l1"><a href="#security">7. Security and privacy</a><span>18</span></li>
+<li class="l1"><a href="#limits">8. Limitations and future work</a><span>20</span></li>
+<li class="l1"><a href="#setup">Appendix A. Running the system</a><span>21</span></li>
+<li class="l1"><a href="#requirements">Appendix B. Where each course requirement is met</a><span>21</span></li>
+</ol>
+
 <h1 class="page" id="team">1. Team and contributions</h1>
 <p>The work was divided into tasks, each with its own branch and pull request. The matrix lists what each member's own commits contain. Where one member opened a pull request for another, the code counts for its author.</p>
 <table>
@@ -295,6 +335,24 @@ caption { margin: 0 0 1.5mm; caption-side: top; break-after: avoid; }
 <li>With 27 held-out questions, one question moves a score by about 4 points, and there was only one run.</li>
 </ul>
 
+<h2 id="cases">Case studies in the interface</h2>
+<p>The screenshots below come from one automated pass through the interface on 15 December 2026, with the final code and the local model. A script typed the questions and checked the text on both pages, and all 16 steps passed. The questions are invented.</p>
+<h3>Conditional routing</h3>
+<p>Every reply shows its route as a tag. The tabs below it show the sources, the evaluation and each step with its time.</p>
+<figure><div class="crop" style="width:150mm;height:84.4mm"><img src="../../results/screenshots/ui-03-multistep-trace.jpg" alt="Multi-step fee question with its route trace" style="width:162.5mm;margin:-12.8mm 0 0 -7.8mm"></div><figcaption style="width:150mm;margin:1.5mm auto 0">Figure 4. Search route, several facts. The score of 75% gives category B, and the category gives the fee for both country groups. The trace shows the route, the complexity and the number of chunks.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:68.8mm"><img src="../../results/screenshots/ui-06-out-of-scope.jpg" alt="A greeting and a weather question" style="width:143.0mm;margin:-13.8mm 0 0 -6.9mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 5. Conversation and out-of-scope routes. Neither searches the documents, so there is no Sources tab.</figcaption></figure>
+<h3>Self-correction</h3><p>"Can I get my money back?" does not use the words of the refund rules. The first search found nothing close enough, so the system rewrote the query, and the second search found the rules. The answer also warns that the date has passed.</p>
+<figure><div class="crop" style="width:150mm;height:78.1mm"><img src="../../results/screenshots/ui-07-self-correction.jpg" alt="A vague refund question answered after one retry" style="width:162.5mm;margin:-15.6mm 0 0 -7.8mm"></div><figcaption style="width:150mm;margin:1.5mm auto 0">Figure 6. One retry. The Self-correction tab shows the first search and the rewritten one.</figcaption></figure>
+<h3 id="walkthrough">Human review, step by step</h3><p>An applicant asks for an exception, which no document can grant.</p>
+<figure><div class="crop" style="width:132mm;height:34.3mm"><img src="../../results/screenshots/ui-08-waiting-for-staff.jpg" alt="The applicant sees that staff have the question" style="width:140.1mm;margin:-48.9mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 7. Step 1: the run pauses. The applicant sees why, and how to reach the Academy.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:77.4mm"><img src="../../results/screenshots/ui-08-staff-queue.jpg" alt="The question on the staff page" style="width:140.1mm;margin:-11.3mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 8. Step 2: the question appears on the staff page. There is no draft, so Approve is not offered.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:41.1mm"><img src="../../results/screenshots/ui-09-applicant-asked.jpg" alt="Staff ask the applicant a question" style="width:140.1mm;margin:-43.4mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 9. Step 3: staff ask which deadline was missed. The run pauses again, and the chat switches to reply mode.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:31.0mm"><img src="../../results/screenshots/ui-10-staff-sees-reply.jpg" alt="Staff see the reply under the question" style="width:140.1mm;margin:-21.8mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 10. Step 4: the reply is added to the question, the run starts again, and it returns to staff.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:74.2mm"><img src="../../results/screenshots/ui-11-resumed.jpg" alt="The final staff answer with the route trace" style="width:143.0mm;margin:-11.0mm 0 0 -6.9mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 11. Step 5: staff write the answer and the run ends. The trace keeps every step, including both staff decisions.</figcaption></figure>
+<h3>Approving a draft</h3><p>The sibling discount is found only in a section that needs confirmation. The answer passed the evaluator, but the applicant saw it only after staff approved it.</p>
+<figure><div class="crop" style="width:132mm;height:67.8mm"><img src="../../results/screenshots/ui-12-staff-draft.jpg" alt="Staff see a draft based on an unconfirmed section" style="width:140.1mm;margin:-11.3mm 0 0 -4.0mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 12. The draft on the staff page, with the reason for the pause and the warning.</figcaption></figure>
+<figure><div class="crop" style="width:132mm;height:48.1mm"><img src="../../results/screenshots/ui-12-approved.jpg" alt="The approved answer in the chat" style="width:143.0mm;margin:-35.6mm 0 0 -6.9mm"></div><figcaption style="width:132mm;margin:1.5mm auto 0">Figure 13. The approved answer in the chat. The warning stays visible.</figcaption></figure>
+
 <h1 id="security">7. Security and privacy</h1>
 <h2>Controls</h2>
 <table>
@@ -322,5 +380,62 @@ caption { margin: 0 0 1.5mm; caption-side: top; break-after: avoid; }
 </tbody></table>
 <p>The application does not log questions. Phone numbers, national ID numbers and email addresses are masked in error messages. All test questions are invented, and no real applicant data was used.</p>
 <p><b>Weak points.</b> The staff key is one shared secret, so the system cannot say which staff member decided. The saved chats are not encrypted. Anyone who has a question's random identifier can read its answer. A real deployment would need staff accounts, HTTPS, encrypted storage and a retention period.</p>
+
+<h1 id="limits">8. Limitations and future work</h1>
+<h2>Current limitations</h2>
+<table>
+<thead><tr><th style="width:23%">Area</th><th>Limitation</th></tr></thead>
+<tbody>
+<tr><td>Measured quality</td><td>The held-out scores come from before the last fixes, from one run and 27 questions. No person has judged faithfulness. There is no comparison with a single-pass system and no proof that retrying helps.</td></tr>
+<tr><td>Wrong answers</td><td>A small local model writes and checks the answers. Fees have extra checks in code, but other facts do not. "What are my chances of getting into Pharmacy with 85%?" still gets the fee category instead of going to staff.</td></tr>
+<tr><td>Needless reviews</td><td>The evaluator sometimes rejects a right answer, and staff then get a question that the documents cover.</td></tr>
+<tr><td>Knowledge base</td><td>It covers one intake, 2026-2027, whose deadlines have passed. Some facts are unconfirmed, and updating it is manual work.</td></tr>
+<tr><td>Language</td><td>Documents and answers are in English only, although many applicants would ask in Arabic.</td></tr>
+<tr><td>Conversation</td><td>Each question is answered on its own. "And in Cairo?" is not understood.</td></tr>
+<tr><td>Reliability</td><td>Questions that wait for staff are kept in memory and lost at a restart.</td></tr>
+<tr><td>Staff access</td><td>All staff share one key, so decisions are not linked to a person.</td></tr>
+<tr><td>Testing</td><td>The system was tested on Windows only, with at most four questions at once. Gemini was not measured on the 55 questions.</td></tr>
+</tbody></table>
+<h2>Future work</h2>
+<ol>
+<li><b>Measure again with new questions,</b> written by people who did not build the system, and have a person judge the answers.</li>
+<li><b>Compare with a single-pass version</b> and with the retry loop switched off, on the same questions.</li>
+<li><b>Keep waiting questions in a database.</b> LangGraph can save its checkpoints in SQLite without changes to the nodes.</li>
+<li><b>Support Arabic</b> questions and answers, with a multilingual search model and its own test set.</li>
+<li><b>Add keyword search</b> beside the search by meaning, for exact program names.</li>
+<li><b>Ask for missing details</b> before answering. "How much is Engineering?" depends on the branch, nationality and score.</li>
+<li><b>Give each staff member a login</b> and record who decided.</li>
+</ol>
+
+<h1 class="page" id="setup">Appendix A. Running the system</h1>
+<p>Requirements: Miniconda, Ollama and Node.js 20 or newer. No API key is needed for the local model.</p>
+<pre>conda create -n admissions-rag python=3.11
+conda env config vars set -n admissions-rag PYTHONNOUSERSITE=1
+conda activate admissions-rag
+pip install -r requirements.txt
+ollama pull qwen3:8b
+ollama pull nomic-embed-text
+cp .env.example .env                      # then set REVIEWER_API_KEY to a long random value
+python -m src.retrieval.store --build     # builds the search index
+
+uvicorn src.api.app:app --port 8000       # first terminal: the API
+cd app &amp;&amp; npm install &amp;&amp; npm run dev      # second terminal: the interface</pre>
+<p>The chat opens at <code>http://localhost:5173</code> and the staff page at <code>http://localhost:5173/staff</code>. The README explains every setting. <code>python -m pytest</code> runs the 332 automated tests and needs no API key. <code>python -m scripts.evaluate --split all</code> repeats the evaluation.</p>
+<h1 id="requirements">Appendix B. Where each course requirement is met</h1>
+<table>
+<thead><tr><th style="width:38%">Requirement</th><th>In the code</th><th style="width:22%">In this report</th></tr></thead>
+<tbody>
+<tr><td>Domain and knowledge base in a vector store</td><td><code>data/knowledge_base/</code>, <code>src/ingestion/</code>, <code>src/retrieval/</code></td><td><a href="#kb">Section 4</a></td></tr>
+<tr><td>Routing by intent, complexity and data source</td><td><code>src/nodes/routing.py</code>, <code>src/edges/conditions.py</code></td><td><a href="#workflow">Section 3</a>, <a href="#cases">6</a></td></tr>
+<tr><td>Evaluator, refined search, maximum retries</td><td><code>src/nodes/answering.py</code>, <code>src/edges/conditions.py</code></td><td><a href="#workflow">Section 3</a>, <a href="#cases">6</a></td></tr>
+<tr><td>Checkpoints, interrupts, pause and resume</td><td><code>src/human_loop/review.py</code>, <code>src/graph/workflow.py</code></td><td><a href="#hitl">Section 3</a>, <a href="#walkthrough">6</a></td></tr>
+<tr><td>Interface that shows routes, refinement and pauses</td><td><code>app/</code>, <code>src/api/</code></td><td><a href="#cases">Section 6</a></td></tr>
+<tr><td>Contribution matrix</td><td>Git history and pull requests</td><td><a href="#team">Section 1</a></td></tr>
+<tr><td>Problem, users, why single-pass RAG falls short</td><td></td><td><a href="#problem">Section 2</a></td></tr>
+<tr><td>Diagram of state, nodes, edges, loops, interrupts</td><td><code>DOCS/architecture/</code></td><td><a href="#arch">Section 3</a></td></tr>
+<tr><td>Technical challenges and solutions</td><td><code>DOCS/testing/</code>, <code>DOCS/graph/</code></td><td><a href="#challenges">Section 5</a></td></tr>
+<tr><td>Relevance, faithfulness, groundedness, latency</td><td><code>scripts/evaluate.py</code>, <code>results/evaluation/</code></td><td><a href="#results">Section 6</a></td></tr>
+<tr><td>Limitations and future work</td><td></td><td><a href="#limits">Section 8</a></td></tr>
+</tbody></table>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Architecture and Shared Contracts
 
-> **Status: accepted design (Task 3).** Approved by all four members on 2026-12-11; any member can reopen a decision through a pull request. Nothing here is implemented yet. The code version of every name below is in [`src/schemas.py`](../../src/schemas.py), and the reasons are in [DECISIONS.md](DECISIONS.md).
+> **Status: accepted design (Task 3).** Approved by all four members on 2026-12-11; any member can reopen a decision through a pull request. The design is implemented. The code version of every name below is in [`src/schemas.py`](../../src/schemas.py), and the reasons are in [DECISIONS.md](DECISIONS.md).
 
 ## 1. Overview
 
@@ -334,7 +334,7 @@ Development uses LangGraph's in-memory checkpointer. A paused review is lost whe
 - **Input validation** (`validate_input`): reject empty input and input longer than `MAX_QUERY_CHARS`.
 - **Prompt injection:** retrieved text goes into prompts inside clearly marked data blocks, and the prompts say that text inside them is not an instruction. Applicant text is never placed in the system prompt.
 - **Access control:** `retrieve` filters on `ALLOWED_AUDIENCES[user_role]`, so an applicant can never receive `audience: internal` chunks. The review node accepts decisions only from the `reviewer` role.
-- **API (planned):** the server sets the role, reviewer endpoints require the reviewer key, and only the React app's own origin is allowed to call the API from a browser (CORS).
+- **API:** the server sets the role, reviewer endpoints require the reviewer key, and only the React app's own origin is allowed to call the API from a browser (CORS).
 - **Logs:** log node names, routes and timings; mask personal data (phone numbers, national ID numbers, emails) before writing a question to a log.
 
 ## 12. Evaluation test cases

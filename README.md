@@ -4,7 +4,9 @@ An Agentic Retrieval-Augmented Generation (RAG) assistant that answers admission
 
 > **Student project built on official AASTMT admission documents.** The assistant itself is not an official AASTMT service. Confirm any fee, date, or rule with the Academy (19838, www.aast.edu).
 
-> **Project status:** Planning and setup. The knowledge base, a dependency file, the configuration module, document ingestion, chunking and the vector store with retrieval exist. The LangGraph workflow (routing, retrieval to answer, evaluation and retries) and the model client exist and are tested with a stand-in model ([details](DOCS/graph/GRAPH.md)). Human review pauses the graph and resumes it after a reviewer's decision (tested with a stand-in model). The React interface and the FastAPI service in front of the graph exist; the API is tested, and the interface has been checked against the real model.
+> **Project status:** the system works from end to end, with a local model and a web interface. Results, known weak points and what is still open are in the [technical report](DOCS/reports/final_report.pdf) and the [integration tests](DOCS/testing/INTEGRATION.md).
+
+![A fee question answered in the chat, with its route trace](results/screenshots/ui-03-multistep-trace.jpg)
 
 ## Project Scope
 
@@ -35,32 +37,60 @@ How the files are loaded, and the accepted format, is described in [Knowledge-ba
 
 The Bitext CSV in `data/raw/` belongs to an earlier project idea and is not used.
 
-## Planned Workflow
+## Workflow
+
+Each question runs through a LangGraph state graph. Conditional edges choose the path, a counter stops the retry loop after two retries, and two interrupts pause the run for a person.
 
 ```mermaid
 flowchart TD
-    A[Applicant question] --> V[Validate input]
-    V --> B[Classify intent, complexity and data source]
-    B -->|Admission or fee question| C[Retrieve documents]
-    B -->|General conversation| H[Conversational response]
-    B -->|Out of scope| I[Safe scope response]
-    B -->|Complaint or exception| G[Pause for human review]
-    C --> D[Draft answer]
+    A([Applicant question]) --> V[Validate input]
+    V -->|empty, too long or an attack| I[Fixed reply]
+    V -->|valid| B[Classify intent, complexity and data source]
+    B -->|conversation| H[Conversational reply]
+    B -->|out of scope| I
+    B -->|complaint, exception or one person's case| G[Mark for human review]
+    B -->|admissions question| C[Retrieve documents]
+    C -->|found| D[Draft answer with sources]
+    C -->|nothing found, retries remain| F[Refine the search query]
+    C -->|nothing found, no retries left| G
     D --> E{Evaluate}
-    E -->|Supported| J[Answer with sources]
-    E -->|Weak, retries remain| F[Refine query]
+    E -->|passed| Z([Result])
+    E -->|failed, retries remain| F
     F --> C
-    E -->|Weak, retry limit reached| G
-    G --> K[Reviewer decides, graph resumes]
+    E -->|failed with no retries left, or a source needs confirmation| G
+    G --> R{{Interrupt: staff decide}}
+    R -->|approve, edit or reject| Z
+    R -->|ask the applicant| Q{{Interrupt: applicant replies}}
+    Q --> B
+    H --> Z
+    I --> Z
 ```
 
-This is the intended design, not a description of implemented behavior. The state, routes, data formats and graph interface are in [Architecture](DOCS/architecture/ARCHITECTURE.md), and their tradeoffs in the [decision log](DOCS/architecture/DECISIONS.md). The team approved them on 2026-12-11.
+The full diagram, the state schema, the data formats and the API are in [Architecture](DOCS/architecture/ARCHITECTURE.md). The reasons and tradeoffs are in the [decision log](DOCS/architecture/DECISIONS.md).
+
+## Sample Queries
+
+One question for each branch, from [`data/sample_queries.json`](data/sample_queries.json), except the retry example. Type them in the chat.
+
+| Branch | Question | What you should see |
+|---|---|---|
+| Search, one fact | What is the application fee? | 300 USD, with its source |
+| Search, several facts | I got 75% in Thanaweya Amma. How much is Engineering per semester? | Category B: 6260 USD (Egypt/Sudan) or 6455 USD (other countries) |
+| Conversation | Hi! What can you help me with? | A short reply, no search |
+| Out of scope | Can you write my physics homework? | A fixed reply that points to AASTMT |
+| Retry | Can I get my money back? | A **Self-correction** tab with the rewritten search |
+| **Human review (interrupt)** | I missed the payment deadline. Can you make an exception for me? | "Waiting for staff". The question appears on the staff page, and the run continues after a decision |
+| Human review of a draft | How much is Engineering tuition at the Aswan branch in category A? | "Waiting for staff", because the currency is not confirmed. Staff see the draft |
+
+A model does not always answer the same way, so the wording can differ, and sometimes the number of retries.
 
 ## Setup
 
 Requirements: [Miniconda](https://docs.conda.io/en/latest/miniconda.html), [Ollama](https://ollama.com) and, for the interface, [Node.js](https://nodejs.org) 20 or newer. No API key is needed for the default local model. The optional Gemini model needs one, and sends questions and retrieved text to Google.
 
 ```bash
+git clone https://github.com/Seifamrebeid/Natural-Language-Processing.git
+cd Natural-Language-Processing
 conda create -n admissions-rag python=3.11
 conda env config vars set -n admissions-rag PYTHONNOUSERSITE=1
 conda activate admissions-rag
@@ -139,13 +169,19 @@ python -m src.retrieval.store --build
 python -m src.retrieval.store "What is the refund policy?"
 ```
 
-## Evaluation Plan
+## Evaluation
 
-- Route accuracy on team-written test questions.
-- Retrieval relevance against expected source documents.
-- Answer faithfulness and groundedness.
-- Retry and human-escalation behavior.
-- Latency per route and end to end.
+Final run on 15 December 2026, 55 invented questions, `qwen3:8b` on a laptop:
+
+| Metric | Questions used while building (28) | Held-out questions (27) |
+|---|---|---|
+| Correct route | 100% | **85%** |
+| Expected document found | 100% | **94%** |
+| Expected facts in the answer | 100% | **88%** |
+| Answer faithful to the documents (judged by an AI assistant, not by a person) | 100% | **89%** |
+| Mean time per question | 6.7 s | 7.9 s |
+
+The five failures were fixed afterwards. Quality on new questions has not been measured since.
 
 The test set is `data/sample_queries.json` (used while tuning) plus `data/evaluation/held_out.json` (first run in the final measurement). `python -m scripts.evaluate --split all` runs both against the real model and writes a new folder under `results/evaluation/`. `python -m scripts.report_tables results/evaluation/<folder>` turns a saved run into report tables without running a model. Metric definitions, results, failures and limits are in [EVALUATION.md](DOCS/evaluation/EVALUATION.md). Only measured results are reported.
 
@@ -168,13 +204,19 @@ The test set is `data/sample_queries.json` (used while tuning) plus `data/evalua
 - [Security and privacy checklist](DOCS/security/CHECKLIST.md)
 - [Integration tests, fixes and remaining limitations](DOCS/testing/INTEGRATION.md)
 - [Evaluation: test set, metrics and results](DOCS/evaluation/EVALUATION.md)
+- [Technical report (PDF)](DOCS/reports/final_report.pdf) and [how to rebuild it](DOCS/reports/README.md)
+- [Interface demo, step by step](DOCS/evaluation/UI_DEMO.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
 
 ## Team
 
-- Seif
-- Mohamed
-- Abdullah
-- Ahmed
+| Member | GitHub |
+|---|---|
+| Seif Ebeid | [Seifamrebeid](https://github.com/Seifamrebeid) |
+| Mohamed Sherif | [sherifprojects](https://github.com/sherifprojects) |
+| Abdullah Nagy | [Nagy2811](https://github.com/Nagy2811) |
+| Ahmed Elmandouh | [ahmedelmandouh53-creator](https://github.com/ahmedelmandouh53-creator) |
+
+Who built what is in the contribution matrix of the [report](DOCS/reports/final_report.pdf).
 
 All members contribute using their personal GitHub accounts, work through feature branches and pull requests, and review teammates' work. See the [Mandatory GitHub Workflow](DOCS/instructions/PROJECT_INSTRUCTIONS.md#mandatory-github-workflow).
