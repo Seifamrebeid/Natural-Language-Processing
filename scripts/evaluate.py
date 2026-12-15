@@ -273,7 +273,8 @@ def git_commit() -> str:
 
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    # Git on Windows checks files out with CRLF; hash the committed (LF) form so runs can be compared.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def run_metadata(settings: Settings, split: str, model: str, started: str) -> dict:
@@ -290,7 +291,7 @@ def run_metadata(settings: Settings, split: str, model: str, started: str) -> di
         "python": platform.python_version(),
         "machine": f"{platform.system()} {platform.machine()}",
         "split": split,
-        "case_files": {str(p.relative_to(PROJECT_ROOT)): sha256(p) for p in files},
+        "case_files": {p.relative_to(PROJECT_ROOT).as_posix(): sha256(p) for p in files},
     }
 
 
