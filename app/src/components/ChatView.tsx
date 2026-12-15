@@ -199,7 +199,7 @@ export function ChatView({ username }: { username: string | null }) {
           if (entry.role === "user") {
             return (
               <div key={entry.id} className="msg msg-user">
-                <div className="bubble bubble-user">
+                <div className="bubble bubble-user" dir="auto">
                   {entry.replyTo && <div className="reply-quote">Reply to staff: “{entry.replyTo}”</div>}
                   {entry.text}
                 </div>
@@ -287,6 +287,7 @@ export function ChatView({ username }: { username: string | null }) {
         <div className="composer-row">
           <textarea
             ref={inputRef}
+            dir="auto"
             aria-label={replyTo ? "Your reply to staff" : "Your admissions question"}
             value={draft}
             rows={1}

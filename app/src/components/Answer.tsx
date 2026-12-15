@@ -44,7 +44,7 @@ const bold = (text: string): ReactNode[] =>
 
 export function Answer({ text, className = "" }: { text: string; className?: string }) {
   return (
-    <div className={`formatted ${className}`.trim()}>
+    <div className={`formatted ${className}`.trim()} dir="auto">
       {toBlocks(text).map((block, i) => {
         if (block.type === "p") return <p key={i}>{bold(block.lines.join("\n"))}</p>;
         const items = block.items.map((item, j) => <li key={j}>{bold(item)}</li>);
