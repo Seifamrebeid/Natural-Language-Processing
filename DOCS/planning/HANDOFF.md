@@ -63,9 +63,8 @@ python -m src.graph.workflow "How much is Law per semester?"
 ## 6. Known problems
 
 - The last Gemini run had no wrong facts in 28 answers. The local model was not rerun after the category fix. These questions were used while fixing, so new questions will likely do worse.
-- Answers do not say when a deadline has passed, which the project instructions require.
 - The evaluator sometimes rejects a correct answer, which sends it to human review.
-- The fee check does not check the column (category or country group).
+- The tuition column is checked only when the category is stated or worked out from the score (`src/nodes/tuition.py`).
 - If the model cites nothing, every retrieved chunk counts as a source, which can send a good answer to review.
 - With Gemini, a slow or busy server makes the app wait without any message.
 

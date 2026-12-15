@@ -3,7 +3,7 @@
 The model-based evaluator accepts a fee that is somewhere in the documents, even
 when it belongs to another program. This check catches that case: if the question
 names a program that has a table row, a fee taken from a table must come from
-such a row. It does not check the column (category or country group).
+such a row. The column (category and country group) is checked in tuition.py.
 """
 
 import re

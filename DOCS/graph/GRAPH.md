@@ -27,8 +27,10 @@ python -m src.graph.workflow "How much is Law per semester?"   # Ollama running,
 - `classify` asks the model for `intent`, `complexity`, `doc_hints` and, for escalations, a reason. The route and data source follow from the intent in code. An unknown value is an error (D3).
 - `generate` numbers the retrieved chunks; the answer cites them as `[1]`, `[2]`. `sources` are the cited chunks (all chunks if none is cited). Each cited "needs confirmation" source adds a warning. If the answer holds a percentage or fee that no cited chunk holds but a retrieved "needs confirmation" chunk does, that chunk is added to `sources` too (`uncited_marked()`, D13).
 - `evaluate` passes when `score >= QUALITY_THRESHOLD` and `grounded` is true (D5).
-- `evaluate` also fails an answer when `src/nodes/fee_check.py` finds a fee from another program's table row, or an Aswan fee that is not in the Aswan document. It does not check the column.
+- `evaluate` also fails an answer when `src/nodes/fee_check.py` finds a fee from another program's table row, or an Aswan fee that is not in the Aswan document.
 - When a question gives a score and names a program, `src/nodes/score_category.py` works out the fee category from the retrieved tables, gives it to `generate`, and fails an answer that states only other categories.
+- When the category is known (stated, or from the score), `src/nodes/tuition.py` looks up the tuition for it and gives it to `generate`. It fails an answer that uses another category's column, or the price for other countries without saying so.
+- `warnings` also lists dates in the answer that have passed (`src/nodes/deadlines.py`) and cited sections with preliminary figures.
 - `refine_query` rewrites `search_query` and adds the **new** query to `refined_queries`, so the UI can list every query that was tried after the first.
 - Errors from the model or the index end the run with `status = error` and a readable message.
 

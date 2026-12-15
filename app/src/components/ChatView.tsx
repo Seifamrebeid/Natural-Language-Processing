@@ -18,10 +18,11 @@ import { useToast } from "./Toast";
 const MAX_CHARS = 1000; // the server enforces MAX_QUERY_CHARS; this only guides the applicant
 const POLL_MS = 5000;
 
-// Demo questions, one per branch of the graph (from data/sample_queries.json).
+// Demo questions, one per branch of the graph, plus one whose first search fails and is retried.
 const SUGGESTIONS = [
   { tag: "Fee", text: "What is the application fee?" },
   { tag: "Multi-step", text: "I got 75% in Thanaweya Amma. How much is Engineering per semester?" },
+  { tag: "Self-correction", text: "Can I get my money back?" },
   { tag: "Conversation", text: "Hello, what can you help me with?" },
   { tag: "Out of scope", text: "What is the weather in Cairo today?" },
   { tag: "Staff review", text: "I missed the payment deadline. Can you make an exception for me?" },
