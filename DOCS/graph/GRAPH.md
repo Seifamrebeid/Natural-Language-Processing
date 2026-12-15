@@ -25,7 +25,7 @@ python -m src.graph.workflow "How much is Law per semester?"   # Ollama running,
 ## How it works
 
 - `classify` asks the model for `intent`, `complexity`, `doc_hints` and, for escalations, a reason. The route and data source follow from the intent in code. An unknown value is an error (D3).
-- `generate` numbers the retrieved chunks; the answer cites them as `[1]`, `[2]`. `sources` are the cited chunks (all chunks if none is cited). Each cited "needs confirmation" source adds a warning.
+- `generate` numbers the retrieved chunks; the answer cites them as `[1]`, `[2]`. `sources` are the cited chunks (all chunks if none is cited). Each cited "needs confirmation" source adds a warning. If the answer holds a percentage or fee that no cited chunk holds but a retrieved "needs confirmation" chunk does, that chunk is added to `sources` too (`uncited_marked()`, D13).
 - `evaluate` passes when `score >= QUALITY_THRESHOLD` and `grounded` is true (D5).
 - `evaluate` also fails an answer when `src/nodes/fee_check.py` finds a fee from another program's table row, or an Aswan fee that is not in the Aswan document. It does not check the column.
 - When a question gives a score and names a program, `src/nodes/score_category.py` works out the fee category from the retrieved tables, gives it to `generate`, and fails an answer that states only other categories.
@@ -55,4 +55,4 @@ answer_clarification("q1", "2026-2027")           # the run starts again with th
 
 ## Not done yet
 
-- Tests (`tests/test_graph.py`) use a scripted stand-in model and retriever. They check routes, edges and the retry limit, **not** answer quality. `tests/test_human_loop.py` covers pause, every reviewer action, refused decisions and clarification the same way. Human review has **not** been run with a real model. Results with the real `qwen3:8b` model, including wrong fee answers, are in [CHECKS.md](CHECKS.md).
+- Tests (`tests/test_graph.py`) use a scripted stand-in model and retriever. They check routes, edges and the retry limit, **not** answer quality. `tests/test_human_loop.py` covers pause, every reviewer action, refused decisions and clarification the same way. `scripts/check_human_review.py` checks human review with the real model. Results with the real `qwen3:8b` model, including wrong fee answers, are in [CHECKS.md](CHECKS.md).

@@ -125,6 +125,8 @@ Resolves open question 2: should such answers go to review, or be delivered with
 
 **Tradeoffs:** A warning alone is faster for the applicant, but it contradicts the team's own escalation policy (`escalation.md` sends "needs confirmation" questions to a human) and the rule to escalate when evidence is uncertain. Checking every retrieved chunk would send too many questions to review, because several documents contain such notes in sections the answer does not use. Limiting it to cited sources keeps review for answers that really depend on unconfirmed facts, such as the Aswan fee currency or the Engineering study length. It also gives the demo a natural human-review example.
 
+**Addition (2026-12-15, Ahmed, not yet reviewed by the team):** the model sometimes takes a figure from a marked section and cites another one (`route-025`: the 30% sibling discount), and the answer then skipped review. `generate` now adds a marked chunk to `sources` when the answer holds a percentage or fee that is in that chunk and in no cited chunk. It stays narrow on purpose: years, dates and figures repeated from the question are ignored, and wrongly cited facts without such a figure are still missed.
+
 ## D14: No follow-up questions in the core version
 
 Resolves open question 3: should follow-ups such as "and in Cairo?" be supported now?

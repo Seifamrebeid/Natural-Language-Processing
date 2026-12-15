@@ -12,7 +12,7 @@ from src.schemas import RetrievedChunk
 from src.table_rows import program_words, table_rows
 
 # An amount written as money: "6,260 USD", "$6260", "5360 EGP", "800 US dollars".
-_AMOUNT = re.compile(r"\$\s?([\d,]{3,})|([\d,]{3,})\**\s?(?:USD|EGP|US dollars)")
+AMOUNT = re.compile(r"\$\s?([\d,]{3,})|([\d,]{3,})\**\s?(?:USD|EGP|US dollars)")
 
 
 # The Aswan branch has its own fees (aswan_branch.md).
@@ -24,7 +24,7 @@ def wrong_branch_amounts(question: str, answer: str, documents: list[RetrievedCh
     if not _ASWAN.search(question):
         return []
     aswan = "\n".join(c["text"] for c in documents if c["metadata"]["doc_id"] == "aswan_branch")
-    amounts = [(m.group(1) or m.group(2)).replace(",", "") for m in _AMOUNT.finditer(answer)]
+    amounts = [(m.group(1) or m.group(2)).replace(",", "") for m in AMOUNT.finditer(answer)]
     return [a for a in amounts if not re.search(rf"(?<!\d){a}(?!\d)", aswan)]
 
 
@@ -37,7 +37,7 @@ def wrong_row_amounts(question: str, answer: str, documents: list[RetrievedChunk
         return []  # the question names no program that has a row, so nothing to compare
 
     wrong = []
-    for found in _AMOUNT.finditer(answer):
+    for found in AMOUNT.finditer(answer):
         amount = (found.group(1) or found.group(2)).replace(",", "")
         in_table = any(_has(row, amount) for row in rows)
         if in_table and not any(_has(row, amount) for row in matching):

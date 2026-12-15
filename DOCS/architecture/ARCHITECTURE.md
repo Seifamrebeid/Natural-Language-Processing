@@ -312,7 +312,7 @@ This shows the expected shape only; it is not a real system output.
 | Complaint, exception request, one person's eligibility | `complaint`, `exception_request`, `individual_eligibility` | `classify` |
 | A case listed in `escalation.md` (for example discount calculation, transfer equivalency) | `staff_referral` | `classify` |
 | Retry limit reached without a passing answer, or with no documents found | `insufficient_evidence` | `retrieve` or `evaluate` edge |
-| Passing answer that cites a "needs confirmation" source | `needs_confirmation` | `evaluate` edge |
+| Passing answer that cites a "needs confirmation" source, or takes a percentage or fee from one without citing it (D13) | `needs_confirmation` | `evaluate` edge |
 
 Reviewer actions:
 
