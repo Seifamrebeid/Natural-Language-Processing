@@ -141,3 +141,37 @@ The interface was started from the fresh copy (API on port 8000, site on port 51
 The screenshots in the report and in `results/screenshots/` (27 files, all referenced files present) were taken on 15 December 2026 with the final code. They were not retaken, because the code did not change between the two runs. They show conditional routing (`ui-03`, `ui-06`), self-correction (`ui-07`) and human review (`ui-08` to `ui-12`, `hitl-01` to `hitl-11`).
 
 Limits: an automated script played both the applicant and the staff member, so this shows that the pause, the reply and the resume work, and does not show how staff decide. Staff share one key (D10 and D17).
+
+## 5. Personal commits, pull requests, reviews and remaining limitations
+
+### Visible on GitHub
+
+Read from the GitHub API on 16 December 2026. Every commit on `main` is linked to a member's own account, so it shows on that member's profile (GitHub's contributor counts are higher than the table in section 1 because they include merge commits).
+
+| Member | Own commits | Own pull requests | Merged (by this member) | Code reviews | Issues |
+|---|---|---|---|---|---|
+| Seif (`Seifamrebeid`) | Yes, 44 | Yes, 28 | 34 of the 49 | None | None |
+| Ahmed (`ahmedelmandouh53-creator`) | Yes, 31 | Yes, 15 | 10 of the 49 | None | None |
+| Mohamed (`sherifprojects`) | Yes, 6 | Yes, 6 | 5 of the 49 | None | None |
+| Abdullah (`Nagy2811`) | Yes, 2 | **No** | None | None | None |
+
+- Abdullah's two commits are on the branch of pull request #21, which Seif opened and labelled "Abdullah's work". The commits are Abdullah's; the pull request is not.
+- The project rules say that Seif merges and that a teammate reviews each pull request before it is merged. Seif merged 34 of the 49 pull requests; Ahmed merged 10 (some on Seif's instruction) and Mohamed 5. None of the 49 was reviewed, so that step of the workflow is missing from the history. This cannot be recreated afterwards. A review written now on a merged pull request is real and visible, but it is dated now.
+
+### Is the project ready to submit?
+
+- **Technically, yes.** The code, the README, the report and the evidence in this file were checked on a fresh copy, and the application works on the real model.
+- **Against the course rules, not fully.** Two things in the specification are not met and cannot be fixed by documents: roughly equal contributions from all members, and code reviews. The report states both openly. Whoever submits should decide with the team, and with the instructor if needed, how this is presented.
+
+### Remaining limitations
+
+The full lists are in [section 8 of the report](../reports/final_report.pdf) and in [INTEGRATION.md](INTEGRATION.md#remaining-limitations). The ones that matter most for submission:
+
+1. **Quality on new questions was not measured after the fixes.** The last measurement is 85% right routes on 27 held-out questions, from before five fixes. Ten of the 27 questions had not been seen by anyone; 7 of those 10 got the right route.
+2. **The AI review has not been checked by a person**, and the evaluator inside the system can pass a wrong answer or reject a right one.
+3. **The translation has not been read line by line by a person.** Some facts are marked "needs confirmation" (`_NOTES.md`), and the minimum scores are from 2023-2024.
+4. **Publishing permission** is recorded only for the admission FAQ; the fee brochure and the additional-details PDF are public in the repository.
+5. **Staff share one key**, and questions that wait for staff are lost when the server restarts (D10, D17).
+6. **Decisions D17 and D18** (interface and accounts) have not been approved by the team.
+7. **Tested on one Windows computer**, and the Gemini option only without a key and with a wrong one.
+8. Open items for people, with suggested owners, are in the table at the end of section 1.

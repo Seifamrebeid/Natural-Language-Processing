@@ -203,6 +203,7 @@ The test set is `data/sample_queries.json` (used while tuning) plus `data/evalua
 - [Embeddings, vector store and retrieval](DOCS/retrieval/RETRIEVAL.md)
 - [Security and privacy checklist](DOCS/security/CHECKLIST.md)
 - [Integration tests, fixes and remaining limitations](DOCS/testing/INTEGRATION.md)
+- [Final review: submission, contributions, demonstration and setup check](DOCS/testing/FINAL_REVIEW.md)
 - [Evaluation: test set, metrics and results](DOCS/evaluation/EVALUATION.md)
 - [Technical report (PDF)](DOCS/reports/final_report.pdf) and [how to rebuild it](DOCS/reports/README.md)
 - [Interface demo, step by step](DOCS/evaluation/UI_DEMO.md)
