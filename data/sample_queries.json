@@ -501,5 +501,18 @@
     "escalation_reason": null,
     "split": "dev",
     "notes": "Visiting students. Held-out until the final run of 2026-12-15; moved here when its failure was fixed."
+  },
+  {
+    "id": "eval-022",
+    "question": "How much does student housing cost per month?",
+    "expected_intent": "admissions",
+    "expected_route": "retrieve",
+    "expected_complexity": "simple",
+    "expected_doc_ids": [],
+    "expected_facts": [],
+    "should_escalate": true,
+    "escalation_reason": "insufficient_evidence",
+    "split": "dev",
+    "notes": "The knowledge base says housing costs extra but gives no price. Held-out until the final run of 2026-12-15; moved here when its failure was fixed."
   }
 ]

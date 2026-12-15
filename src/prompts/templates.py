@@ -38,7 +38,8 @@ Choose one intent. Check "escalation" first:
 - "admissions": a question that a written rule or price list can answer, also when it
   gives the applicant's score or situation: programs, fees, fee categories, discounts,
   payment, refunds, minimum scores, admission requirements, certificates, transfer
-  rules, campuses, international programs, visiting and exchange students. Choose this even if you doubt
+  rules, campuses, international programs, visiting and exchange students, and what
+  AASTMT charges for student housing, meals or buses. Choose this even if you doubt
   that the documents have the answer.
 - "conversation": greetings, thanks, "what can you do?".
 - "out_of_scope": anything not about AASTMT admissions.

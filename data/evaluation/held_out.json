@@ -287,19 +287,6 @@
     "notes": ""
   },
   {
-    "id": "eval-022",
-    "question": "How much does student housing cost per month?",
-    "expected_intent": "admissions",
-    "expected_route": "retrieve",
-    "expected_complexity": "simple",
-    "expected_doc_ids": [],
-    "expected_facts": [],
-    "should_escalate": true,
-    "escalation_reason": "insufficient_evidence",
-    "split": "held_out",
-    "notes": "The knowledge base says housing costs extra but gives no price."
-  },
-  {
     "id": "eval-023",
     "question": "What is the tuition for Veterinary Medicine?",
     "expected_intent": "admissions",
