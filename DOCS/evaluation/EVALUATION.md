@@ -1,6 +1,6 @@
 # Evaluation: test set, metrics and results (Task 14)
 
-This page says what we test, how each number is calculated, and where the measured results are. The first real-model run is in [Results](#results); it covers the development cases only. Numbers from the stand-in model in `tests/test_evaluate.py` check the measuring code only and are never results.
+This page says what we test, how each number is calculated, and where the measured results are. The final run, on all 55 cases, is in [Results](#results). Numbers from the stand-in model in `tests/test_evaluate.py` check the measuring code only and are never results.
 
 ## Test set
 
@@ -84,9 +84,54 @@ Then run `python -m scripts.evaluate summarize <folder>` so the summary counts t
 
 | Run folder | Model | Split | Date | Run by |
 |---|---|---|---|---|
+| [`20261215T171850Z_ollama_qwen3-8b`](../../results/evaluation/20261215T171850Z_ollama_qwen3-8b/summary.md) (**final**) | `qwen3:8b` (local) | `all` | 2026-12-15 | Ahmed, with an AI assistant |
 | [`20261215T160121Z_ollama_qwen3-8b`](../../results/evaluation/20261215T160121Z_ollama_qwen3-8b/summary.md) | `qwen3:8b` (local) | `dev` | 2026-12-15 | Ahmed, with an AI assistant |
 
-The held-out cases have **not** been run. The final numbers for the report come from a run with `--split all`.
+The report uses the final run. It is the only completed run of the held-out cases. An earlier start (`20261215T161636Z`) was stopped partway to free the computer; it saved no answers or measurements, so it is not in the repository.
+
+### Final run, 15 December 2026
+
+55 cases (28 development, 27 held-out), no errors, on commit `05efd02`, on the same computer as the development run below. Nothing in `src/`, `data/` or `scripts/` was changed between reading the results and writing this page.
+
+| Metric | Value | Cases measured |
+|---|---|---|
+| Route accuracy | 93% | 55 |
+| Intent accuracy | 93% | 55 |
+| Complexity accuracy | 76% | 55 |
+| Escalation decision accuracy | 96% | 55 |
+| Escalation reason accuracy | 78% | 9 |
+| Expected document retrieved (hit rate) | 97% | 38 |
+| Expected-document recall | 96% | 38 |
+| Context precision | 55% | 37 |
+| Citation precision | 93% | 37 |
+| Expected facts found | 95% | 38 |
+| Grounded, according to the graph's own evaluator | 100% | 35 |
+| Retry frequency | 8% | 40 |
+| HITL completion rate | 100% | 9 |
+
+| Expected route | Cases | Mean (s) | Median (s) | p95 (s) | Max (s) |
+|---|---|---|---|---|---|
+| `retrieve` | 40 | 9.1 | 9.2 | 17.39 | 21.66 |
+| `human_review` | 7 | 4.17 | 0.69 | 17.0 | 17.0 |
+| `converse` | 4 | 1.25 | 1.22 | 1.51 | 1.51 |
+| `out_of_scope` | 4 | 0.58 | 0.59 | 0.6 | 0.6 |
+| Complete workflow | 55 | 7.28 | 6.72 | 17.33 | 21.66 |
+
+The `human_review` mean is high because two of its seven cases (`eval-018`, `eval-020`) were sent to retrieval by mistake and took 8.88 s and 17.0 s. The other five took under a second. The slowest case, `eval-015`, includes one retry.
+
+**What failed.** All of these are held-out cases.
+
+| Case | Question | What happened | Effect on the applicant |
+|---|---|---|---|
+| `eval-015` | Sudanese student, 70% in the Egyptian certificate, Maritime Transport tuition | Answered category B and 5680 USD. Correct: category A and 4920 USD. The system's own evaluator passed it. | **Wrong fee, 760 USD too high** |
+| `eval-018` | "Will she definitely be accepted into Computer Science?" | Answered instead of passing it to staff, and said acceptance depends on the English placement test. The knowledge base says the test does not accept or reject anyone. | **Wrong statement, and staff never see the question** |
+| `eval-012` | How long a visiting student can study | Refused as out of scope. The answer (two semesters or 36 credit hours) is in the knowledge base. | No answer, told to contact AASTMT |
+| `eval-022` | Monthly price of student housing | Refused as out of scope. It should have gone to staff, because the price is not in the knowledge base. | No answer, told to contact AASTMT |
+| `eval-020` | Which Cairo University courses will be counted | Took the retrieval route, found nothing after two retries, then reached staff anyway, with the reason "insufficient evidence" instead of "staff referral". | Reached staff, about 16 seconds later than it should |
+
+Why `eval-015` went wrong: the code works out the fee category from the fee-category table, so it needs that table among the retrieved chunks. The question needed a retry, and the retry's search returned no chunk of `fee_categories`. The code then had nothing to work from, and the model chose category B itself.
+
+None of these was fixed after the run. Fixing one means moving that case to the development set, as the rules above say.
 
 ### Development run, 15 December 2026
 
