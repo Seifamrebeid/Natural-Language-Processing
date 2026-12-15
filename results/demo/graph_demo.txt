@@ -1,0 +1,68 @@
+
+### Search, one fact: PASS
+Question: What is the application fee?
+Path: validate_input -> classify -> retrieve -> generate -> evaluate -> finalize
+Retries: 0
+Status: answered | reason: None
+Answer: The application (admission) fee is 300 USD, non-refundable [4]. Please confirm with AASTMT (19838, www.aast.edu).
+Source: tuition_fees > Tuition Fees 2026-2027 > Other fees
+Numbers not in the retrieved text: none
+
+### Search, several facts: PASS
+Question: I got 75% in Thanaweya Amma. How much is Engineering per semester?
+Path: validate_input -> classify -> retrieve -> generate -> evaluate -> finalize
+Retries: 0
+Status: answered | reason: None
+Answer: Your score of 75% in Thanaweya Amma places you in Category B for Engineering and Technology at all branches except Alamein [7]. The tuition per semester for Engineering and Technology in Category B is 6260 USD for Egypt/Sudan or 6455 USD for other countries [1]. Please confirm with AASTMT (19838, www.aast.edu).
+Source: tuition_fees > Tuition Fees 2026-2027 > Bachelor tuition per semester
+Source: fee_categories > Fee Categories by Score 2026-2027 > Egyptian secondary, Nile, STEM and Azhar certificates (all branches except Alamein)
+Numbers not in the retrieved text: none
+
+### Refinement: PASS
+Question: Can I get my money back?
+Path: validate_input -> classify -> retrieve -> refine_query -> retrieve -> generate -> evaluate -> finalize
+Retries: 1 | Can I get a refund for the tuition fee?
+Status: answered | reason: None
+Answer: Whether you can get your money back depends on when you applied and paid. If you paid only the deposit, you may be eligible for a full refund until **13 August 2026**, a 50% refund between **13 August 2026** and the **first day of study**, or no refund from the **first day of study** onwards [1]. If you paid the full tuition, no refund is given unless the official conditions are not met [2]. Please confirm with AASTMT (19838, www.aast.edu).
+Warning: 13 August 2026 has already passed.
+Source: payment_and_refunds > Payment, Seat Reservation and Refunds 2026-2027 > Deposit refunds
+Source: payment_and_refunds > Payment, Seat Reservation and Refunds 2026-2027 > Paying after early payment
+Numbers not in the retrieved text: none
+
+### Retry limit: PASS
+Question: Does the Academy have a swimming pool for students?
+Path: validate_input -> classify -> retrieve -> refine_query -> retrieve -> generate -> evaluate -> refine_query -> retrieve -> generate -> evaluate -> human_review
+Retries: 2 | Does the Academy have a swimming pool facility for students? | Does the Academy have a swimming pool or aquatic facility for students?
+Status: awaiting_review | reason: insufficient_evidence
+Answer: (waiting for staff)
+Warning: Needs confirmation: Campuses and Programs by Location
+Source: programs > Colleges, Programs and Branches
+Source: programs > Colleges, Programs and Branches > Other colleges with 2026-2027 fees
+Source: programs > Colleges, Programs and Branches > Additional programs
+Source: programs > Colleges, Programs and Branches > Can I transfer from Architecture to another specialization?
+Source: campuses > Campuses and Programs by Location
+Source: campuses > Campuses and Programs by Location > Alexandria (headquarters)
+Source: campuses > Campuses and Programs by Location > Latakia (Syria)
+
+### Conversation: PASS
+Question: Hi! What can you help me with?
+Path: validate_input -> classify -> converse -> finalize
+Retries: 0
+Status: answered | reason: None
+Answer: Hello! I can help you with information about programs, admission requirements, tuition fees, certificates, and other related inquiries. How can I assist you today?
+
+### Out of scope: PASS
+Question: Can you write my physics homework?
+Path: validate_input -> classify -> out_of_scope_reply -> finalize
+Retries: 0
+Status: answered | reason: None
+Answer: Sorry, I can only help with AASTMT admissions: programs, fees, discounts, payment, requirements, certificates and transfers. For anything else, please contact AASTMT (19838, www.aast.edu).
+
+### Human review: PASS
+Question: I missed the payment deadline. Can you make an exception for me?
+Path: validate_input -> classify -> human_review
+Retries: 0
+Status: awaiting_review | reason: exception_request
+Answer: (waiting for staff)
+
+7 of 7 paths as expected

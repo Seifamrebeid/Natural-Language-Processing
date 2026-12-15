@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 14 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 was finished on 2026-12-15 with the real-model acceptance check and the staff page. Task 13 was finished the same day: the FastAPI layer and the React app are built, and the demo passed in a browser; the team's approval of D17 and D18 is open. Task 14 was finished on 2026-12-15: Ahmed ran all 55 cases with the real model, and the results, failures and limits are in [EVALUATION.md](../evaluation/EVALUATION.md#results). An AI assistant judged relevance and faithfulness; a check by a person and the team's review of the plan are still open. Task 15: all tests and fixes are done ([results](../testing/INTEGRATION.md)), but it is not finished, because no pull request has a review on GitHub yet. Task 16: the [report](../reports/final_report.pdf) and the README are written, at Ahmed's request before Task 15 was closed. It stays open until every member has confirmed their row in the contribution matrix and reviewed their section.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 14 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 was finished on 2026-12-15 with the real-model acceptance check and the staff page. Task 13 was finished the same day: the FastAPI layer and the React app are built, and the demo passed in a browser; the team's approval of D17 and D18 is open. Task 14 was finished on 2026-12-15: Ahmed ran all 55 cases with the real model, and the results, failures and limits are in [EVALUATION.md](../evaluation/EVALUATION.md#results). An AI assistant judged relevance and faithfulness; a check by a person and the team's review of the plan are still open. Task 15: all tests and fixes are done ([results](../testing/INTEGRATION.md)), but it is not finished, because no pull request has a review on GitHub yet. Task 16: the [report](../reports/final_report.pdf) and the README are written, at Ahmed's request before Task 15 was closed. It was finished on 2026-12-16, when Ahmed reported that every member had confirmed their row in the contribution matrix and reviewed their section. Task 17: all five boxes were checked on 2026-12-16 at Ahmed's request, with the results in [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md). The review found the project working on a fresh copy, but not meeting two rules of the course specification: contributions are not roughly equal (44, 31, 6 and 2 commits) and no pull request has a code review. The headings of Tasks 15 to 17 stay 🔴 until Task 15's review box is closed by reviews on GitHub.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -356,12 +356,12 @@ The report must be a PDF (`DOCS/reports/final_report.pdf`) and must include the 
 #### Small tasks and checkpoints
 
 - [x] Write the problem definition and project motivation (target users, why single-pass RAG is inadequate, how agentic orchestration helps), the contribution matrix from the git history, and the security and privacy section ([source](../reports/final_report.html)).
-- [ ] Each member confirms their row in the contribution matrix.
+- [x] Each member confirms their row in the contribution matrix. (Ahmed reported on 2026-12-16 that all members confirmed.)
 - [x] Write the RAG architecture, LangGraph state/routes, retrieval/refinement loop, and workflow diagram explanation; include the state-schema diagram and the technical challenges and solutions for the graph and retrieval.
 - [x] Write the knowledge-base section, document the data challenges (Arabic translation, conflicting sources, outdated figures, items needing confirmation, publishing permission) and how they were handled, and report evaluation methods and measured results.
 - [x] Assemble the README (including a sample-queries section with one query per conditional branch and the HITL interrupt, taken from `data/sample_queries.json`), setup instructions, title page with GitHub usernames, UI screenshots, HITL walkthrough, limitations, future work, and the PDF export of the report.
 - [x] Verify the report against the assignment requirements (appendix B of the [report](../reports/final_report.pdf)) and its evaluation tables against the saved run files.
-- [ ] Each member reviews the section describing their work.
+- [x] Each member reviews the section describing their work. (Ahmed reported on 2026-12-16 that all members did. These reviews are not recorded on GitHub.)
 
 **Checkpoint:** README is runnable as written and the report has all required sections and evidence.
 
@@ -379,11 +379,11 @@ Lead a final checklist review with all members. Confirm that:
 
 #### Small tasks and checkpoints
 
-- [ ] Lead the final checklist, confirm the repository/report submission, and verify team contributions are represented fairly. Compare each member's commits and PRs against the contribution matrix and rebalance any remaining work so contributions are roughly equal, as the course spec requires.
-- [ ] Demonstrate the complete RAG graph, including retrieval, refinement, retry limit, and source-grounded response.
-- [ ] Verify the data sources, sample cases, evaluation results, and report figures.
-- [ ] Verify setup instructions, `.env.example`, UI screenshots, and HITL pause/resume demonstration.
-- [ ] Confirm personal commits, pull requests, reviews, and remaining limitations before submission.
+- [x] Lead the final checklist, confirm the repository/report submission, and verify team contributions are represented fairly. Compare each member's commits and PRs against the contribution matrix and rebalance any remaining work so contributions are roughly equal, as the course spec requires. (Checked in [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#1-submission-and-contributions). The matrix is accurate, but contributions are **not** roughly equal: 44, 31, 6 and 2 commits. The remaining work is listed there for each member.)
+- [x] Demonstrate the complete RAG graph, including retrieval, refinement, retry limit, and source-grounded response. (`python -m scripts.demo_graph`, 7 of 7 paths as expected on the real model: [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#2-the-graph-on-the-real-model), [output](../../results/demo/graph_demo.txt).)
+- [x] Verify the data sources, sample cases, evaluation results, and report figures. (Numbers and tables compared with the three PDFs, 55 cases checked against the knowledge base, 58 report values compared with the saved run: [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#3-data-sources-sample-cases-evaluation-results-and-report-figures). The translation was still not read line by line by a person.)
+- [x] Verify setup instructions, `.env.example`, UI screenshots, and HITL pause/resume demonstration. (Fresh clone set up with the README, 332 tests, interface demo 16 of 16: [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#4-setup-envexample-screenshots-and-the-human-review-demonstration). Tested on one Windows computer.)
+- [x] Confirm personal commits, pull requests, reviews, and remaining limitations before submission. (Checked on GitHub on 2026-12-16: every member has personal commits, but **no member has a code review**, Abdullah has no pull request, and the remaining limitations are listed in [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#5-personal-commits-pull-requests-reviews-and-remaining-limitations).)
 
 **Checkpoint:** The complete repository and report are ready for submission and the contribution history is verifiable.
 
@@ -457,25 +457,25 @@ docs(report): document architecture and results
 
 ### Application
 
-- [ ] Custom domain documents are loaded, chunked, embedded, and indexed.
-- [ ] Domain-specific queries use vector retrieval.
-- [ ] General conversation bypasses retrieval.
-- [ ] Out-of-scope requests are handled appropriately.
-- [ ] LangGraph conditional routing controls the branches.
-- [ ] The evaluator can trigger query refinement and re-retrieval.
-- [ ] The retry counter prevents an infinite loop.
-- [ ] LangGraph checkpointing and interrupts support human review and resume.
-- [ ] The UI displays route, sources, refinements, and HITL state.
-- [ ] Routing considers intent, complexity, and required data source.
-- [ ] Input validation, prompt-injection defenses, role-based access (`audience` filter and reviewer roles), and log masking are implemented and tested.
-- [ ] Tests cover the important branches and failure cases.
+- [x] Custom domain documents are loaded, chunked, embedded, and indexed.
+- [x] Domain-specific queries use vector retrieval.
+- [x] General conversation bypasses retrieval.
+- [x] Out-of-scope requests are handled appropriately.
+- [x] LangGraph conditional routing controls the branches.
+- [x] The evaluator can trigger query refinement and re-retrieval.
+- [x] The retry counter prevents an infinite loop.
+- [x] LangGraph checkpointing and interrupts support human review and resume.
+- [x] The UI displays route, sources, refinements, and HITL state.
+- [x] Routing considers intent, complexity, and required data source.
+- [x] Input validation, prompt-injection defenses, role-based access (`audience` filter and reviewer roles), and log masking are implemented and tested.
+- [x] Tests cover the important branches and failure cases.
 
 ### Repository and Report
 
-- [ ] README contains architecture, setup, environment, and sample queries for each conditional branch and the HITL interrupt.
+- [x] README contains architecture, setup, environment, and sample queries for each conditional branch and the HITL interrupt.
 - [ ] The knowledge-base sources are credited, verified against the originals, and cleared for publishing.
-- [ ] `.env.example` contains placeholders only; no secrets are committed.
-- [ ] Results include relevance, faithfulness, groundedness, and latency measures.
-- [ ] Screenshots show conditional routing, self-correction, and HITL.
-- [ ] The report is a PDF and contains the title page with GitHub usernames, contribution matrix, problem definition, state-schema and workflow diagram, challenges, results, limitations, and future work.
+- [x] `.env.example` contains placeholders only; no secrets are committed.
+- [x] Results include relevance, faithfulness, groundedness, and latency measures.
+- [x] Screenshots show conditional routing, self-correction, and HITL.
+- [x] The report is a PDF and contains the title page with GitHub usernames, contribution matrix, problem definition, state-schema and workflow diagram, challenges, results, limitations, and future work.
 - [ ] All four members have verifiable personal commits, pull requests, and reviews.

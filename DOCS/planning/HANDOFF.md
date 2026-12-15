@@ -53,8 +53,8 @@ python -m src.graph.workflow "How much is Law per semester?"
 | 13 interface | Finished on 15 December 2026, [demo results](../evaluation/UI_DEMO.md); D17 and D18 still need the team's approval |
 | 14 evaluation | Finished on 15 December 2026, [results, failures and limits](../evaluation/EVALUATION.md#results); no person has checked the AI review yet |
 | 15 integration | Tested and fixed on 15 December 2026, [results and limitations](../testing/INTEGRATION.md). Still open: reviews on GitHub |
-| 16 report | [Report](../reports/final_report.pdf) and README written on 15 December 2026. Still open: each member checks their row in the contribution matrix and the section about their work |
-| 17 final review | Not started |
+| 16 report | Finished on 16 December 2026: [report](../reports/final_report.pdf) and README. Ahmed reported that each member checked their row in the contribution matrix and the section about their work |
+| 17 final review | Checked on 16 December 2026, [results](../testing/FINAL_REVIEW.md). The project works on a fresh copy. Still open: reviews on GitHub, balanced commits, publishing permission for two PDFs |
 
 ## 5. What to do, in order
 
