@@ -379,7 +379,7 @@ Lead a final checklist review with all members. Confirm that:
 
 #### Small tasks and checkpoints
 
-- [ ] Lead the final checklist, confirm the repository/report submission, and verify team contributions are represented fairly. Compare each member's commits and PRs against the contribution matrix and rebalance any remaining work so contributions are roughly equal, as the course spec requires.
+- [x] Lead the final checklist, confirm the repository/report submission, and verify team contributions are represented fairly. Compare each member's commits and PRs against the contribution matrix and rebalance any remaining work so contributions are roughly equal, as the course spec requires. (Checked in [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#1-submission-and-contributions). The matrix is accurate, but contributions are **not** roughly equal: 44, 31, 6 and 2 commits. The remaining work is listed there for each member.)
 - [ ] Demonstrate the complete RAG graph, including retrieval, refinement, retry limit, and source-grounded response.
 - [ ] Verify the data sources, sample cases, evaluation results, and report figures.
 - [ ] Verify setup instructions, `.env.example`, UI screenshots, and HITL pause/resume demonstration.
