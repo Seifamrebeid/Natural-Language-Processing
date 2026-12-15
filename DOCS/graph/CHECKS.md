@@ -139,4 +139,19 @@ route-025 was answered without review before this check, because the model took 
 | route-002 Engineering at 75% | 6455 USD for category B, without saying it is the price for other countries | 6260 USD (Egypt/Sudan) |
 | route-015 Pharmacy PharmD at 90% | Category A, 7000 USD (the category B price) | Category A, 6000 USD |
 
-Both prices come from the right table row but the wrong column, which the fee check does not look at.
+Both prices come from the right table row but the wrong column, which the fee check did not look at. Fixed the same day; see the next section.
+
+## Task 13 answer check (15 December 2026)
+
+The tuition column is now looked up in code, and passed dates and preliminary figures add a warning. Same 28 sample questions, `qwen3:8b`, one run:
+
+- The script passed 22 of 28 (20 before). route-002 and route-015 are now correct.
+- None of the other 6 is a wrong answer: two are drafts hidden from the applicant because they go to staff (route-024, route-025), and the rest differ only in the complexity label or the review reason.
+- All answers were read against the knowledge base by an AI assistant. Every fee, score, date and discount given matched it.
+
+Weak points found while reading:
+
+- route-012 gives the right extra fee (800 USD) but words it as if it were only for Egypt/Sudan.
+- route-008 leaves out one required document: proof of legal residence, for certificates from outside Egypt.
+
+These questions were used while fixing, so new questions will likely do worse. The lookup needs a program name that has its own row in both the category and the tuition tables; a major such as Computer Science has no row in the category table, so its category is not worked out from a score.

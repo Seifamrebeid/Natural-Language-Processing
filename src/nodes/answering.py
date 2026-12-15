@@ -4,13 +4,16 @@ refine_query (Task 10)."""
 import re
 import time
 from collections.abc import Callable
+from datetime import date
 
 from langchain_core.language_models import BaseChatModel
 
 from src.llm.client import ask, ask_json
+from src.nodes.deadlines import passed_dates
 from src.nodes.fee_check import AMOUNT, wrong_branch_amounts, wrong_row_amounts
 from src.nodes.routing import step
 from src.nodes.score_category import other_certificate, worked_categories, wrong_category
+from src.nodes.tuition import tuition_note, wrong_column
 from src.prompts import templates
 from src.schemas import Evaluation, GraphState, Node, RetrievedChunk, SourceRef
 
@@ -38,12 +41,14 @@ def _applies(question: str, chunk: RetrievedChunk) -> bool:
     return True
 
 
-def _category_note(question: str, documents: list[RetrievedChunk]) -> str:
-    """The category worked out in code, outside the data blocks of the prompt."""
-    found = worked_categories(question, documents)
-    if not found:
-        return ""
-    return "\n\nCategory worked out from the score:\n" + "\n".join(line for line, _ in found)
+def _worked_note(question: str, documents: list[RetrievedChunk]) -> str:
+    """The category and tuition worked out in code, outside the data blocks of the prompt."""
+    note = ""
+    if found := worked_categories(question, documents):
+        note += "\n\nCategory worked out from the score:\n" + "\n".join(line for line, _ in found)
+    if tuition := tuition_note(question, documents):
+        note += "\n\nTuition per semester looked up for the category:\n" + tuition
+    return note
 
 
 def cited_numbers(answer: str, count: int) -> set[int]:
@@ -82,6 +87,14 @@ def uncited_marked(
     ]
 
 
+def source_warnings(sources: list[SourceRef]) -> list[str]:
+    """Notices about the cited sections; a section path already starts with the title."""
+    warnings = [f"Needs confirmation: {s['section']}" for s in sources if s["needs_confirmation"]]
+    # Preliminary figures are delivered without review, but never without saying so.
+    warnings += [f"Older, preliminary figures: {s['section']}" for s in sources if "preliminary" in s["section"]]
+    return warnings
+
+
 def retrieve_documents(state: GraphState, retriever: Retriever) -> dict:
     started = time.perf_counter()
     # The audience filter is applied inside the retriever, by user_role (decision D8).
@@ -103,7 +116,7 @@ def generate(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
     documents = state["documents"]
     user = f"<question>\n{state['question']}\n</question>\n\n{templates.documents_block(documents)}"
-    user += _category_note(state["question"], documents)
+    user += _worked_note(state["question"], documents)
     answer = ask(llm, templates.GENERATE, user)
 
     # Sources are the chunks the answer cites as [n]; if it cites none, all of them.
@@ -120,7 +133,7 @@ def generate(state: GraphState, llm: BaseChatModel) -> dict:
         )
         if source not in sources:
             sources.append(source)
-    warnings = [f"Needs confirmation: {s['title']} > {s['section']}" for s in sources if s["needs_confirmation"]]
+    warnings = source_warnings(sources) + passed_dates(answer, date.today())
     return {
         "draft_answer": answer,
         "sources": sources,
@@ -135,7 +148,7 @@ def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
         f"<question>\n{state['question']}\n</question>\n\n"
         f"{templates.documents_block(state['documents'])}\n\n"
         f"<answer>\n{state['draft_answer']}\n</answer>"
-        + _category_note(state["question"], state["documents"])
+        + _worked_note(state["question"], state["documents"])
     )
     reply = ask_json(llm, templates.EVALUATE, user)
     score = min(max(float(reply.get("score", 0)), 0.0), 1.0)
@@ -155,6 +168,8 @@ def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
         problem = f"{', '.join(wrong)} is not an Aswan branch fee"
     elif wrong := wrong_row_amounts(*asked):
         problem = f"{', '.join(wrong)} is from a table row about another program"
+    elif column_problem := wrong_column(*asked):
+        problem = column_problem
     if problem:
         evaluation["passed"] = evaluation["grounded"] = False
         evaluation["reason"] = problem

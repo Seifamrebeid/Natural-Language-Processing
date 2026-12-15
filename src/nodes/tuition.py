@@ -1,0 +1,167 @@
+"""Look up the tuition for a known fee category in code (used by generate and evaluate).
+
+The local model picks the right row of the tuition table but sometimes the wrong
+column: the category B price for a category A student, or the price for other
+countries without saying so. The column is therefore chosen here, from the
+retrieved tables, when the category is stated or follows from the score.
+"""
+
+import re
+from typing import NamedTuple
+
+from src.nodes.fee_check import AMOUNT
+from src.nodes.score_category import worked_categories
+from src.schemas import RetrievedChunk
+from src.table_rows import program_words, table_rows
+
+# tuition_fees.md: "Egypt/Sudan" is the brochure's "supporting countries" price.
+_SUPPORTING, _OTHER = "Egypt/Sudan", "Other"
+
+_STATED_CATEGORY = re.compile(r"\b[Cc]ategory ([ABC])\b")
+_ASWAN = re.compile(r"aswan|south valley", re.IGNORECASE)  # its own fees, in its own document
+
+# "Egyptian secondary certificate" and "Egyptian pounds" say nothing about nationality.
+_FROM_SUPPORTING = re.compile(
+    r"(?<!non-)(?<!non )\b(?:egypt|egyptians?|sudan|sudanese)\b(?! (?:secondary|certificate|pounds?))", re.IGNORECASE
+)
+_FROM_OTHER = re.compile(
+    r"\b(?:non[- ]egyptians?|foreign(?:er|ers)?(?! certificate)|(?:an)?other (?:country|countries|nationality)"
+    r"|international student)\b",
+    re.IGNORECASE,
+)
+_SAYS_OTHER = re.compile(r"\bother (?:countr|national)|non-egyptian|foreign", re.IGNORECASE)
+
+
+class TuitionOption(NamedTuple):
+    program: str
+    place: str  # "Alamein", "other branches", or "" when the category was stated
+    category: str
+    supporting: str  # USD per semester for Egypt and Sudan
+    other: str  # USD per semester for other countries
+
+
+def tuition_options(question: str, documents: list[RetrievedChunk]) -> list[TuitionOption]:
+    """The tuition for each category and place that fits the question.
+
+    Empty unless the question names a program in the tuition tables and states a
+    category, or gives a score that the category tables place.
+    """
+    if _ASWAN.search(question):
+        return []
+    general, alamein = _named_rows(question, documents)
+    options: list[TuitionOption] = []
+    for place, category in _categories(question, documents):
+        if place == "Alamein" or (not place and not general):
+            rows = alamein or general
+        else:
+            rows = [row for row in general if place != "other branches" or "(Alamein)" not in row["Program"]]
+        for row in rows:
+            supporting, other = _price(row, _SUPPORTING, category), _price(row, _OTHER, category)
+            option = TuitionOption(row["Program"], place, category, supporting, other)
+            if supporting and other and option not in options:
+                options.append(option)
+    return options
+
+
+def tuition_note(question: str, documents: list[RetrievedChunk]) -> str:
+    """The looked-up tuition as lines for the prompt, or "" when there is none."""
+    country = _country(question)
+    lines = []
+    for option in tuition_options(question, documents):
+        prices = []
+        if country != _OTHER:
+            prices.append(f"{option.supporting} USD for Egypt/Sudan")
+        if country != _SUPPORTING:
+            prices.append(f"{option.other} USD for other countries")
+        where = f" | {option.place}" if option.place else ""
+        lines.append(f"{option.program}{where} | category {option.category} | {' or '.join(prices)}")
+    return "\n".join(lines)
+
+
+def wrong_column(question: str, answer: str, documents: list[RetrievedChunk]) -> str:
+    """Why a tuition amount in the answer is from the wrong column, or ""."""
+    options = tuition_options(question, documents)
+    if not options:
+        return ""
+    supporting = {option.supporting for option in options}
+    other = {option.other for option in options}
+    named = [row for rows in _named_rows(question, documents) for row in rows]
+    in_rows = {number for row in named for name, cell in row.items() if name != "Program"
+               for number in re.findall(r"\d{3,}", cell)}
+    country = _country(question)
+    for found in AMOUNT.finditer(answer):
+        amount = (found.group(1) or found.group(2)).replace(",", "")
+        if amount not in in_rows:
+            continue  # another kind of fee
+        if amount not in supporting | other:
+            categories = ", ".join(sorted({option.category for option in options}))
+            return f"{amount} USD is not the category {categories} tuition"
+        if country == _SUPPORTING and amount not in supporting:
+            return f"{amount} USD is the tuition for other countries, not Egypt/Sudan"
+        if country == _OTHER and amount not in other:
+            return f"{amount} USD is the tuition for Egypt/Sudan, not other countries"
+        if not country and amount not in supporting and not _SAYS_OTHER.search(answer):
+            return f"{amount} USD is the tuition for other countries, and the answer does not say so"
+    return ""
+
+
+def _country(question: str) -> str:
+    """The price group the question asks about, or "" when it does not say."""
+    supporting, other = bool(_FROM_SUPPORTING.search(question)), bool(_FROM_OTHER.search(question))
+    if supporting == other:
+        return ""
+    return _SUPPORTING if supporting else _OTHER
+
+
+def _categories(question: str, documents: list[RetrievedChunk]) -> list[tuple[str, str]]:
+    """(place, category) pairs; place is "" when the applicant stated the category."""
+    stated = set(_STATED_CATEGORY.findall(question))
+    if len(stated) == 1:
+        return [("", stated.pop())]
+    return [
+        ("Alamein" if line.startswith("Alamein") else "other branches", category)
+        for line, category in worked_categories(question, documents)
+    ]
+
+
+def _named_rows(question: str, documents: list[RetrievedChunk]) -> tuple[list[dict], list[dict]]:
+    """The tuition rows that fit the question best: (general table, Alamein prices)."""
+    general: list[dict] = []
+    alamein: list[dict] = []
+    for chunk in documents:
+        if chunk["metadata"].get("doc_id") != "tuition_fees":
+            continue
+        rows = table_rows(chunk["text"])
+        for cells in rows[1:]:
+            row = dict(zip(rows[0], cells))
+            table = general if f"{_SUPPORTING} A" in row else alamein if _SUPPORTING in row else None
+            if table is not None and row not in table:
+                table.append(row)
+    asked = program_words(question)
+    return _best(asked, general), _best(asked, alamein)
+
+
+def _best(asked: set[str], rows: list[dict]) -> list[dict]:
+    """Rows sharing the most words with the question; a tie goes to the college
+    name with the fewest words the applicant did not use ("Pharmacy, PharmD"
+    before "Pharmacy, Clinical PharmD")."""
+    ranked = [
+        (len(asked & program_words(row["Program"])), -len(program_words(row["Program"].split(":")[0]) - asked), row)
+        for row in rows
+    ]
+    ranked = [entry for entry in ranked if entry[0]]
+    if not ranked:
+        return []
+    top = max(entry[:2] for entry in ranked)
+    return [row for *rank, row in ranked if tuple(rank) == top]
+
+
+def _price(row: dict, group: str, category: str) -> str:
+    """The amount for a price group and category; "" when the table has none."""
+    if f"{group} {category}" in row:
+        return row[f"{group} {category}"]
+    cell = next((value for name, value in row.items() if name.startswith(group)), "")
+    if cell.isdigit():
+        return cell  # one price for every category
+    found = re.search(rf"\b{category} (\d+)", cell)  # "A 5135, B 6125, C 6485"
+    return found.group(1) if found else ""

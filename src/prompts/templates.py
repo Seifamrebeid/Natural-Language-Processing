@@ -60,6 +60,9 @@ Rules:
   documents.
 - If lines headed "Category worked out from the score" follow the documents, use
   those categories; otherwise check category A's range first, then B, then C.
+- If lines headed "Tuition per semester looked up for the category" follow the
+  documents, use those amounts and say which countries and branches each is for.
+  Still cite the document that has the tuition table.
 - If a document says "needs confirmation", say so.
 - If the documents do not answer the question, say you do not have enough information.
 - End with: "Please confirm with AASTMT (19838, www.aast.edu)."
