@@ -127,7 +127,8 @@ export function ReviewerView() {
 
   const done = (result: GraphResult) => {
     setWaiting((current) => current.filter((r) => r.thread_id !== result.thread_id));
-    setDecided((current) => [result, ...current]);
+    // A question can be decided twice (ask the applicant, then answer): keep its latest outcome only.
+    setDecided((current) => [result, ...current.filter((r) => r.thread_id !== result.thread_id)]);
     toast(`Decision sent: ${result.review.status.replaceAll("_", " ")}.`, "success");
   };
 

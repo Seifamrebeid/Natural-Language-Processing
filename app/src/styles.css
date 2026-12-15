@@ -1769,6 +1769,15 @@ body {
   background: #7fb2f5;
 }
 
+:root[data-theme="dark"] .btn-light {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .chat-bar .segmented {
+  background: var(--surface-2);
+}
+
 :root[data-theme="dark"] .tag-route-converse {
   background: #0f2d2e;
 }

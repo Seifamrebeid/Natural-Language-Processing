@@ -221,10 +221,15 @@ export function ChatView({ username }: { username: string | null }) {
               entryId={entry.id}
               result={entry.result}
               expired={!!entry.expired}
-              onReply={() => {
-                setReplyTo(entry.result);
-                inputRef.current?.focus();
-              }}
+              onReply={
+                // Only the newest entry of a thread can still be waiting for a reply.
+                latest.get(entry.result.thread_id) === entry.result
+                  ? () => {
+                      setReplyTo(entry.result);
+                      inputRef.current?.focus();
+                    }
+                  : undefined
+              }
             />
           );
         })}
@@ -332,7 +337,7 @@ function AssistantMessage({
   entryId: number;
   result: GraphResult;
   expired: boolean;
-  onReply: () => void;
+  onReply?: () => void; // absent once the applicant has replied
 }) {
   const hasDetails = result.history.length > 0 && result.status !== "awaiting_applicant";
   if (expired) {
@@ -375,9 +380,11 @@ function AssistantMessage({
             <p className="bubble-text">
               <strong>A staff member asks:</strong> {result.answer}
             </p>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onReply}>
-              Reply
-            </button>
+            {onReply && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={onReply}>
+                Reply
+              </button>
+            )}
           </>
         ) : (
           result.answer && <Answer className="bubble-text" text={withoutConfirmLine(result.answer)} />
