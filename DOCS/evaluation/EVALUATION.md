@@ -6,12 +6,14 @@ This page says what we test, how each number is calculated, and where the measur
 
 | File | Split | Cases | Used while tuning? |
 |---|---|---|---|
-| `data/sample_queries.json` | `dev` | 28 (`route-001` to `route-028`) | Yes. Prompts and fixes were checked against these, so they overstate quality. |
-| `data/evaluation/held_out.json` | `held_out` | 27 (`eval-001` to `eval-027`) | No. Written on 2026-12-14 and first run on 2026-12-15, in the final run. See the notes below. |
+| `data/sample_queries.json` | `dev` | 33 (`route-001` to `route-028`, and 5 moved from the held-out set) | Yes. Prompts and fixes were checked against these, so they overstate quality. |
+| `data/evaluation/held_out.json` | `held_out` | 22 (27 in the final run) | No. Written on 2026-12-14 and first run on 2026-12-15, in the final run. See the notes below. |
 
 Each case follows `EvalCase` in `src/schemas.py`: question, expected intent, route and complexity, the documents that hold the evidence (`expected_doc_ids`), facts the answer must state (`expected_facts`), and whether it should go to a reviewer and why. Every expected fact was looked up in `data/knowledge_base/` when the case was written; the `notes` field says which section.
 
-What the held-out cases cover:
+On 2026-12-15, after the final run, `eval-012`, `eval-015`, `eval-018`, `eval-020` and `eval-022` were moved to the development set, because their failures were fixed. The final run below still counts them as held-out.
+
+What the 27 held-out cases of the final run covered:
 
 | Kind | Cases | Examples |
 |---|---|---|
@@ -92,12 +94,13 @@ Then run `python -m scripts.evaluate summarize <folder>` so the summary counts t
 |---|---|---|---|---|
 | [`20261215T171850Z_ollama_qwen3-8b`](../../results/evaluation/20261215T171850Z_ollama_qwen3-8b/summary.md) (**final**) | `qwen3:8b` (local) | `all` | 2026-12-15 | Ahmed, with an AI assistant |
 | [`20261215T160121Z_ollama_qwen3-8b`](../../results/evaluation/20261215T160121Z_ollama_qwen3-8b/summary.md) | `qwen3:8b` (local) | `dev` | 2026-12-15 | Ahmed, with an AI assistant |
+| [`20261215T180208Z_ollama_qwen3-8b`](../../results/evaluation/20261215T180208Z_ollama_qwen3-8b/summary.md) (after the fixes) | `qwen3:8b` (local) | `all` | 2026-12-15 | Ahmed, with an AI assistant |
 
-The report uses the final run. It is the only completed run of the held-out cases. An earlier start (`20261215T161636Z`) was stopped partway to free the computer; it saved no answers or measurements, so it is not in the repository.
+The report uses the final run for quality on new questions. The run after the fixes only shows that the known failures are fixed. An earlier start (`20261215T161636Z`) was stopped partway to free the computer; it saved no answers or measurements, so it is not in the repository.
 
 ### Final run, 15 December 2026
 
-55 cases (28 development, 27 held-out), no errors, on commit `05efd02`, on the same computer as the development run below. `src/`, `data/` and `scripts/evaluate.py` have not changed since.
+55 cases (28 development, 27 held-out), no errors, on commit `05efd02`, on the same computer as the development run below. The code was changed only after these results were saved; see [After the fixes](#after-the-fixes-15-december-2026).
 
 | Metric | Value | Cases measured |
 |---|---|---|
@@ -137,7 +140,7 @@ The `human_review` mean is high because two of its seven cases (`eval-018`, `eva
 
 Why `eval-015` went wrong: the code works out the fee category from the fee-category table, so it needs that table among the retrieved chunks. The question needed a retry, and the retry's search returned no chunk of `fee_categories`. The code then had nothing to work from, and the model chose category B itself.
 
-None of these was fixed after the run. Fixing one means moving that case to the development set, as the rules above say.
+All five were fixed after this run and moved to the development set. The numbers above stay as measured. See [After the fixes](#after-the-fixes-15-december-2026).
 
 **Relevance and faithfulness.** An AI assistant (Claude) compared all 40 answers that used retrieval with the knowledge base. Its judgments are in [`ai_review.csv`](../../results/evaluation/20261215T171850Z_ollama_qwen3-8b/ai_review.csv). **No person has judged them yet**, so the manual columns are empty.
 
@@ -170,6 +173,41 @@ All metrics, the number of cases behind each, and the held-out cases split into 
 
 Limits of the AI review: it was done once, by the same AI assistant that helped write parts of the system, and it saw the expected answers. A person should check at least the held-out answers before the report relies on it.
 
+### After the fixes, 15 December 2026
+
+The same 55 questions on commit `3f2cecf`, after fixing the five failures. One run, no errors.
+
+| Metric | Final run | After the fixes |
+|---|---|---|
+| Route accuracy | 93% | 100% |
+| Escalation decision accuracy | 96% | 100% |
+| Escalation reason accuracy | 78% | 100% |
+| Expected facts found | 95% | 100% |
+| Complexity accuracy | 76% | 89% |
+| Citation precision | 93% | 96% |
+| Retry frequency | 8% | 8% |
+| Complete workflow, mean time | 7.28 s | 6.72 s |
+
+**Do not report these as quality on new questions.** The system was changed using five of these questions, and the other 50 had already been run. To measure quality again, the team needs new held-out questions.
+
+| Case | Fix |
+|---|---|
+| `eval-015` | The category and fee are looked up for the right college only, a retry keeps the tables they came from, and a major such as Computer Science takes the category of its college. |
+| `eval-018` | Questions about whether one person will be accepted go to staff, with or without a score. |
+| `eval-020` | Questions about which of the applicant's own courses will count go straight to staff. |
+| `eval-012` | Visiting and exchange students are part of admissions. |
+| `eval-022` | Prices of housing, meals and buses are part of admissions. The price is not in the knowledge base, so the question reaches staff. |
+
+While fixing `eval-015`, two other wrong fees with related causes were found with new questions and fixed: Marine Engineering Technology was priced as Engineering, and Computer Science with 64% was put in category B instead of C.
+
+An AI assistant read the answers that changed. All fees, scores and categories in them are right. `route-020` now names single Engineering programs as ABET accredited, while its source says only "Engineering and Computing".
+
+Still wrong or weak, seen with new questions while fixing:
+
+- "What are my chances of getting into Pharmacy with 85%?" is still answered instead of going to staff.
+- For International Transport with a score of 66%, the answer gave the Alamein price (5250 USD) without saying it is for Alamein. Other branches pay 5005 USD.
+- A draft gave children of graduates the 20% discount that is for siblings of graduates. It went to staff for confirmation, so the applicant would not see it unchecked.
+
 ### What the report can and cannot conclude
 
 Plan review, 15 December 2026, by Ahmed with an AI assistant. The numbers on this page were compared with the saved run files by script, and all matched. The rest of the team has not reviewed this yet.
@@ -193,7 +231,7 @@ Plan review, 15 December 2026, by Ahmed with an AI assistant. The numbers on thi
 **Not supported, so do not write it:**
 
 - "The answers are 100% grounded." That is the model judging itself, and it passed a wrong fee.
-- "All questions about one person's admission reach staff." `eval-018` did not.
+- "All questions about one person's admission reach staff." `eval-018` did not, and after the fixes a reworded one still does not.
 - "Self-correction improves answers." One retried case ended right, one wrong, and one went to staff.
 - Any comparison with Gemini. Only the local model was measured on this test set.
 - Results as exact. With 27 held-out cases, one case moves a score by about 4 points, and there was only one run.
