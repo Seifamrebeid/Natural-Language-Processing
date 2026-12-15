@@ -380,7 +380,7 @@ Lead a final checklist review with all members. Confirm that:
 #### Small tasks and checkpoints
 
 - [x] Lead the final checklist, confirm the repository/report submission, and verify team contributions are represented fairly. Compare each member's commits and PRs against the contribution matrix and rebalance any remaining work so contributions are roughly equal, as the course spec requires. (Checked in [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#1-submission-and-contributions). The matrix is accurate, but contributions are **not** roughly equal: 44, 31, 6 and 2 commits. The remaining work is listed there for each member.)
-- [ ] Demonstrate the complete RAG graph, including retrieval, refinement, retry limit, and source-grounded response.
+- [x] Demonstrate the complete RAG graph, including retrieval, refinement, retry limit, and source-grounded response. (`python -m scripts.demo_graph`, 7 of 7 paths as expected on the real model: [FINAL_REVIEW.md](../testing/FINAL_REVIEW.md#2-the-graph-on-the-real-model), [output](../../results/demo/graph_demo.txt).)
 - [ ] Verify the data sources, sample cases, evaluation results, and report figures.
 - [ ] Verify setup instructions, `.env.example`, UI screenshots, and HITL pause/resume demonstration.
 - [ ] Confirm personal commits, pull requests, reviews, and remaining limitations before submission.
@@ -458,15 +458,15 @@ docs(report): document architecture and results
 ### Application
 
 - [ ] Custom domain documents are loaded, chunked, embedded, and indexed.
-- [ ] Domain-specific queries use vector retrieval.
-- [ ] General conversation bypasses retrieval.
-- [ ] Out-of-scope requests are handled appropriately.
-- [ ] LangGraph conditional routing controls the branches.
-- [ ] The evaluator can trigger query refinement and re-retrieval.
-- [ ] The retry counter prevents an infinite loop.
+- [x] Domain-specific queries use vector retrieval.
+- [x] General conversation bypasses retrieval.
+- [x] Out-of-scope requests are handled appropriately.
+- [x] LangGraph conditional routing controls the branches.
+- [x] The evaluator can trigger query refinement and re-retrieval.
+- [x] The retry counter prevents an infinite loop.
 - [ ] LangGraph checkpointing and interrupts support human review and resume.
 - [ ] The UI displays route, sources, refinements, and HITL state.
-- [ ] Routing considers intent, complexity, and required data source.
+- [x] Routing considers intent, complexity, and required data source.
 - [ ] Input validation, prompt-injection defenses, role-based access (`audience` filter and reviewer roles), and log masking are implemented and tested.
 - [ ] Tests cover the important branches and failure cases.
 

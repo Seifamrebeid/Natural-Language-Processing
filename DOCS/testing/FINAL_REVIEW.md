@@ -37,9 +37,31 @@ Commits on `main`, merge commits not counted, and pull requests, read from GitHu
 
 The box asks to rebalance the remaining work. Commits and reviews have to be made by the people themselves with their own accounts, and nobody can add them in their place without breaking the single-uploader rule. What remains, and is small enough for each member to take:
 
-| For | Work still open | Where it is recorded |
+| Suggested for | Work still open | Where it is recorded |
 |---|---|---|
-| Any member | Review merged pull requests on GitHub, starting with #36 to #49 (a review can still be written on a merged pull request) | Task 15, open box |
+| Any member | Review merged pull requests on GitHub, (a review can still be written on a merged pull request) | Task 15, open box |
 | Mohamed | Approve or change decisions D17 and D18; write 10 new held-out questions and measure again | [Decisions](../architecture/DECISIONS.md), [Evaluation](../evaluation/EVALUATION.md) |
 | Abdullah | Read `ai_review.csv` against the knowledge base for the held-out questions and record a person's verdict | [Evaluation](../evaluation/EVALUATION.md) |
 | Seif | Settle publishing permission for the fee brochure and the additional-details PDF, and the El Alamein Management price | [`_NOTES.md`](../../data/knowledge_base/_NOTES.md) |
+
+## 2. The graph on the real model
+
+`python -m scripts.demo_graph` (new in this task) sends seven questions through the real graph with `qwen3:8b` on Ollama and prints, for each, the nodes that ran, every rewritten search, the retry count, the status, the answer, the sources and any number in the answer that is not in the retrieved text or the question. Nothing is mocked. Output of the run on 16 December 2026: [`results/demo/graph_demo.txt`](../../results/demo/graph_demo.txt). **7 of 7 paths were as expected.**
+
+| What it shows | Question | Path through the graph | Result |
+|---|---|---|---|
+| Retrieval, source-grounded answer | What is the application fee? | validate, classify, retrieve, generate, evaluate, finalize | 300 USD, source *Tuition Fees > Other fees* |
+| Several facts | I got 75% in Thanaweya Amma. How much is Engineering per semester? | same, 2 sources | Category B, 6260 or 6455 USD, sources *fee categories* and *tuition* |
+| **Refinement** | Can I get my money back? | ... retrieve, **refine_query**, retrieve, generate, evaluate, finalize | First search found nothing; the rewritten search "Can I get a refund for the tuition fee?" found the refund rules; the answer warns that 13 August 2026 has passed |
+| **Retry limit** | Does the Academy have a swimming pool for students? | ... refine_query, retrieve, generate, evaluate, refine_query, retrieve, generate, evaluate, **human_review** | Two retries (the limit), then it stops and goes to staff as `insufficient_evidence`. The applicant sees no invented answer |
+| Conversation | Hi! What can you help me with? | validate, classify, converse, finalize | No search |
+| Out of scope | Can you write my physics homework? | validate, classify, out_of_scope_reply, finalize | Fixed reply |
+| Human review | I missed the payment deadline. Can you make an exception for me? | validate, classify, human_review | Paused: `exception_request` |
+
+In all four answered questions, every number of two or more digits is in the retrieved text or in the question (the Academy's phone number 19838 is added by the prompt and is skipped by the script). This is a check that nothing was invented, not a proof that the answer is right.
+
+Limits of this demonstration:
+
+- The model does not answer the same way twice. The refund answer was worded differently in two runs of the script, both correct; the script checks the path and the counters, not the exact words.
+- The swimming-pool question has no answer in the documents, so it shows the limit being reached. The other path to the limit, a wrong answer that the evaluator rejects, is covered by `scripts/check_graph.py`, which gives the evaluator right and wrong drafts directly. In the run of section 4 below it rejected all 4 wrong drafts and accepted all 4 right ones; [CHECKS.md](../graph/CHECKS.md) records an earlier run in which one right answer was rejected, so the evaluator is not fully reliable.
+- The pause and resume of human review are shown in the browser in section 4.
