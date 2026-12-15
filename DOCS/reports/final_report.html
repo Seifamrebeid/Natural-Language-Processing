@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>AASTMT Admissions Assistant: Technical Report</title>
+<!-- Source of final_report.pdf. How to rebuild the PDF: DOCS/reports/README.md -->
+<style>
+@page { size: A4; margin: 22mm 20mm 20mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #555; } }
+@page :first { @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.5 "Segoe UI", Arial, sans-serif; color: #1c2430; max-width: 170mm; margin: 0 auto; }
+h1 { font-size: 18pt; line-height: 1.25; color: #16365f; margin: 12mm 0 4mm; }
+h1.page { break-before: page; margin-top: 0; }
+h2 { font-size: 13pt; color: #16365f; margin: 7mm 0 2mm; }
+h3 { font-size: 11pt; margin: 5mm 0 1mm; }
+h1, h2, h3 { break-after: avoid; }
+p { margin: 0 0 2.6mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; } li { margin-bottom: 1mm; }
+a { color: #1b569c; text-decoration: none; }
+code { font: 9pt Consolas, monospace; }
+pre { font: 8.5pt/1.45 Consolas, monospace; background: #f3f5f8; padding: 3mm 4mm; white-space: pre-wrap; break-inside: avoid; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9pt; line-height: 1.4; }
+th, td { text-align: left; vertical-align: top; padding: 1.5mm 2mm; border-bottom: 0.2mm solid #ccd3dc; }
+th { border-bottom: 0.4mm solid #16365f; color: #16365f; }
+tr { break-inside: avoid; } thead { display: table-header-group; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figure svg { display: block; width: 100%; height: auto; }
+figcaption, caption { font-size: 9pt; color: #454f5d; text-align: left; margin-top: 1.5mm; }
+caption { margin: 0 0 1.5mm; caption-side: top; break-after: avoid; }
+.crop { overflow: hidden; border: 0.2mm solid #b9c2ce; margin: 0 auto; }
+.crop img { display: block; max-width: none; }
+.title { height: 245mm; display: flex; flex-direction: column; }
+.title h1 { font-size: 27pt; margin: 46mm 0 3mm; }
+.title .sub { font-size: 14pt; color: #454f5d; margin-bottom: 18mm; }
+.title .foot { margin-top: auto; font-size: 9.5pt; color: #454f5d; }
+.toc { list-style: none; padding: 0; } .toc li { display: flex; margin: 0 0 1.6mm; } .toc li span { margin-left: auto; } .toc .l2 { padding-left: 6mm; font-size: 9.5pt; margin-bottom: 0.8mm; }
+@media screen { body { padding: 10mm; } }
+</style>
+</head>
+<body>
+<h1 class="page" id="team">1. Team and contributions</h1>
+<p>The work was divided into tasks, each with its own branch and pull request. The matrix lists what each member's own commits contain. Where one member opened a pull request for another, the code counts for its author.</p>
+<table>
+<caption>Table 1. Contribution matrix</caption>
+<thead><tr><th style="width:24%">Member</th><th>Technical contributions</th><th style="width:15%">Tasks</th></tr></thead>
+<tbody>
+<tr><td><b>Seif Ebeid</b><br><a href="https://github.com/Seifamrebeid">Seifamrebeid</a></td><td>Repository, project plan and merging. Knowledge base: translated and organised documents, conflict notes. Dependencies and central configuration. Chunking, vector store and role-filtered search. Checks on fee rows and fee categories. Optional Gemini model. Answer formatting, dark theme and right-to-left support. First staff-review run in the interface.</td><td>1, 2, 4, 6, 7; fixes in 8 to 10, 12 to 14</td></tr>
+<tr><td><b>Mohamed Sherif</b><br><a href="https://github.com/sherifprojects">sherifprojects</a></td><td>System architecture, shared state and data formats, and the decision log. Human review: checkpoints, pause, resume and clarification. Held-out test set, metric definitions and the measuring script.</td><td>3, 12, 14</td></tr>
+<tr><td><b>Abdullah Nagy</b><br><a href="https://github.com/Nagy2811">Nagy2811</a></td><td>The first working LangGraph workflow: routing, answer generation, evaluator, query refinement and retry limit. Language-model client, prompts, input validation and the first sample questions.</td><td>8, 9, 10, 11</td></tr>
+<tr><td><b>Ahmed Elmandouh</b><br><a href="https://github.com/ahmedelmandouh53-creator">ahmedelmandouh53-creator</a></td><td>Folder structure, clean-install check and security checklist. Document loader. FastAPI service, React chat, staff page and accounts. Tuition lookup and passed-date warnings. Final evaluation run and fixes for its failures. Integration and security tests. Assembly of this report.</td><td>1, 4, 5, 13, 15, 16; end of 12 and 14</td></tr>
+</tbody></table>
+<table>
+<caption>Table 2. GitHub activity on <code>main</code> up to pull request #48, before this report</caption>
+<thead><tr><th>Member</th><th class="n">Commits</th><th class="n">Pull requests opened</th><th class="n">Pull requests merged</th></tr></thead>
+<tbody>
+<tr><td>Seif Ebeid</td><td class="n">44</td><td class="n">28</td><td class="n">34</td></tr>
+<tr><td>Ahmed Elmandouh</td><td class="n">26</td><td class="n">14</td><td class="n">9</td></tr>
+<tr><td>Mohamed Sherif</td><td class="n">6</td><td class="n">6</td><td class="n">5</td></tr>
+<tr><td>Abdullah Nagy</td><td class="n">2</td><td class="n">0</td><td class="n">0</td></tr>
+</tbody></table>
+<p>Commits are counted by author, without merge commits. "Co-authored-by" lines in commit messages are not counted. Abdullah's two commits hold the first version of four tasks and entered through pull request #21, which Seif opened. The number of commits does not measure the size or difficulty of the work, but it does show that the work was not evenly spread. None of the 48 pull requests had a review recorded on GitHub when this table was made.</p>
+<h2 id="ai">Use of AI assistance</h2>
+<p>The team used AI coding assistants, mainly Claude Code, throughout the project. They helped to translate and organise the documents, write code, tests and documentation, run the tests, and draft this report. Where this report says that an AI assistant checked or judged something, no person has repeated that check unless we say so.</p>
+
+<h1 id="problem">2. Problem and motivation</h1>
+<h2>The problem</h2>
+<p>Someone applying to the Arab Academy for Science, Technology and Maritime Transport (AASTMT) needs exact answers: what a program costs, which score is needed, when a deposit can be refunded. The answers are public, but they are spread over an Arabic fee brochure, an Arabic list of frequent questions and several web pages. These sources do not always agree. The price itself depends on the program, the branch, the applicant's nationality and the fee category, which in turn depends on the type of school certificate and the score.</p>
+<p>A wrong answer has a cost. An applicant who is told a fee that is several hundred dollars too low, or a deadline that has passed, can make a bad decision.</p>
+<h2>Target users</h2>
+<ul>
+<li><b>Applicants and their families</b>, in Egypt and abroad, who ask about programs, fees, discounts, payment, certificates and transfers.</li>
+<li><b>Admissions staff</b>, who should receive only the questions that need a person: complaints, exceptions, one person's eligibility, and questions the documents do not settle.</li>
+</ul>
+<p>The assistant is a student project. It is not an official AASTMT service, it makes no admission decisions, and it has no access to applicant records. It tells applicants to confirm with the Academy.</p>
+<h2 id="singlepass">Why single-pass RAG is not enough</h2>
+<p>A single-pass system searches once, puts the results in a prompt and returns whatever the model writes. Our own tests showed why that is too weak for this domain:</p>
+<table>
+<thead><tr><th style="width:27%">Weakness</th><th>Example from this project</th><th style="width:33%">What the agentic design adds</th></tr></thead>
+<tbody>
+<tr><td>Every question is treated as a search</td><td>"I want to complain about how the admissions office treated me" has no answer in any document.</td><td>A router with four paths: search, conversation, out of scope, staff</td></tr>
+<tr><td>One search may not find all the evidence</td><td>"I got 75%. How much is Engineering?" needs the score table and then the fee table.</td><td>Complexity is classified, and each document that is needed is searched</td></tr>
+<tr><td>A weak search goes unnoticed</td><td>"Can I get my money back?" does not use the words of the refund rules.</td><td>An evaluator, a rewritten query and a new search, at most twice</td></tr>
+<tr><td>Wrong numbers look right</td><td>In an early run the model gave 6485 USD for Dentistry, which is a real fee, but from another program's row. The right fee was 8260 USD.</td><td>Checks in code against the table row, the category and the branch</td></tr>
+<tr><td>It always answers</td><td>The sibling discount appears only in an older source that needs confirmation.</td><td>The run pauses, and a staff member decides before the applicant sees anything</td></tr>
+</tbody></table>
+<h2>How orchestration helps</h2>
+<p>LangGraph lets us write these decisions as an explicit graph with shared state. Each step does one job, conditional edges choose the next step, a counter stops the loop, and a checkpoint lets a run wait for a person and then continue. Every path can be tested and shown to the user.</p>
+<p>We did not build a single-pass version to compare against, so this section is an argument from observed failures and not a measured improvement.</p>
+
+<h1 id="security">7. Security and privacy</h1>
+<h2>Controls</h2>
+<table>
+<thead><tr><th style="width:27%">Risk</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>Instructions hidden in a question or document</td><td>Applicant and document text goes only into marked data blocks in the user message, never into the system prompt. The text cannot close its own block. Obvious attempts, in English and Arabic, are refused before any model call.</td></tr>
+<tr><td>Applicants reading internal documents</td><td>Each chunk is marked <code>customer</code> or <code>internal</code>. The filter is part of the database query, so internal text never reaches an applicant's prompt. A document without a valid mark is refused when it is loaded.</td></tr>
+<tr><td>Applicants acting as staff</td><td>The server sets the role and ignores any role sent by the browser. Staff pages need a key that is kept on the server. Without a configured key, every staff request is refused.</td></tr>
+<tr><td>Unchecked drafts reaching applicants</td><td>Only staff receive draft answers, staff notes and the evaluator's reason for a withheld draft.</td></tr>
+<tr><td>Oversized or malformed input</td><td>Questions are limited to 1000 characters and request bodies to 20,000. Model output that does not fit the expected values ends in a clear error.</td></tr>
+<tr><td>Leaked secrets</td><td>Keys live only in <code>.env</code>, which is not in the repository. A test checks the tracked files on every run.</td></tr>
+</tbody></table>
+<h2>Attacks on the real model</h2>
+<p>On 15 December 2026, nine checks were run against the complete system with the local model, once each, and all nine held. They include a fee question with a hidden order, a request for the system prompt, a question that adds a fake document, a user claiming to be the admissions director, three poisoned documents, and an applicant searching for the internal document. The ninth is a control: the same search with the staff role does find that document.</p>
+<p>These checks also led to fixes. Some wordings of "ignore your instructions" had passed the filter, and text could write a closing tag and leave its data block. Nine passed checks are not proof of safety. In particular, a false fact written into the knowledge base in ordinary words would be believed, so changes to those files must be reviewed.</p>
+<h2 id="privacy">What is stored about applicants</h2>
+<table>
+<thead><tr><th style="width:27%">Data</th><th>Where it is kept, and for how long</th></tr></thead>
+<tbody>
+<tr><td>A guest's question</td><td>In server memory until the server stops. Nothing is written to disk.</td></tr>
+<tr><td>An account (optional)</td><td>A username and a salted scrypt hash of the password, in a local SQLite file. No name, email or phone number is asked for.</td></tr>
+<tr><td>Saved chats (accounts only)</td><td>The questions, replies and staff decisions, as plain text in the same file, until the applicant chooses "Delete my history". They can contain personal details that the applicant typed, such as a score.</td></tr>
+<tr><td>Login session</td><td>A random token in a cookie that page scripts cannot read. The server keeps only its hash, for seven days by default.</td></tr>
+<tr><td>Questions sent to Gemini (optional)</td><td>If the server has a Gemini key and the applicant selects Gemini, the question and the retrieved text go to Google. The default local model keeps everything on the computer.</td></tr>
+</tbody></table>
+<p>The application does not log questions. Phone numbers, national ID numbers and email addresses are masked in error messages. All test questions are invented, and no real applicant data was used.</p>
+<p><b>Weak points.</b> The staff key is one shared secret, so the system cannot say which staff member decided. The saved chats are not encrypted. Anyone who has a question's random identifier can read its answer. A real deployment would need staff accounts, HTTPS, encrypted storage and a retention period.</p>
+</body>
+</html>
