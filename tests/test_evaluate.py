@@ -96,6 +96,12 @@ def test_each_run_gets_its_own_folder_and_records_the_model(tmp_path) -> None:
     assert "n/a" in (first / "summary.md").read_text()  # unmeasured manual metrics are not filled in
 
 
+def test_checksum_is_the_same_with_windows_line_endings(tmp_path) -> None:
+    (tmp_path / "lf").write_bytes(b"[\n1\n]\n")
+    (tmp_path / "crlf").write_bytes(b"[\r\n1\r\n]\r\n")
+    assert ev.sha256(tmp_path / "lf") == ev.sha256(tmp_path / "crlf")
+
+
 @pytest.mark.parametrize(
     ("fact", "answer", "found"),
     [
