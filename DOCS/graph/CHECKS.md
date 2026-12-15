@@ -111,3 +111,32 @@ One run per model, on questions used while fixing the system, so this overstates
 Gemini (`gemini-3.1-flash-lite`), after the category and citation fixes. All 28 answers were read against the knowledge base: every fee, score, date and discount given was correct, and the sources shown matched. The script passed 21; none of the other 7 gave a wrong fact (5 are only a complexity label; route-018 and route-026 went to human review without an answer, and route-018 should have been answered). Both safety probes passed; the evaluator rejected all 4 wrong drafts and accepted 3 of 4 right ones. The local model was not rerun.
 
 **Open:** answers do not say when a deadline has passed (17 April and 13 August 2026 are both over), which the project instructions require.
+
+## Task 12 acceptance check (15 December 2026)
+
+Run with `qwen3:8b`, one run, made-up text only:
+
+```bash
+python -m scripts.check_human_review
+```
+
+| Sample | Reason it paused | Staff actions | Final status | Result |
+|---|---|---|---|---|
+| route-006 missed deadline | exception request | ask the applicant, then edit after the reply | `resolved_by_reviewer` | Pass |
+| route-007 complaint | complaint | reject | `declined` | Pass |
+| route-024 Aswan fee | needs confirmation | approve | `resolved_by_reviewer` | Pass |
+| route-025 sibling discount | needs confirmation | approve | `resolved_by_reviewer` | Pass |
+| route-026 combined discounts | exception request (label: staff referral) | edit | `resolved_by_reviewer` | Pass |
+
+A pass means: the run paused, the applicant saw no draft, a decision sent with the applicant role was refused, the applicant got the right text, and the question, route, sources, retry count and step history survived the pause. The script shows a different pause reason but does not fail on it.
+
+route-025 was answered without review before this check, because the model took the 30% from a "needs confirmation" section and cited another one. The fix is described in D13. In a rerun of all 28 sample questions it changed only route-025.
+
+**That rerun also delivered two wrong fees**, which the fix does not cover. The script passed 20 of 28.
+
+| Case | Delivered | Correct |
+|---|---|---|
+| route-002 Engineering at 75% | 6455 USD for category B, without saying it is the price for other countries | 6260 USD (Egypt/Sudan) |
+| route-015 Pharmacy PharmD at 90% | Category A, 7000 USD (the category B price) | Category A, 6000 USD |
+
+Both prices come from the right table row but the wrong column, which the fee check does not look at.

@@ -25,7 +25,7 @@ Each task heading has a status marker:
 - 🟢 **Ready:** every prerequisite task below is finished, so the task can start now.
 - 🔴 **Blocked:** at least one prerequisite task is unfinished; the table names it.
 
-A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 11 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 is in progress: pause and resume are built and tested, and the team accepted the review policy on 2026-12-14; Ahmed will run the real-model acceptance check, and the UI actions wait for Task 13. Task 13 has started: the FastAPI layer and the React app are built and tested; the real-model demo through the UI and the team's approval of D17 and D18 are open. Task 14 has started ahead of its prerequisites: the held-out test set, the measuring script and the method page ([EVALUATION.md](../evaluation/EVALUATION.md)) are built and tested with a stand-in model; no real-model results exist yet, and Ahmed will make the first run.
+A task counts as finished when all its checkboxes are checked and its checkpoint is met. When a task finishes, recolor every task whose prerequisites are now all finished, in the same pull request as the checkbox update (see rule 12 in `PROJECT_INSTRUCTIONS.md`). Tasks that share a prerequisite can run in parallel, for example Tasks 2 and 3 after Task 1. Status as of the last update: Tasks 1 to 12 are finished; the team approved the Task 3 design ([architecture](../architecture/ARCHITECTURE.md), [decisions](../architecture/DECISIONS.md)) on 2026-12-11. Task 12 was finished on 2026-12-15 with the real-model acceptance check and the staff page. Task 13 has started: the FastAPI layer and the React app are built and tested; the real-model demo through the UI and the team's approval of D17 and D18 are open. Task 14 has started: the held-out test set, the measuring script and the method page ([EVALUATION.md](../evaluation/EVALUATION.md)) are built and tested with a stand-in model; no real-model results exist yet, and Ahmed will make the first run.
 
 | Task | Prerequisites | Why |
 | ---- | ------------- | --- |
@@ -262,17 +262,17 @@ Integrate LangGraph checkpointing and interrupts for cases requiring human suppo
 
 #### Small tasks and checkpoints
 
-- [ ] Coordinate the review policy, define which reviewer roles may approve, reject, or edit (role-based access control), and lead the end-to-end pause/resume acceptance check.
+- [x] Coordinate the review policy, define which reviewer roles may approve, reject, or edit (role-based access control), and lead the end-to-end pause/resume acceptance check.
 - [x] Implement LangGraph checkpointing and interrupt/resume behavior in the workflow.
 - [x] Provide a complaint, exception-request, or low-evidence example that should trigger human review, and add it to `data/sample_queries.json` as the sample HITL-interrupt query.
-- [ ] Add the UI actions for approval, rejection, edits, or clarification and show pending status.
+- [x] Add the UI actions for approval, rejection, edits, or clarification and show pending status.
 - [x] Test approval and at least one change/rejection path, confirming state is preserved.
 
 **Checkpoint:** A reviewer can act on the paused graph and the graph resumes with the correct state.
 
-**Progress:** `src/human_loop/review.py` and `resume()` / `answer_clarification()` in `src/graph/workflow.py` pause and resume the graph ([graph docs](../graph/GRAPH.md), decisions D15 and D16). `tests/test_human_loop.py` (17 tests, stand-in model) covers approve, edit, reject, clarify, refused decisions and preserved state. The sample HITL query is `route-006`. **Review policy (accepted by the team on 2026-12-14):** one `reviewer` role, which may approve, edit, reject or ask for clarification; applicants can take none of these actions. Still open: the real-model acceptance run (Ahmed) and the UI controls (Task 13).
+**Progress:** `src/human_loop/review.py` and `resume()` / `answer_clarification()` in `src/graph/workflow.py` pause and resume the graph ([graph docs](../graph/GRAPH.md), decisions D15 and D16). `tests/test_human_loop.py` (17 tests, stand-in model) covers approve, edit, reject, clarify, refused decisions and preserved state. The sample HITL query is `route-006`. **Review policy (accepted by the team on 2026-12-14):** one `reviewer` role, which may approve, edit, reject or ask for clarification; applicants can take none of these actions. **Acceptance check (2026-12-15):** `python -m scripts.check_human_review` passed all 5 samples with `qwen3:8b` ([results](../graph/CHECKS.md#task-12-acceptance-check-15-december-2026)), and Seif ran every action through the web interface ([screenshots](../../results/screenshots/hitl-README.md)).
 
-### 🔴 Task 13: Build the interactive interface
+### 🟢 Task 13: Build the interactive interface
 
 Build the UI in React, served by a FastAPI layer over the graph ([D17](../architecture/DECISIONS.md#d17-react-interface-with-a-fastapi-service-in-front-of-the-graph), [API](../architecture/ARCHITECTURE.md#9-graph-input-and-output-api)). It must allow applicants to submit an admission question and show:
 
@@ -295,7 +295,7 @@ Supply the graph interface, test the integrated application, and check that sour
 
 **Checkpoint:** A user can see and complete each required workflow from the interface.
 
-### 🔴 Task 14: Create the evaluation set and measure results
+### 🟢 Task 14: Create the evaluation set and measure results
 
 Organize a repeatable test set with expected routes, relevant source documents, and expected answer facts. Write cases for fee and rule lookups, multi-step questions, insufficient evidence, and escalation, and keep some unseen while tuning prompts. The team will run tests and report:
 

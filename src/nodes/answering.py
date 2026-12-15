@@ -8,7 +8,7 @@ from collections.abc import Callable
 from langchain_core.language_models import BaseChatModel
 
 from src.llm.client import ask, ask_json
-from src.nodes.fee_check import wrong_branch_amounts, wrong_row_amounts
+from src.nodes.fee_check import AMOUNT, wrong_branch_amounts, wrong_row_amounts
 from src.nodes.routing import step
 from src.nodes.score_category import other_certificate, worked_categories, wrong_category
 from src.prompts import templates
@@ -19,6 +19,7 @@ Retriever = Callable[..., list[RetrievedChunk]]
 
 NO_DOCUMENTS = "No documents found for the search query"
 
+_PERCENT = re.compile(r"(\d+(?:\.\d+)?)\s?%")
 _ASKS_ABOUT_ASWAN = re.compile(r"aswan|south valley", re.IGNORECASE)
 
 
@@ -52,6 +53,35 @@ def cited_numbers(answer: str, count: int) -> set[int]:
     return {n for n in numbers if 1 <= n <= count}
 
 
+def _has_figure(text: str, figure: str) -> bool:
+    """True if `text` holds the figure as a whole number: 30% is not in 130%."""
+    number = re.escape(figure.rstrip("%"))
+    unit = r"\s?%" if figure.endswith("%") else r"(?![\d%])"
+    return re.search(rf"(?<![\d.]){number}{unit}", text.replace(",", "")) is not None
+
+
+def uncited_marked(
+    question: str, answer: str, documents: list[RetrievedChunk], cited: list[RetrievedChunk]
+) -> list[RetrievedChunk]:
+    """"Needs confirmation" chunks that hold a figure of the answer no cited chunk holds.
+
+    The model sometimes takes a percentage or fee from a marked section and cites
+    another one, which would skip the human review of decision D13. Figures the
+    applicant gave in the question are ignored.
+    """
+    figures = {f"{found.group(1)}%" for found in _PERCENT.finditer(answer)}
+    figures |= {(found.group(1) or found.group(2)).replace(",", "") for found in AMOUNT.finditer(answer)}
+    unsupported = [
+        figure for figure in figures
+        if not _has_figure(question, figure) and not any(_has_figure(c["text"], figure) for c in cited)
+    ]
+    return [
+        chunk for chunk in documents
+        if chunk["metadata"]["needs_confirmation"] and chunk not in cited
+        and any(_has_figure(chunk["text"], figure) for figure in unsupported)
+    ]
+
+
 def retrieve_documents(state: GraphState, retriever: Retriever) -> dict:
     started = time.perf_counter()
     # The audience filter is applied inside the retriever, by user_role (decision D8).
@@ -79,6 +109,7 @@ def generate(state: GraphState, llm: BaseChatModel) -> dict:
     # Sources are the chunks the answer cites as [n]; if it cites none, all of them.
     cited = cited_numbers(answer, len(documents))
     used = [documents[n - 1] for n in sorted(cited)] or documents
+    used = used + uncited_marked(state["question"], answer, documents, used)
     sources: list[SourceRef] = []
     for chunk in used:
         info = chunk["metadata"]

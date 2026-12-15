@@ -21,4 +21,6 @@ Model: local `qwen3:8b` through Ollama. Interface: React app with the FastAPI ba
 
 ## Finding: route-025
 
-The answer (30% of credit hours) comes from "Discount percentages from the admission FAQ", which is marked needs-confirmation. The model cited "Two siblings applying together", which is not marked, so the needs-confirmation check did not fire. The check looks only at cited sources. Not fixed.
+The answer (30% of credit hours) comes from "Discount percentages from the admission FAQ", which is marked needs-confirmation. The model cited "Two siblings applying together", which is not marked, so the needs-confirmation check did not fire. The check looks only at cited sources. Not fixed in this run.
+
+**Later on 2026-12-15 (Ahmed):** fixed; the sample now goes to staff. See the [Task 12 acceptance check](../../DOCS/graph/CHECKS.md#task-12-acceptance-check-15-december-2026).
