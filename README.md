@@ -35,8 +35,6 @@ The translation was produced with an AI assistant and **checked against the sour
 
 How the files are loaded, and the accepted format, is described in [Knowledge-base ingestion](DOCS/ingestion/INGESTION.md). How they are indexed and searched is in [Retrieval](DOCS/retrieval/RETRIEVAL.md).
 
-The Bitext CSV in `data/raw/` belongs to an earlier project idea and is not used.
-
 ## Workflow
 
 Each question runs through a LangGraph state graph. Conditional edges choose the path, a counter stops the retry loop after two retries, and two interrupts pause the run for a person.

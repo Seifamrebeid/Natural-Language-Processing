@@ -142,9 +142,9 @@ The English files were translated and organized with an AI assistant. The Arabic
 
 **Publishing:** the repository is public. Seif confirmed there is permission to publish the admission FAQ PDF and the content translated from it.
 
-### Bitext Dataset (no longer used)
+### Removed: Bitext Dataset
 
-The Bitext customer-support CSV in `data/raw/` belongs to the earlier TechStore idea and is not part of the admissions assistant. The team decides whether to remove it.
+The Bitext customer-support CSV from the earlier TechStore idea was removed from the repository. It is still in the git history.
 
 ## Required System Behavior
 
