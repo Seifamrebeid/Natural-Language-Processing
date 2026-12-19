@@ -203,6 +203,7 @@ The test set is `data/sample_queries.json` (used while tuning) plus `data/evalua
 - [Integration tests, fixes and remaining limitations](DOCS/testing/INTEGRATION.md)
 - [Final review: submission, contributions, demonstration and setup check](DOCS/testing/FINAL_REVIEW.md)
 - [Evaluation: test set, metrics and results](DOCS/evaluation/EVALUATION.md)
+- [PEFT bonus: LoRA fine-tuned question classifier](DOCS/evaluation/PEFT.md)
 - [Technical report (PDF)](DOCS/reports/final_report.pdf) and [how to rebuild it](DOCS/reports/README.md)
 - [Interface demo, step by step](DOCS/evaluation/UI_DEMO.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)
