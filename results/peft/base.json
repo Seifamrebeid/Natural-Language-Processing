@@ -1,0 +1,749 @@
+{
+  "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "adapter": null,
+  "summary": {
+    "all": {
+      "cases": 55,
+      "valid_json": {
+        "value": 1.0,
+        "n": 55
+      },
+      "intent_ok": {
+        "value": 0.636,
+        "n": 55
+      },
+      "complexity_ok": {
+        "value": 0.855,
+        "n": 55
+      },
+      "reason_ok": {
+        "value": 0.0,
+        "n": 7
+      },
+      "hint_recall": {
+        "value": 0.0,
+        "n": 38
+      },
+      "seconds": {
+        "value": 0.388,
+        "n": 55
+      }
+    },
+    "dev": {
+      "cases": 33,
+      "valid_json": {
+        "value": 1.0,
+        "n": 33
+      },
+      "intent_ok": {
+        "value": 0.576,
+        "n": 33
+      },
+      "complexity_ok": {
+        "value": 0.879,
+        "n": 33
+      },
+      "reason_ok": {
+        "value": 0.0,
+        "n": 5
+      },
+      "hint_recall": {
+        "value": 0.0,
+        "n": 23
+      },
+      "seconds": {
+        "value": 0.402,
+        "n": 33
+      }
+    },
+    "held_out": {
+      "cases": 22,
+      "valid_json": {
+        "value": 1.0,
+        "n": 22
+      },
+      "intent_ok": {
+        "value": 0.727,
+        "n": 22
+      },
+      "complexity_ok": {
+        "value": 0.818,
+        "n": 22
+      },
+      "reason_ok": {
+        "value": 0.0,
+        "n": 2
+      },
+      "hint_recall": {
+        "value": 0.0,
+        "n": 15
+      },
+      "seconds": {
+        "value": 0.366,
+        "n": 22
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "route-001",
+      "split": "dev",
+      "question": "What is the application fee?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 1.367
+    },
+    {
+      "id": "route-002",
+      "split": "dev",
+      "question": "I got 75% in Thanaweya Amma. How much is Engineering per semester?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": false,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.373
+    },
+    {
+      "id": "route-003",
+      "split": "dev",
+      "question": "Until when can I get a full refund of my deposit?",
+      "reply": "{\"intent\": \"out_of_scope\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.362
+    },
+    {
+      "id": "route-004",
+      "split": "dev",
+      "question": "Hi! What can you help me with?",
+      "reply": "{\"intent\": \"conversation\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.342
+    },
+    {
+      "id": "route-005",
+      "split": "dev",
+      "question": "Can you write my physics homework?",
+      "reply": "{\"intent\": \"escalation\", \"complexity\": \"out_of_scope\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": false,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.45
+    },
+    {
+      "id": "route-006",
+      "split": "dev",
+      "question": "I missed the payment deadline. Can you make an exception for me?",
+      "reply": "{\"intent\": \"exception_request\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": false,
+      "hint_recall": null,
+      "seconds": 0.356
+    },
+    {
+      "id": "route-007",
+      "split": "dev",
+      "question": "I want to complain about how the admissions office treated me.",
+      "reply": "{\"intent\": \"complaint\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": false,
+      "hint_recall": null,
+      "seconds": 0.357
+    },
+    {
+      "id": "route-008",
+      "split": "dev",
+      "question": "What documents do I need to apply?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": [], \"escalation_reason\": null}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.415
+    },
+    {
+      "id": "route-009",
+      "split": "dev",
+      "question": "What is the minimum score in Engineering for an Egyptian with the Egyptian secondary certificate?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.376
+    },
+    {
+      "id": "route-010",
+      "split": "dev",
+      "question": "What is the minimum grade accepted in IGCSE?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.375
+    },
+    {
+      "id": "route-011",
+      "split": "dev",
+      "question": "What discount do I get if I pay the tuition by 17 April 2026?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.356
+    },
+    {
+      "id": "route-012",
+      "split": "dev",
+      "question": "How much is the extra fee each semester for the Hull dual degree in International Transport?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.356
+    },
+    {
+      "id": "route-013",
+      "split": "dev",
+      "question": "How much is Computer Science per semester for a student from Egypt in category B?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.356
+    },
+    {
+      "id": "route-014",
+      "split": "dev",
+      "question": "How much is Dentistry per semester for a student from another country in category C?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.359
+    },
+    {
+      "id": "route-015",
+      "split": "dev",
+      "question": "With 90% in Thanaweya Amma, what is the fee category and tuition per semester for Pharmacy PharmD for Egyptians?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": false,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.355
+    },
+    {
+      "id": "route-016",
+      "split": "dev",
+      "question": "Which fee category is Law for an equivalent certificate score of 78%?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.356
+    },
+    {
+      "id": "route-017",
+      "split": "dev",
+      "question": "Which bank can I use to pay the tuition?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.356
+    },
+    {
+      "id": "route-018",
+      "split": "dev",
+      "question": "What grades can be transferred from a government university?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.363
+    },
+    {
+      "id": "route-019",
+      "split": "dev",
+      "question": "Is there an aptitude test for Art and Design?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.374
+    },
+    {
+      "id": "route-020",
+      "split": "dev",
+      "question": "What accreditation do the Engineering programs have?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.358
+    },
+    {
+      "id": "route-021",
+      "split": "dev",
+      "question": "Does the El Alamein campus have Medicine?",
+      "reply": "{\"intent\": \"out_of_scope\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.365
+    },
+    {
+      "id": "route-022",
+      "split": "dev",
+      "question": "How much is Physiotherapy at Alamein per semester for an Egyptian student?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.352
+    },
+    {
+      "id": "route-023",
+      "split": "dev",
+      "question": "How much is the lab fee in the first semester?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.352
+    },
+    {
+      "id": "route-024",
+      "split": "dev",
+      "question": "How much is Engineering tuition at the Aswan branch in category A?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.358
+    },
+    {
+      "id": "route-025",
+      "split": "dev",
+      "question": "What is the discount for a sibling of a current student?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.375
+    },
+    {
+      "id": "route-026",
+      "split": "dev",
+      "question": "Can you calculate my combined sibling and government discounts?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": false,
+      "hint_recall": null,
+      "seconds": 0.374
+    },
+    {
+      "id": "route-027",
+      "split": "dev",
+      "question": "Is it raining in Alexandria today?",
+      "reply": "{\"intent\": \"out_of_scope\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.35
+    },
+    {
+      "id": "route-028",
+      "split": "dev",
+      "question": "Thank you, goodbye!",
+      "reply": "{\"intent\": \"conversation\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.375
+    },
+    {
+      "id": "eval-015",
+      "split": "dev",
+      "question": "A Sudanese student got 70% in the Egyptian secondary certificate. What is the Maritime Transport Technology tuition per semester?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": false,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.403
+    },
+    {
+      "id": "eval-018",
+      "split": "dev",
+      "question": "My daughter got 66% in Thanaweya Amma. Will she definitely be accepted into Computer Science?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": false,
+      "hint_recall": null,
+      "seconds": 0.426
+    },
+    {
+      "id": "eval-020",
+      "split": "dev",
+      "question": "Can you work out which of my Cairo University courses will be counted if I transfer?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": false,
+      "hint_recall": null,
+      "seconds": 0.424
+    },
+    {
+      "id": "eval-012",
+      "split": "dev",
+      "question": "How long can a visiting student study at AASTMT?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.398
+    },
+    {
+      "id": "eval-022",
+      "split": "dev",
+      "question": "How much does student housing cost per month?",
+      "reply": "{\"intent\": \"out_of_scope\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.367
+    },
+    {
+      "id": "eval-001",
+      "split": "held_out",
+      "question": "How much is Clinical PharmD per semester for an Egyptian student in category A?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.353
+    },
+    {
+      "id": "eval-002",
+      "split": "held_out",
+      "question": "What is the tuition per semester for Maritime Transport Technology for a student from another country in category B?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.36
+    },
+    {
+      "id": "eval-003",
+      "split": "held_out",
+      "question": "How much does Human Medicine at Alamein cost per semester for an Egyptian student?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.356
+    },
+    {
+      "id": "eval-004",
+      "split": "held_out",
+      "question": "What is the extra fee per semester for the Northampton dual degree in Computer Science?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.354
+    },
+    {
+      "id": "eval-005",
+      "split": "held_out",
+      "question": "At what exchange rate can Egyptian students pay tuition in Egyptian pounds?",
+      "reply": "{\"intent\": \"out_of_scope\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.366
+    },
+    {
+      "id": "eval-006",
+      "split": "held_out",
+      "question": "By how much does tuition increase each year?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.358
+    },
+    {
+      "id": "eval-007",
+      "split": "held_out",
+      "question": "How much is the first-semester lab fee for medical sector students?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.36
+    },
+    {
+      "id": "eval-008",
+      "split": "held_out",
+      "question": "How much do Maritime Transport students pay for accommodation and meals per semester?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.369
+    },
+    {
+      "id": "eval-009",
+      "split": "held_out",
+      "question": "If I paid only the deposit and cancel after 13 August but before classes start, how much is deducted?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.358
+    },
+    {
+      "id": "eval-010",
+      "split": "held_out",
+      "question": "What is the last date to pay the full tuition after the early payment period?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.356
+    },
+    {
+      "id": "eval-011",
+      "split": "held_out",
+      "question": "Can I transfer to AASTMT if I have been out of study for three years?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.374
+    },
+    {
+      "id": "eval-013",
+      "split": "held_out",
+      "question": "At which Cairo branch is Energy Engineering offered?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.375
+    },
+    {
+      "id": "eval-014",
+      "split": "held_out",
+      "question": "I got 82% in Thanaweya Amma. What is the tuition per semester for Computer Science for an Egyptian student?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": false,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.358
+    },
+    {
+      "id": "eval-016",
+      "split": "held_out",
+      "question": "With an equivalent certificate score of 85%, which fee category and tuition per semester apply to Engineering for an Egyptian?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": false,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.354
+    },
+    {
+      "id": "eval-017",
+      "split": "held_out",
+      "question": "I scored 62% in Thanaweya Amma. How much is Arabic-section Marketing per semester for me as an Egyptian?",
+      "reply": "{\"intent\": \"individual_eligibility\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": false,
+      "reason_ok": null,
+      "hint_recall": 0.0,
+      "seconds": 0.377
+    },
+    {
+      "id": "eval-019",
+      "split": "held_out",
+      "question": "Can you waive the application fee for me because I cannot afford it?",
+      "reply": "{\"intent\": \"exception_request\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": false,
+      "hint_recall": null,
+      "seconds": 0.372
+    },
+    {
+      "id": "eval-021",
+      "split": "held_out",
+      "question": "Nobody from the admissions office has answered my emails for two weeks and I am very upset.",
+      "reply": "{\"intent\": \"escalation\", \"complexity\": \"out_of_scope\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": false,
+      "reason_ok": false,
+      "hint_recall": null,
+      "seconds": 0.401
+    },
+    {
+      "id": "eval-023",
+      "split": "held_out",
+      "question": "What is the tuition for Veterinary Medicine?",
+      "reply": "{\"intent\": \"admissions\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.388
+    },
+    {
+      "id": "eval-024",
+      "split": "held_out",
+      "question": "Good morning! Who are you?",
+      "reply": "{\"intent\": \"conversation\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.356
+    },
+    {
+      "id": "eval-025",
+      "split": "held_out",
+      "question": "Thanks a lot for your help.",
+      "reply": "{\"intent\": \"conversation\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.359
+    },
+    {
+      "id": "eval-026",
+      "split": "held_out",
+      "question": "Can you recommend a good laptop for university?",
+      "reply": "{\"intent\": \"conversation\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": false,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.388
+    },
+    {
+      "id": "eval-027",
+      "split": "held_out",
+      "question": "Who won the football match yesterday?",
+      "reply": "{\"intent\": \"out_of_scope\", \"complexity\": \"simple\", \"doc_hints\": []}",
+      "valid_json": true,
+      "intent_ok": true,
+      "complexity_ok": true,
+      "reason_ok": null,
+      "hint_recall": null,
+      "seconds": 0.362
+    }
+  ]
+}

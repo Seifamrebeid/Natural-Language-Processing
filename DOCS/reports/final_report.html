@@ -78,6 +78,7 @@ caption { margin: 0 0 1.5mm; caption-side: top; break-after: avoid; }
 <li class="l1"><a href="#limits">8. Limitations and future work</a><span>20</span></li>
 <li class="l1"><a href="#setup">Appendix A. Running the system</a><span>21</span></li>
 <li class="l1"><a href="#requirements">Appendix B. Where each course requirement is met</a><span>21</span></li>
+<li class="l1"><a href="#peft">Appendix C. Bonus: LoRA fine-tuning of the classifier</a><span>22</span></li>
 </ol>
 
 <h1 class="page" id="team">1. Team and contributions</h1>
@@ -87,7 +88,7 @@ caption { margin: 0 0 1.5mm; caption-side: top; break-after: avoid; }
 <thead><tr><th style="width:24%">Member</th><th>Technical contributions</th><th style="width:15%">Tasks</th></tr></thead>
 <tbody>
 <tr><td><b>Seif Ebeid</b><br><a href="https://github.com/Seifamrebeid">Seifamrebeid</a></td><td>Repository, project plan and merging. Knowledge base: translated and organised documents, conflict notes. Dependencies and central configuration. Chunking, vector store and role-filtered search. Checks on fee rows and fee categories. Optional Gemini model. Answer formatting, dark theme and right-to-left support. First staff-review run in the interface.</td><td>1, 2, 4, 6, 7; fixes in 8 to 10, 12 to 14</td></tr>
-<tr><td><b>Mohamed Sherif</b><br><a href="https://github.com/sherifprojects">sherifprojects</a></td><td>System architecture, shared state and data formats, and the decision log. Human review: checkpoints, pause, resume and clarification. Held-out test set, metric definitions and the measuring script.</td><td>3, 12, 14</td></tr>
+<tr><td><b>Mohamed Sherif</b><br><a href="https://github.com/sherifprojects">sherifprojects</a></td><td>System architecture, shared state and data formats, and the decision log. Human review: checkpoints, pause, resume and clarification. Held-out test set, metric definitions and the measuring script. LoRA fine-tuning experiment (<a href="#peft">Appendix C</a>).</td><td>3, 12, 14</td></tr>
 <tr><td><b>Abdullah Nagy</b><br><a href="https://github.com/Nagy2811">Nagy2811</a></td><td>The first working LangGraph workflow: routing, answer generation, evaluator, query refinement and retry limit. Language-model client, prompts, input validation and the first sample questions.</td><td>8, 9, 10, 11</td></tr>
 <tr><td><b>Ahmed Elmandouh</b><br><a href="https://github.com/ahmedelmandouh53-creator">ahmedelmandouh53-creator</a></td><td>Folder structure, clean-install check and security checklist. Document loader. FastAPI service, React chat, staff page and accounts. Tuition lookup and passed-date warnings. Final evaluation run and fixes for its failures. Integration and security tests. Assembly of this report.</td><td>1, 4, 5, 13, 15, 16; end of 12 and 14</td></tr>
 </tbody></table>
@@ -420,7 +421,7 @@ python -m src.retrieval.store --build     # builds the search index
 
 uvicorn src.api.app:app --port 8000       # first terminal: the API
 cd app &amp;&amp; npm install &amp;&amp; npm run dev      # second terminal: the interface</pre>
-<p>The chat opens at <code>http://localhost:5173</code> and the staff page at <code>http://localhost:5173/staff</code>. The README explains every setting. <code>python -m pytest</code> runs the 332 automated tests and needs no API key. <code>python -m scripts.evaluate --split all</code> repeats the evaluation.</p>
+<p>The chat opens at <code>http://localhost:5173</code> and the staff page at <code>http://localhost:5173/staff</code>. The README explains every setting. <code>python -m pytest</code> runs the 338 automated tests and needs no API key. <code>python -m scripts.evaluate --split all</code> repeats the evaluation.</p>
 <h1 id="requirements">Appendix B. Where each course requirement is met</h1>
 <table>
 <thead><tr><th style="width:38%">Requirement</th><th>In the code</th><th style="width:22%">In this report</th></tr></thead>
@@ -437,5 +438,38 @@ cd app &amp;&amp; npm install &amp;&amp; npm run dev      # second terminal: the
 <tr><td>Relevance, faithfulness, groundedness, latency</td><td><code>scripts/evaluate.py</code>, <code>results/evaluation/</code></td><td><a href="#results">Section 6</a></td></tr>
 <tr><td>Limitations and future work</td><td></td><td><a href="#limits">Section 8</a></td></tr>
 </tbody></table>
+
+<h1 class="page" id="peft">Appendix C. Bonus: LoRA fine-tuning of the classifier</h1>
+<p>We tested parameter-efficient fine-tuning (PEFT) on one step of the graph, <code>classify</code>, which decides a question's intent, complexity, escalation reason and the documents to look in. This is an experiment: the running application still uses <code>qwen3:8b</code> with a prompt. Fees and rules are not trained into any model; answering stays with retrieval.</p>
+<h2>Why the classifier</h2>
+<p>Its output is a few fixed labels, so it can be scored exactly. Fees change every year and a model can recall them wrongly, so they are a poor thing to train.</p>
+<h2>Method</h2>
+<table>
+<tbody>
+<tr><td style="width:28%">Base model</td><td><code>Qwen2.5-1.5B-Instruct</code>, 4-bit, trained with Apple MLX</td></tr>
+<tr><td>Technique</td><td>LoRA, rank 8, on the last 8 layers. The base weights are frozen; 2.6 million of 1,544 million parameters are trained (0.17%).</td></tr>
+<tr><td>Training</td><td>600 steps, batch 4, Adam, learning rate 0.0001, about 17 minutes on an Apple M5 with 24 GB</td></tr>
+<tr><td>Data</td><td>683 synthetic questions made from templates: 615 for training, 68 for validation</td></tr>
+<tr><td>Test</td><td>The 55 labeled questions (33 development, 22 held-out), none used in training. Same model, prompt and decoding before and after.</td></tr>
+<tr><td>Saved adapter</td><td><code>finetune/adapter/</code>, 10 MB</td></tr>
+</tbody></table>
+<h2>Results</h2>
+<table>
+<thead><tr><th>Check, on 55 questions</th><th class="n">Before LoRA</th><th class="n">After LoRA</th></tr></thead>
+<tbody>
+<tr><td>Intent correct</td><td class="n">63.6%</td><td class="n">98.2%</td></tr>
+<tr><td>Escalation reason correct (7 questions)</td><td class="n">0%</td><td class="n">100%</td></tr>
+<tr><td>Expected documents named (38 questions)</td><td class="n">0%</td><td class="n">78.9%</td></tr>
+<tr><td>Complexity correct</td><td class="n">85.5%</td><td class="n">81.8%</td></tr>
+<tr><td>Mean seconds per question</td><td class="n">0.39</td><td class="n">0.52</td></tr>
+</tbody></table>
+<h2>What this shows and does not show</h2>
+<ul>
+<li><b>LoRA taught the small model our labels.</b> Before training it often wrote an escalation reason where the intent belongs, and named no document.</li>
+<li><b>Complexity got worse.</b> Always answering "simple" would score 89%, more than either version. The tuned model marks many single-fee questions as multi-step; a likely cause is our training templates. We did not retrain after seeing this on test questions.</li>
+<li><b>It does not beat the application's model.</b> The last recorded run of <code>qwen3:8b</code> got all 55 intents right. That run was on another machine, so speeds are not compared.</li>
+<li><b>The evidence is limited.</b> The training questions are templated, the test set is small, and it was not hidden from whoever wrote the templates. Near-zero validation loss mainly means the validation questions resemble the training ones.</li>
+</ul>
+<p>Code and per-question results: <code>finetune/</code>, <code>results/peft/</code> and <code>DOCS/evaluation/PEFT.md</code>.</p>
 </body>
 </html>

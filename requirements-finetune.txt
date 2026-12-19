@@ -1,0 +1,2 @@
+# PEFT bonus only (Apple Silicon). The app itself does not need these.
+mlx-lm==0.32.2
