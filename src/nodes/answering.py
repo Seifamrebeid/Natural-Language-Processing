@@ -8,6 +8,7 @@ from datetime import date
 
 from langchain_core.language_models import BaseChatModel
 
+from src.language import ARABIC, has_foreign_script, western_digits
 from src.llm.client import LLMError, ask, ask_json
 from src.nodes.deadlines import passed_dates
 from src.nodes.fee_check import AMOUNT, wrong_branch_amounts, wrong_row_amounts
@@ -110,14 +111,24 @@ def source_warnings(sources: list[SourceRef]) -> list[str]:
     return warnings
 
 
+def english(state: GraphState) -> str:
+    """The question the code checks read: the applicant's own words, or for an Arabic
+    question its English translation, because the documents and checks are English."""
+    return state.get("english_question") or state["question"]
+
+
+def _question_block(state: GraphState) -> str:
+    return templates.question_block(state["question"], english(state))
+
+
 def retrieve_documents(state: GraphState, retriever: Retriever) -> dict:
     started = time.perf_counter()
     # The audience filter is applied inside the retriever, by user_role (decision D8).
     found = retriever(state["search_query"], state["user_role"], state["doc_hints"])
-    documents = [chunk for chunk in found if _applies(state["question"], chunk)]
+    documents = [chunk for chunk in found if _applies(english(state), chunk)]
     if state.get("retry_count"):
         texts = {chunk["text"] for chunk in documents}
-        documents += [c for c in _lookup_tables(state["question"], state["documents"]) if c["text"] not in texts]
+        documents += [c for c in _lookup_tables(english(state), state["documents"]) if c["text"] not in texts]
     update: dict = {
         "documents": documents,
         "history": step(Node.RETRIEVE, f"{len(documents)} chunks for '{state['search_query']}'", started),
@@ -133,15 +144,19 @@ def retrieve_documents(state: GraphState, retriever: Retriever) -> dict:
 def generate(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
     documents = state["documents"]
-    user = f"{templates.data_block('question', state['question'])}\n\n{templates.documents_block(documents)}"
-    user += _worked_note(state["question"], documents)
-    answer = ask(llm, templates.GENERATE, user)
+    question = english(state)
+    user = f"{_question_block(state)}\n\n{templates.documents_block(documents)}"
+    user += _worked_note(question, documents)
+    answer = ask(llm, templates.for_language(templates.GENERATE, state.get("language", "en")), user)
+    if state.get("language", "en") == ARABIC:
+        # The checks below and in evaluate read amounts and scores written with 0-9.
+        answer = western_digits(answer)
 
     # Sources are the chunks the answer cites as [n]. If it cites none: the tables the
     # category and fee were looked up in, or else all chunks.
     cited = cited_numbers(answer, len(documents))
-    used = [documents[n - 1] for n in sorted(cited)] or _lookup_tables(state["question"], documents) or documents
-    used = used + uncited_marked(state["question"], answer, documents, used)
+    used = [documents[n - 1] for n in sorted(cited)] or _lookup_tables(question, documents) or documents
+    used = used + uncited_marked(question, answer, documents, used)
     sources: list[SourceRef] = []
     for chunk in used:
         info = chunk["metadata"]
@@ -180,12 +195,12 @@ def _yes(value) -> bool:
 def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
     started = time.perf_counter()
     user = (
-        f"{templates.data_block('question', state['question'])}\n\n"
+        f"{_question_block(state)}\n\n"
         f"{templates.documents_block(state['documents'])}\n\n"
         f"{templates.data_block('answer', state['draft_answer'])}"
-        + _worked_note(state["question"], state["documents"])
+        + _worked_note(english(state), state["documents"])
     )
-    reply = ask_json(llm, templates.EVALUATE, user)
+    reply = ask_json(llm, templates.for_language(templates.EVALUATE, state.get("language", "en")), user)
     score = _score(reply.get("score"))
     grounded = _yes(reply.get("grounded"))
     evaluation = Evaluation(
@@ -195,9 +210,11 @@ def evaluate(state: GraphState, llm: BaseChatModel, threshold: float) -> dict:
         passed=score >= threshold and grounded,  # decision D5
         reason=str(reply.get("reason", "")),
     )
-    asked = (state["question"], state["draft_answer"], state["documents"])
+    asked = (english(state), state["draft_answer"], state["documents"])
     problem = ""
-    if category_problem := wrong_category(*asked):
+    if has_foreign_script(state["draft_answer"]):
+        problem = "the answer contains text in another language"
+    elif category_problem := wrong_category(*asked):
         problem = category_problem
     elif wrong := wrong_branch_amounts(*asked):
         problem = f"{', '.join(wrong)} is not an Aswan branch fee"
@@ -216,11 +233,11 @@ def refine_query(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
     reason = state["evaluation"]["reason"] if state["evaluation"] else ""
     user = (
-        f"{templates.data_block('question', state['question'])}\n"
+        f"{templates.data_block('question', english(state))}\n"
         f"Last search query: {state['search_query']}\n"
         f"Why it failed: {reason}"
     )
-    new_query = ask(llm, templates.REFINE, user).splitlines()[0].strip() or state["question"]
+    new_query = ask(llm, templates.REFINE, user).splitlines()[0].strip() or english(state)
     return {
         "search_query": new_query,
         "retry_count": state["retry_count"] + 1,

@@ -115,6 +115,75 @@ tuition fees, fee categories, discounts, payment and refunds, admission
 requirements, certificates, transfers and international programs. Do not state any
 fee, score or rule here."""
 
+# --- Arabic questions ---------------------------------------------------------
+# The English prompts above are used unchanged for English questions. An Arabic
+# question uses these variants: the classifier also translates it, because the
+# documents, the search index and the code checks are English, and the answer is
+# written in Arabic. Amounts, scores and category letters stay in the form the code
+# checks read (src/nodes/fee_check.py, score_category.py, tuition.py).
+
+CLASSIFY_ARABIC = CLASSIFY.replace(
+    "Reply with JSON only:",
+    """The question is in Arabic. Also translate it into English in "english_question", for
+searching the English documents:
+- Translate faithfully; add nothing and leave nothing out. Write every number with 0-9,
+  also numbers written in words: خمسة وسبعين في المئة -> 75%.
+- Use the words the documents use: "Thanaweya Amma" for الثانوية العامة, "Azhar" for
+  الأزهرية, "American diploma", "IGCSE", "fee category", "tuition per semester",
+  "application fee", "refund", "transfer", "Alamein", "Aswan".
+- Use the English college names, for example الهندسة -> "Engineering", الحاسبات ->
+  "Computing and Information Technology", الصيدلة -> "Pharmacy", طب الأسنان ->
+  "Dentistry", الطب البشري -> "Human Medicine", الإدارة -> "Management", اللوجستيات ->
+  "Logistics", النقل البحري -> "Maritime Transport", القانون or الحقوق -> "Law".
+- Keep the applicant's nationality as written, for example مصري -> "Egyptian".
+
+Reply with JSON only:""",
+).replace('"escalation_reason": null}', '"escalation_reason": null, "english_question": "..."}')
+
+_ARABIC_ANSWER = """- Answer in Arabic (Modern Standard Arabic), briefly. Write these exactly as shown,
+  because they are checked:
+  - Citations: end every sentence that states a fact with its document number in square
+    brackets, as in English, for example: رسوم التقديم 300 USD [1].
+  - Numbers with the digits 0-9, amounts with USD or EGP (6260 USD), percentages like 75%.
+  - A fee category as "الفئة A", "الفئة B" or "الفئة C".
+  - The two price groups as "لطلاب مصر والسودان" (Egypt/Sudan) and "لطلاب الدول الأخرى"
+    (other countries).
+  - The branches as "العلمين" (Alamein), "أسوان" (Aswan), "الإسكندرية" (Alexandria) and
+    "القاهرة" (Cairo).
+  Use only Arabic, these Latin codes and names, and digits: never Chinese or any other language."""
+GENERATE_ARABIC = GENERATE.replace(
+    'End with: "Please confirm with AASTMT (19838, www.aast.edu)."',
+    'End with: "يرجى التأكد من الأكاديمية (19838، www.aast.edu)."',
+).replace("- Answer in English, briefly.", _ARABIC_ANSWER)
+
+EVALUATE_ARABIC = EVALUATE.replace(
+    "Decide:",
+    "The question and the answer are in Arabic and the documents are in English; an English\n"
+    "translation of the question follows it. Compare meanings, numbers and amounts.\n\nDecide:",
+)
+
+CONVERSE_ARABIC = CONVERSE + "\nReply in Arabic (Modern Standard Arabic)."
+
+ARABIC_PROMPTS = {
+    CLASSIFY: CLASSIFY_ARABIC,
+    GENERATE: GENERATE_ARABIC,
+    EVALUATE: EVALUATE_ARABIC,
+    CONVERSE: CONVERSE_ARABIC,
+}
+
+
+def for_language(prompt: str, language: str) -> str:
+    """The prompt to send for a question in `language` ("en" or "ar")."""
+    return ARABIC_PROMPTS.get(prompt, prompt) if language == "ar" else prompt
+
+
+def question_block(question: str, english_question: str) -> str:
+    """The <question> block; an Arabic question carries its English translation with it."""
+    if english_question and english_question != question:
+        return data_block("question", f"{question}\n\nEnglish translation: {english_question}")
+    return data_block("question", question)
+
+
 # Fixed replies, no model call.
 OUT_OF_SCOPE_REPLY = (
     "Sorry, I can only help with AASTMT admissions: programs, fees, discounts, "
@@ -133,6 +202,32 @@ HUMAN_REVIEW_REPLY = (
     "Your question needs a staff member. It has been passed to the admissions team. "
     "You can also contact AASTMT directly (19838, www.aast.edu)."
 )
+
+
+# The same fixed replies for Arabic questions.
+OUT_OF_SCOPE_REPLY_ARABIC = (
+    "عذرًا، يمكنني المساعدة فقط في القبول بالأكاديمية العربية للعلوم والتكنولوجيا والنقل البحري: "
+    "البرامج والمصروفات والخصومات والدفع والشروط والشهادات والتحويل. لأي أمر آخر، يرجى التواصل "
+    "مع الأكاديمية (19838، www.aast.edu)."
+)
+
+# The reason from check_question() is English, so the Arabic reply does not quote it.
+INVALID_INPUT_REPLY_ARABIC = "عذرًا، لا يمكنني معالجة هذا السؤال. يرجى كتابة سؤال قصير عن القبول."
+
+REVIEW_DECLINED_REPLY_ARABIC = (
+    "لم يتمكن فريق القبول من الإجابة عن هذا السؤال هنا. يرجى التواصل مع الأكاديمية مباشرة "
+    "(19838، www.aast.edu)."
+)
+
+FIXED_REPLIES_ARABIC = {
+    OUT_OF_SCOPE_REPLY: OUT_OF_SCOPE_REPLY_ARABIC,
+    REVIEW_DECLINED_REPLY: REVIEW_DECLINED_REPLY_ARABIC,
+}
+
+
+def fixed_reply(reply: str, language: str) -> str:
+    """A fixed reply in the applicant's language."""
+    return FIXED_REPLIES_ARABIC.get(reply, reply) if language == "ar" else reply
 
 
 def documents_block(documents: list[dict]) -> str:

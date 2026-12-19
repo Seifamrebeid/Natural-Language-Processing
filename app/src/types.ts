@@ -53,6 +53,7 @@ export interface ReviewState {
 export interface GraphResult {
   thread_id: string;
   question: string;
+  language?: "en" | "ar"; // the language of the question and its answer (older saved chats have none)
   status: WorkflowStatus;
   intent: string | null;
   complexity: string | null;
@@ -81,6 +82,12 @@ export interface HistoryItem {
   expired?: boolean; // a run that was waiting for staff was lost when the server restarted
   created_at: string;
 }
+
+// One line of POST /api/questions/stream.
+export type StreamEvent =
+  | { type: "step"; step: Step }
+  | { type: "result"; result: GraphResult }
+  | { type: "error"; message: string };
 
 export interface ProvidersInfo {
   default: string;

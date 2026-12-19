@@ -13,11 +13,12 @@ const IN_PROGRESS = new Set(["running", "awaiting_review", "awaiting_applicant"]
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const totalMs = (result: GraphResult) => result.history.reduce((sum, step) => sum + step.duration_ms, 0);
 
-export function StatusBadge({ status }: { status: GraphResult["status"] }) {
+// `text` replaces the English label, for the Arabic chat.
+export function StatusBadge({ status, text }: { status: GraphResult["status"]; text?: string }) {
   return (
     <span className={`badge badge-${status}`}>
       {IN_PROGRESS.has(status) && <span className="pulse" aria-hidden="true" />}
-      {STATUS_LABELS[status] ?? status}
+      {text ?? STATUS_LABELS[status] ?? status}
     </span>
   );
 }

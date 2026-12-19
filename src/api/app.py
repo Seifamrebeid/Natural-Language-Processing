@@ -6,6 +6,11 @@ Endpoints (DOCS/architecture/ARCHITECTURE.md, section 9):
 
     GET    /api/providers                           which models can answer
     POST   /api/questions                           applicant asks          -> run()
+    POST   /api/questions/stream                    the same, with live steps -> run_stream()
+    POST   /api/warmup                              load the local models before the first question
+    GET    /api/voice                               what speech this server offers
+    POST   /api/voice/transcribe?hint=ar&partial=0  16 kHz WAV -> {"text", "language"} (Whisper)
+    POST   /api/voice/speak                         {"text", "language"} -> WAV (Piper)
     GET    /api/questions/{thread_id}               applicant reads result  -> get_result(applicant)
     POST   /api/questions/{thread_id}/clarification applicant replies       -> answer_clarification()
     GET    /api/reviews                             reviewer lists waiting  -> get_result(reviewer)
@@ -37,6 +42,8 @@ Security rules (DOCS/security/CHECKLIST.md):
 - Question, reply and password text is never logged here.
 """
 
+import json
+import logging
 import os
 import secrets
 import threading
@@ -44,15 +51,21 @@ import uuid
 from dataclasses import replace
 from typing import Literal
 
-from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Response, status
+from fastapi import Cookie, Depends, FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from src.api.accounts import AccountError, AccountStore
 from src.config import Settings, load_settings
 from src.graph import workflow
 from src.human_loop.review import ReviewError
+from src.llm.client import warm_up
+from src.speech import LANGUAGES, Speech, SpeechError
 from src.schemas import GraphResult, ReviewAction, ReviewDecision, UserRole, WorkflowStatus
+
+logger = logging.getLogger(__name__)
 
 Provider = Literal["ollama", "gemini"]
 PROVIDERS: tuple[Provider, ...] = ("ollama", "gemini")
@@ -65,11 +78,18 @@ User = tuple[int, str] | None  # (id, username), or None for a guest
 # question limit the applicant sees is MAX_QUERY_CHARS, checked by the graph.
 MAX_TEXT = 20_000
 MAX_CREDENTIAL = 200
+MAX_AUDIO_BYTES = 4_000_000  # about two minutes of 16 kHz WAV; the chat stops recording at one
+MAX_SPOKEN_TEXT = 4_000
 
 
 class QuestionIn(BaseModel):
     question: str = Field(max_length=MAX_TEXT)
     provider: Provider | None = None  # None: the server's LLM_PROVIDER
+
+
+class SpeakIn(BaseModel):
+    text: str = Field(max_length=MAX_SPOKEN_TEXT)
+    language: Literal["ar", "en"]
 
 
 class ClarificationIn(BaseModel):
@@ -127,6 +147,7 @@ def create_app(
     graph=None,
     graphs: dict | None = None,
     accounts: AccountStore | None = None,
+    speech: Speech | None = None,
 ) -> FastAPI:
     """Build the API.
 
@@ -137,6 +158,7 @@ def create_app(
     """
     settings = settings or load_settings()
     accounts = accounts or AccountStore(settings.accounts_db_path, settings.session_days)
+    speech = speech or Speech(settings)
     built: dict[str, object] = dict(graphs or {})
     build_lock = threading.Lock()
     threads = Threads()
@@ -205,21 +227,105 @@ def create_app(
             "models": {"ollama": settings.llm_model, "gemini": settings.gemini_model},
         }
 
+    @app.post("/api/warmup")
+    def warmup() -> dict:
+        """Load the local models in the background, so the first question does not wait.
+
+        The chat calls this when it opens and when voice chat starts. It only loads
+        the configured models; nothing the applicant wrote is sent.
+        """
+        speech.warm_up()
+        return {"started": warm_up(settings)}
+
+    # --- Voice (src/speech.py) -----------------------------------------------------------
+
+    @app.get("/api/voice")
+    def voice_status() -> dict:
+        """What the chat can offer: the microphone needs `transcribe`; `voices` read answers aloud."""
+        return {"transcribe": speech.can_transcribe(), "voices": speech.voices()}
+
+    @app.post("/api/voice/transcribe")
+    async def transcribe(request: Request, hint: Literal["ar", "en"] = "ar", partial: bool = False) -> dict:
+        """The text of a recording. Called repeatedly while the applicant speaks (partial=true),
+        so the words appear in the message box, and once more when they stop.
+        The audio and its text are not stored or logged."""
+        data = await request.body()
+        if len(data) > MAX_AUDIO_BYTES:
+            raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "The recording is too long.")
+        if not speech.can_transcribe():
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Speech to text is not installed on this server.")
+        try:
+            transcript = await run_in_threadpool(speech.transcribe, data, hint, partial)
+        except SpeechError as error:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
+        return {"text": transcript.text, "language": transcript.language}
+
+    @app.post("/api/voice/speak")
+    async def speak(body: SpeakIn) -> Response:
+        if body.language not in LANGUAGES or not body.text.strip():
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nothing to read aloud.")
+        try:
+            audio = await run_in_threadpool(speech.synthesize, body.text, body.language)
+        except SpeechError as error:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(error)) from error
+        return Response(audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})
+
     # --- Applicant -------------------------------------------------------------------
 
-    @app.post("/api/questions")
-    def ask(body: QuestionIn, user: User = Depends(current_user)) -> dict:
+    def chosen_provider(body: QuestionIn) -> str:
         provider = body.provider or settings.llm_provider
         if provider not in available_providers():
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST, f"{provider} is not available on this server (no GOOGLE_API_KEY)."
             )
-        request = {"question": body.question, "thread_id": str(uuid.uuid4()), "user_role": UserRole.APPLICANT}
-        response = respond(workflow.run(request, graph=graph_for(provider)), provider)
+        return provider
+
+    def new_request(body: QuestionIn) -> dict:
+        return {"question": body.question, "thread_id": str(uuid.uuid4()), "user_role": UserRole.APPLICANT}
+
+    def save_question(user: User, question: str, response: dict) -> None:
         if user:
-            accounts.add_message(user[0], response["thread_id"], "user", text=body.question)
+            accounts.add_message(user[0], response["thread_id"], "user", text=question)
             accounts.add_message(user[0], response["thread_id"], "assistant", result=response)
+
+    @app.post("/api/questions")
+    def ask(body: QuestionIn, user: User = Depends(current_user)) -> dict:
+        provider = chosen_provider(body)
+        response = respond(workflow.run(new_request(body), graph=graph_for(provider)), provider)
+        save_question(user, body.question, response)
         return response
+
+    @app.post("/api/questions/stream")
+    def ask_stream(body: QuestionIn, user: User = Depends(current_user)) -> StreamingResponse:
+        """POST /api/questions with progress: one JSON object per line (NDJSON).
+
+        {"type": "step", "step": {...}} as each node finishes, then
+        {"type": "result", "result": {...}} with exactly what POST /api/questions
+        returns. If the server fails part-way, the last line is
+        {"type": "error", "message": "..."} instead of a result.
+        """
+        provider = chosen_provider(body)
+        request = new_request(body)
+        provider_graph = graph_for(provider)
+
+        def lines():
+            try:
+                for event in workflow.run_stream(request, graph=provider_graph):
+                    if event["type"] == "result":
+                        response = respond(event["result"], provider)
+                        save_question(user, body.question, response)
+                        event = {"type": "result", "result": response}
+                    yield json.dumps(event, ensure_ascii=False) + "\n"
+            except Exception:
+                # The status line was already sent, so the failure is reported in the stream.
+                # Model and retrieval failures never get here: the graph returns them as status "error".
+                logger.exception("Streaming a question failed")
+                message = "The server failed while answering. Please try again."
+                yield json.dumps({"type": "error", "message": message}) + "\n"
+
+        # no-store and no buffering, so each line reaches the browser when it is written.
+        headers = {"Cache-Control": "no-store", "X-Accel-Buffering": "no"}
+        return StreamingResponse(lines(), media_type="application/x-ndjson", headers=headers)
 
     @app.get("/api/questions/{thread_id}")
     def read_question(thread_id: str) -> dict:

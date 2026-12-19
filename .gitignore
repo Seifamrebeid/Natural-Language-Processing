@@ -43,3 +43,6 @@ app/dist/
 
 # Applicant accounts and saved chats (decision D18): personal data, never committed
 *.sqlite3
+
+# Piper voice models for reading answers aloud (downloaded, see README: Voice setup)
+voices/

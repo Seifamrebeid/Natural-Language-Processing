@@ -29,11 +29,16 @@ _FROM_OTHER = re.compile(
     r"|international student)\b",
     re.IGNORECASE,
 )
-_SAYS_OTHER = re.compile(r"\bother (?:countr|national)|non-egyptian|foreign", re.IGNORECASE)
+# An Arabic answer says it as "الدول الأخرى", "غير المصريين", "الوافدين" or "الأجانب".
+_SAYS_OTHER = re.compile(
+    r"\bother (?:countr|national)|non-egyptian|foreign|الدول الأخرى|الدول الاخرى|دول أخرى|دول اخرى|باقي الدول"
+    r"|غير المصري|الوافد|الأجانب|الاجانب|أجنبي|اجنبي",
+    re.IGNORECASE,
+)
 
 
 _ALAMEIN, _NOT_ALAMEIN = "Alamein", "all branches except Alamein"
-_SAYS_ALAMEIN = re.compile(r"alamein", re.IGNORECASE)
+_SAYS_ALAMEIN = re.compile(r"alamein|العلمين", re.IGNORECASE)
 
 
 class TuitionOption(NamedTuple):

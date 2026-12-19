@@ -9,8 +9,10 @@ the question and the retrieved text are sent to Google.
 """
 
 import json
+import logging
 import os
 import re
+import threading
 from functools import cache
 
 import httpx
@@ -24,6 +26,9 @@ from langchain_ollama import ChatOllama
 
 from src.config import Settings, load_settings
 from src.llm.rate_limit import PerMinuteLimiter
+
+
+logger = logging.getLogger(__name__)
 
 
 class LLMError(RuntimeError):
@@ -56,7 +61,45 @@ def get_llm(settings: Settings | None = None) -> BaseChatModel:
         # Ollama's default (4096) is too small for several fee tables, and it cuts
         # an over-long prompt without any error.
         num_ctx=settings.llm_context_tokens,
+        keep_alive=settings.ollama_keep_alive,
     )
+
+
+_warming = threading.Lock()
+
+
+def warm_up(settings: Settings | None = None) -> bool:
+    """Load the local chat and embedding models in a background thread.
+
+    Ollama loads a model on its first call, which takes several seconds for
+    qwen3:8b. Loading it early makes the first answer as quick as the next ones.
+    Both are loaded even when Gemini is the default: retrieval always embeds with
+    Ollama, and the local model can still be chosen in the chat. Returns False when
+    a warm-up is already running. A failure is only logged: the question itself
+    reports it properly.
+    """
+    settings = settings or load_settings()
+    if not _warming.acquire(blocking=False):
+        return False
+
+    def load() -> None:
+        try:
+            client = ollama.Client(host=settings.ollama_base_url)
+            # An empty prompt loads the model without generating anything. The context size
+            # must match get_llm(): Ollama reloads a model whose num_ctx changes, so a
+            # warm-up with the default size would cause a reload instead of saving one.
+            client.generate(
+                model=settings.llm_model, prompt="", keep_alive=settings.ollama_keep_alive,
+                options={"num_ctx": settings.llm_context_tokens},
+            )
+            client.embed(model=settings.embedding_model, input="warm up", keep_alive=settings.ollama_keep_alive)
+        except Exception as error:  # noqa: BLE001 - logged; the next question reports it to the user
+            logger.warning("Could not warm up the Ollama models: %s", error)
+        finally:
+            _warming.release()
+
+    threading.Thread(target=load, name="ollama-warm-up", daemon=True).start()
+    return True
 
 
 def ask(llm: BaseChatModel, system: str, user: str) -> str:

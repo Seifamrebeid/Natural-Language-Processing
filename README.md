@@ -115,6 +115,10 @@ To check the setup, run `python -m pytest`. It needs no API key.
 | `GOOGLE_API_KEY` | none | Only for `gemini`; keep it in `.env` |
 | `LLM_CONTEXT_TOKENS` | `8192` | Model context window; a smaller one can silently cut long prompts |
 | `EMBEDDING_MODEL` | `nomic-embed-text` | Embedding model |
+| `WHISPER_MODEL` | `auto` | Speech-to-text model: `large-v3-turbo` on a GPU, `small` on the CPU, or a name such as `medium` |
+| `WHISPER_DEVICE` | `auto` | `auto` (GPU if it works, else CPU), `cuda` or `cpu` |
+| `VOICES_DIR` | `voices` | Folder with the Piper voice files that read answers aloud (git-ignored) |
+| `OLLAMA_KEEP_ALIVE` | `30m` | How long Ollama keeps the models loaded after a call (`1h`, or `-1` for always); reloading takes several seconds |
 | `KNOWLEDGE_BASE_DIR` | `data/knowledge_base` | Source documents |
 | `VECTOR_STORE_DIR` | `vectorstore` | Generated index (not committed) |
 | `SAMPLE_QUERIES_PATH` | `data/sample_queries.json` | Labeled test questions |
@@ -145,6 +149,21 @@ npm run dev
 ```
 
 Open http://localhost:5173 for the **applicant chat**: each reply shows its route and status, and tabs under it show the sources, evaluation, retries and route trace. A question passed to staff is checked again every few seconds, and a staff question switches the message box to reply mode. The **Model** switch above the chat sends new questions to the local model or to Gemini; Gemini is available only when `GOOGLE_API_KEY` is set, and sends questions and retrieved text to Google. The chat shows the "confirm with AASTMT (19838, www.aast.edu)" advice once under the message box rather than at the end of every answer.
+
+**Arabic and voice.** Questions can be asked in Arabic or English, and each is answered in its own language (decision [D19](DOCS/architecture/DECISIONS.md#d19-arabic-questions-translated-inside-classification-answered-in-arabic)). The **English / العربية** switch changes the chat's text and direction. Press the **microphone** and speak: your words are typed into the message box as you say them, and recording stops when you pause; check the text and send it, and the answer is read aloud. **Voice chat** is hands-free: each question is sent when you pause, the answer is read aloud, and the microphone opens again. Speech is turned into text on this server with Whisper, so the audio never leaves it ([D20](DOCS/architecture/DECISIONS.md#d20-voice-chat-with-speech-recognised-on-our-server-whisper-and-streamed-progress)); it needs the optional voice setup below. While an answer is worked out, the chat shows each step as it happens. Arabic answer quality has not been measured yet; the evaluation below is for English questions.
+
+### Voice setup (optional)
+
+```bash
+pip install -r requirements-voice.txt   # Whisper and Piper; the nvidia-* lines are only for an NVIDIA GPU
+mkdir voices && cd voices
+curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx
+curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium/ar_JO-kareem-medium.onnx.json
+curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
+curl -LO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
+```
+
+The Whisper model downloads on the first spoken question (or when the chat opens): `large-v3-turbo` (about 1.6 GB) on a GPU, `small` (about 480 MB) on the CPU. Without this setup the chat works by typing and the microphone says voice is not installed. The browser asks for microphone permission once; it works on `http://localhost` but not on a plain `http://` address of another machine.
 
 Applicants can chat as guests, or **log in** (username and password only) to have their chat saved and shown again on their next visit. The account menu has **Delete my history**. Saved chats live in `data/accounts.sqlite3`, which is git-ignored; see [D18](DOCS/architecture/DECISIONS.md#d18-optional-applicant-accounts-with-saved-chat-history).
 

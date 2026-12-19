@@ -1,0 +1,10 @@
+# Optional: voice chat (src/speech.py). Install after requirements.txt:
+#   pip install -r requirements-voice.txt
+# Without these the chat works by typing only and hides the microphone.
+faster-whisper>=1.2,<2  # speech to text, runs on this server
+av>=14,<17  # audio decoding for faster-whisper; 17+ removed an argument faster-whisper 1.2 passes
+piper-tts>=1.3,<2  # reads answers aloud when the browser has no voice for the language
+# GPU speech to text (NVIDIA, Windows or Linux). Leave these out on a machine without a GPU:
+# Whisper then runs on the CPU, about 2 s per question instead of 0.3 s.
+nvidia-cublas-cu12; platform_system != "Darwin"
+nvidia-cudnn-cu12>=9,<10; platform_system != "Darwin"

@@ -216,6 +216,7 @@ Rules for ingestion and chunking:
 
 ```python
 run(GraphInput) -> GraphResult                                         # applicant asks
+run_stream(GraphInput) -> Iterator[dict]                               # the same, yielding each Step, then the result (D20)
 resume(thread_id: str, decision: ReviewDecision) -> GraphResult        # reviewer acts
 answer_clarification(thread_id: str, reply: str) -> GraphResult        # applicant replies to "clarify"
 get_result(thread_id: str, viewer_role: UserRole) -> GraphResult      # read a thread, e.g. for a review list
@@ -230,6 +231,7 @@ All four must use the same compiled graph, because the in-memory checkpointer li
 | Field | UI uses it for |
 |---|---|
 | `question` | The question as asked, including any clarification reply; the reviewer panel shows it |
+| `language` | `en` or `ar`: the language of the question and its answer; the chat labels and reads the reply in it (D19) |
 | `status` | The status badge, and whether to show the review panel |
 | `intent`, `complexity`, `route` | "Routing decision" panel |
 | `answer` | The answer shown to the applicant (empty while waiting for review) |
@@ -252,6 +254,11 @@ The React app cannot call Python, so `src/api/app.py` wraps the four functions (
 |---|---|---|
 | `GET /api/providers` | The models this server offers: `default`, `available`, `models` | Applicant |
 | `POST /api/questions` with `question` and an optional `provider` (`ollama` or `gemini`) | `run()` | Applicant |
+| `POST /api/questions/stream`, same body | `run_stream()`: one JSON object per line, `{"type": "step", "step": ...}` as each node finishes, then `{"type": "result", "result": ...}` (or `{"type": "error", "message": ...}` if the server fails part-way) (D20) | Applicant |
+| `POST /api/warmup` | Loads the Ollama models and Whisper in the background; returns `{"started": bool}` (D20) | Applicant |
+| `GET /api/voice` | What voice the server offers: `{"transcribe": bool, "voices": ["ar", "en"]}` | Applicant |
+| `POST /api/voice/transcribe?hint=ar&partial=false`, body a 16 kHz mono WAV (at most 4 MB) | Whisper: `{"text", "language"}`; `413` too long, `503` not installed. Not stored or logged | Applicant |
+| `POST /api/voice/speak` with `text` and `language` (`ar` or `en`) | Piper: a WAV of the text read aloud; `503` when that voice is not installed | Applicant |
 | `GET /api/questions/{thread_id}` | `get_result(..., "applicant")` | Applicant |
 | `POST /api/questions/{thread_id}/clarification` with `reply` | `answer_clarification()` | Applicant |
 | `GET /api/reviews` | `get_result(..., "reviewer")` for each waiting thread | Reviewer |

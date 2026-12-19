@@ -1,6 +1,16 @@
 import { useState, type ReactNode } from "react";
 
-export function Header({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {
+export function Header({
+  title,
+  subtitle,
+  notice = "Not an official AASTMT service",
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  notice?: string;
+  children?: ReactNode;
+}) {
   return (
     <header className="topbar">
       <div className="topbar-inner topbar-main">
@@ -16,7 +26,7 @@ export function Header({ title, subtitle, children }: { title: string; subtitle:
         <div className="topbar-right">
           {children}
           <ThemeToggle />
-          <span className="pill">Not an official AASTMT service</span>
+          <span className="pill">{notice}</span>
         </div>
       </div>
     </header>

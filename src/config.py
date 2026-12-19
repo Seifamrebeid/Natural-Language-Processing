@@ -36,6 +36,14 @@ class Settings:
     accounts_db_path: Path = PROJECT_ROOT / "data" / "accounts.sqlite3"
     session_days: int = 7
     session_cookie_secure: bool = False  # set true when the API is served over HTTPS
+    # How long Ollama keeps the models in memory after a call ("30m", "1h", "-1" for always).
+    # Reloading qwen3:8b takes several seconds, which a voice conversation notices.
+    ollama_keep_alive: str = "30m"
+    # Voice (src/speech.py, optional: requirements-voice.txt). "auto" picks large-v3-turbo
+    # on a GPU and small on the CPU; the device "auto" tries the GPU first.
+    whisper_model: str = "auto"
+    whisper_device: str = "auto"
+    voices_dir: Path = PROJECT_ROOT / "voices"
 
     def __post_init__(self) -> None:
         if self.chunk_size <= 0 or not 0 <= self.chunk_overlap < self.chunk_size:
@@ -56,6 +64,8 @@ class Settings:
             raise ValueError("MAX_RETRIES cannot be negative")
         if self.session_days < 1:
             raise ValueError("SESSION_DAYS must be at least 1")
+        if self.whisper_device not in ("auto", "cuda", "cpu"):
+            raise ValueError("WHISPER_DEVICE must be auto, cuda or cpu")
         if "*" in self.api_allowed_origins:
             raise ValueError("API_ALLOWED_ORIGINS must list origins; '*' would let any website call the API")
 
@@ -105,4 +115,8 @@ def load_settings() -> Settings:
         accounts_db_path=PROJECT_ROOT / _text("ACCOUNTS_DB_PATH", "data/accounts.sqlite3"),
         session_days=_number("SESSION_DAYS", "7", int),
         session_cookie_secure=_text("SESSION_COOKIE_SECURE", "false").strip().lower() in ("1", "true", "yes"),
+        ollama_keep_alive=_text("OLLAMA_KEEP_ALIVE", "30m"),
+        whisper_model=_text("WHISPER_MODEL", "auto"),
+        whisper_device=_text("WHISPER_DEVICE", "auto").lower(),
+        voices_dir=PROJECT_ROOT / _text("VOICES_DIR", "voices"),
     )

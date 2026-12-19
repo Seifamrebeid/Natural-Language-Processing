@@ -11,8 +11,9 @@ import re
 from src.schemas import RetrievedChunk
 from src.table_rows import program_words, table_rows
 
-# An amount written as money: "6,260 USD", "$6260", "5360 EGP", "800 US dollars".
-AMOUNT = re.compile(r"\$\s?([\d,]{3,})|([\d,]{3,})\**\s?(?:USD|EGP|US dollars)")
+# An amount written as money: "6,260 USD", "$6260", "5360 EGP", "800 US dollars", and in
+# an Arabic answer "6260 دولار" or "5360 جنيه".
+AMOUNT = re.compile(r"\$\s?([\d,]{3,})|([\d,]{3,})\**\s?(?:USD|EGP|US dollars|دولار|جنيه)")
 
 
 # The Aswan branch has its own fees (aswan_branch.md).

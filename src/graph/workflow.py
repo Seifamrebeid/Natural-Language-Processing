@@ -17,7 +17,7 @@ Command line (Ollama must be running and the index built):
 
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from functools import lru_cache, partial
 
@@ -35,6 +35,7 @@ from src.human_loop.review import (
     check_decision,
     review_decision,
 )
+from src.language import detect_language
 from src.llm.client import LLMError, get_llm
 from src.nodes import answering, routing
 from src.retrieval.store import RetrievalError, retrieve
@@ -45,6 +46,7 @@ from src.schemas import (
     Node,
     ReviewDecision,
     ReviewStatus,
+    Step,
     UserRole,
     WorkflowStatus,
 )
@@ -95,6 +97,7 @@ def build_graph(
 def initial_state(request: GraphInput) -> GraphState:
     return GraphState(
         question=request["question"], user_role=UserRole(request["user_role"]),
+        language=detect_language(request["question"]), english_question=request["question"],
         intent=None, complexity=None, data_source=None, route=None, doc_hints=[],
         search_query="", documents=[], draft_answer="", final_answer="", sources=[],
         warnings=[], evaluation=None, retry_count=0, refined_queries=[],
@@ -144,10 +147,33 @@ def _claim(graph, thread_id: str) -> Iterator[None]:
 def run(request: GraphInput, graph=None) -> GraphResult:
     """Run one question and return what the applicant sees."""
     graph = graph or get_graph()
-    if graph.get_state(_config(request["thread_id"])).values:
-        # Reusing a thread would mix two questions' history and could drop a pending review.
-        raise ReviewError(f"thread_id {request['thread_id']!r} is already used; use a new one per question.")
+    _check_new_thread(graph, request["thread_id"])
     return _invoke(graph, request["thread_id"], initial_state(request), UserRole(request["user_role"]))
+
+
+def run_stream(request: GraphInput, graph=None) -> Iterator[dict]:
+    """Like run(), but yields each step the moment its node finishes, then the result.
+
+    Yields {"type": "step", "step": Step} for every node and finally
+    {"type": "result", "result": GraphResult}. The run, its checks and its result
+    are exactly those of run(); only the progress is reported earlier, so the chat
+    can show what the assistant is doing instead of waiting in silence.
+    """
+    graph = graph or get_graph()
+    _check_new_thread(graph, request["thread_id"])
+    steps = _execute(graph, request["thread_id"], initial_state(request), UserRole(request["user_role"]))
+    while True:
+        try:
+            yield {"type": "step", "step": next(steps)}
+        except StopIteration as finished:
+            yield {"type": "result", "result": finished.value}
+            return
+
+
+def _check_new_thread(graph, thread_id: str) -> None:
+    if graph.get_state(_config(thread_id)).values:
+        # Reusing a thread would mix two questions' history and could drop a pending review.
+        raise ReviewError(f"thread_id {thread_id!r} is already used; use a new one per question.")
 
 
 def resume(thread_id: str, decision: ReviewDecision, graph=None) -> GraphResult:
@@ -190,9 +216,23 @@ def get_result(thread_id: str, viewer_role: UserRole, graph=None) -> GraphResult
 
 
 def _invoke(graph, thread_id: str, graph_input, viewer_role: UserRole) -> GraphResult:
+    steps = _execute(graph, thread_id, graph_input, viewer_role)
+    while True:
+        try:
+            next(steps)
+        except StopIteration as finished:
+            return finished.value
+
+
+def _execute(graph, thread_id: str, graph_input, viewer_role: UserRole) -> Generator[Step, None, GraphResult]:
+    """Run the graph, yielding each new history step as its node finishes; return the result."""
     config = _config(thread_id)
     try:
-        graph.invoke(graph_input, config=config)
+        # "updates" gives each node's returned fields as soon as the node is done.
+        for update in graph.stream(graph_input, config=config, stream_mode="updates"):
+            for fields in update.values():
+                if isinstance(fields, dict):  # an interrupt reports a tuple, not fields
+                    yield from fields.get("history", [])
         state = graph.get_state(config).values
     except (LLMError, RetrievalError) as error:
         # Never hide a failed component (PROJECT_INSTRUCTIONS.md).
@@ -216,7 +256,8 @@ def to_result(thread_id: str, state: GraphState, viewer_role: UserRole = UserRol
             review = {**review, "decision": {k: v for k, v in review["decision"].items() if k != "note"}}
         draft = ""
     return GraphResult(
-        thread_id=thread_id, question=state["question"], status=state["status"], intent=state["intent"],
+        thread_id=thread_id, question=state["question"], language=state.get("language", "en"),
+        status=state["status"], intent=state["intent"],
         complexity=state["complexity"], route=state["route"], answer=state["final_answer"],
         draft_answer=draft, sources=state["sources"], warnings=state["warnings"],
         evaluation=evaluation, retry_count=state["retry_count"],

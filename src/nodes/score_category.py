@@ -17,6 +17,11 @@ _EGYPTIAN = re.compile(r"\b(thanaweya|thanawya|azhar|azhari|stem|nile|egyptian s
 _EQUIVALENT = re.compile(r"\b(equivalent|american|igcse|gcse|ib|sat|foreign certificate)\b", re.IGNORECASE)
 
 
+# A category stated in an answer: "Category B", or in an Arabic answer "الفئة B" or "الفئة (ب)".
+_ANSWER_CATEGORY = re.compile(r"(?:[Cc]ategory|الفئة|فئة)[\s*:(]+([ABCأبج])(?![A-Za-z\u0600-\u06FF])")
+_ARABIC_LETTERS = {"أ": "A", "ب": "B", "ج": "C"}
+
+
 def other_certificate(question: str, table: str) -> bool:
     """True when the table is for a kind of certificate the question rules out."""
     egyptian, equivalent = bool(_EGYPTIAN.search(question)), bool(_EQUIVALENT.search(question))
@@ -87,7 +92,7 @@ def _college_words(question: str, documents: list[RetrievedChunk]) -> set[str]:
 def wrong_category(question: str, answer: str, documents: list[RetrievedChunk]) -> str:
     """Why the answer's category is wrong, or "" when there is nothing to object to."""
     right = {category for _, category in worked_categories(question, documents)}
-    stated = set(re.findall(r"[Cc]ategory[\s*:]+([ABC])\b", answer))
+    stated = {_ARABIC_LETTERS.get(letter, letter) for letter in _ANSWER_CATEGORY.findall(answer)}
     # Every stated category must be right: an answer for several branches can get
     # one of them right and another wrong.
     if right and (wrong := stated - right):

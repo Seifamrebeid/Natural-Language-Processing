@@ -49,10 +49,13 @@ export const PROVIDER_LABELS: Record<string, string> = {
   gemini: "Gemini",
 };
 
-// The model ends answers with this sentence (src/prompts/templates.py). The chat
-// shows the same advice once under the message box instead of on every answer.
+// The model ends answers with this sentence, in English or in Arabic
+// (src/prompts/templates.py). The chat shows the same advice once under the
+// message box instead of on every answer.
 const CONFIRM_SENTENCE = /\s*Please confirm with AASTMT \(19838, www\.aast\.edu\)\.?\s*$/i;
-export const withoutConfirmLine = (text: string) => text.replace(CONFIRM_SENTENCE, "");
+const CONFIRM_SENTENCE_ARABIC = /\s*يرجى التأكد من الأكاديمية\s*\(19838\s*[،,]\s*www\.aast\.edu\)\s*\.?\s*$/;
+export const withoutConfirmLine = (text: string) =>
+  text.replace(CONFIRM_SENTENCE, "").replace(CONFIRM_SENTENCE_ARABIC, "");
 
 export const label =(labels: Record<string, string>, value: string | null) =>
   value ? (labels[value] ?? value.replaceAll("_", " ")) : "—";

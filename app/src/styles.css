@@ -1794,3 +1794,169 @@ body {
 :root[data-theme="dark"] .answer.draft {
   background: var(--wait-soft);
 }
+
+/* --- Voice chat (voice.ts) ------------------------------------------------------ */
+
+.mic {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--primary);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, transform 0.15s var(--ease), box-shadow 0.2s;
+}
+
+.mic:hover:not(:disabled) {
+  background: var(--primary-soft);
+  transform: scale(1.06);
+}
+
+.mic:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mic.active {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
+  animation: mic-pulse 1.4s ease-out infinite;
+}
+
+@keyframes mic-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(180, 35, 24, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(180, 35, 24, 0);
+  }
+}
+
+.composer-row.listening {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.1), var(--shadow-lift);
+}
+
+.voice-chat-toggle {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.voice-chat-toggle:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.voice-chat-toggle.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.read-aloud {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.read-aloud:hover,
+.read-aloud.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.bubble-assistant.speaking {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow);
+}
+
+.spoken-mark {
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 6px;
+  vertical-align: -2px;
+  opacity: 0.8;
+}
+
+.progress-text {
+  animation: fade-in 0.25s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic.active {
+    animation: none;
+  }
+}
+
+/* --- Arabic chat: right to left (dir="rtl" on .chat) ----------------------------- */
+/* Flex rows mirror by themselves; these are the rules written with left and right. */
+
+.chat[dir="rtl"] .bubble-user {
+  border-bottom-right-radius: 18px;
+  border-bottom-left-radius: 6px;
+}
+
+.chat[dir="rtl"] .bubble-assistant {
+  border-top-left-radius: 18px;
+  border-top-right-radius: 6px;
+}
+
+.chat[dir="rtl"] .composer-row {
+  padding: 8px 16px 8px 8px;
+}
+
+.chat[dir="rtl"] .suggestion {
+  text-align: right;
+}
+
+.chat[dir="rtl"] .reply-quote {
+  padding-left: 0;
+  padding-right: 8px;
+  border-left: 0;
+  border-right: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.chat[dir="rtl"] .send-arrow {
+  transform: scaleX(-1);
+}
+
+/* The microphone level: a ring that grows with the voice while recording. */
+.mic.active {
+  box-shadow: 0 0 0 calc(3px + var(--level, 0) * 10px) rgba(180, 35, 24, 0.25);
+  animation: none;
+  transition: box-shadow 0.08s linear;
+}
+
+.mic.finishing {
+  background: var(--primary-soft);
+}
+
+.spinner-dark {
+  border-color: rgba(31, 95, 174, 0.25);
+  border-top-color: var(--primary);
+}

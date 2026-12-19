@@ -8,6 +8,7 @@ import time
 
 from langchain_core.language_models import BaseChatModel
 
+from src.language import ARABIC, detect_language, western_digits
 from src.llm.client import LLMError, ask, ask_json
 from src.prompts import templates
 from src.schemas import (
@@ -42,19 +43,40 @@ def step(node: Node, summary: str, started: float) -> list[Step]:
 
 def validate_input(state: GraphState, max_chars: int) -> dict:
     started = time.perf_counter()
+    # Detected here too, so a refused question gets its fixed reply in the right language.
+    language = detect_language(state["question"])
     problem = check_question(state["question"], max_chars)
     if problem:
         return {
+            "language": language,
             "status": WorkflowStatus.INVALID_INPUT,
             "error": problem,
             "history": step(Node.VALIDATE_INPUT, f"invalid: {problem}", started),
         }
-    return {"history": step(Node.VALIDATE_INPUT, "valid", started)}
+    return {"language": language, "history": step(Node.VALIDATE_INPUT, f"valid, language={language}", started)}
+
+
+def _english_question(reply: dict, question: str, language: str) -> str:
+    """The question in English, for search and the code checks.
+
+    An Arabic question is translated by the classifier in the same call, so Arabic
+    costs no extra model call. A missing translation is an error (decision D3):
+    searching the English index with Arabic words would find the wrong documents.
+    """
+    if language != ARABIC:
+        return question
+    translation = reply.get("english_question")
+    if not isinstance(translation, str) or not translation.strip():
+        raise LLMError(f"The classifier did not translate the Arabic question: {reply}")
+    return western_digits(" ".join(translation.split()))
 
 
 def classify(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
-    reply = ask_json(llm, templates.CLASSIFY, templates.data_block("question", state["question"]))
+    # Detected again: after a clarification (D15) the run starts here, with new words.
+    language = detect_language(state["question"])
+    prompt = templates.for_language(templates.CLASSIFY, language)
+    reply = ask_json(llm, prompt, templates.data_block("question", state["question"]))
     try:
         intent = Intent(reply.get("intent"))
         complexity = Complexity(reply.get("complexity") or Complexity.SIMPLE)
@@ -63,6 +85,7 @@ def classify(state: GraphState, llm: BaseChatModel) -> dict:
         raise LLMError(f"The classifier returned an unknown value: {reply}") from error
 
     route, data_source = ROUTES[intent]
+    english_question = _english_question(reply, state["question"], language)
     given = reply.get("doc_hints")
     hints = [h for h in given if isinstance(h, str) and h in KNOWN_DOC_IDS] if isinstance(given, list) else []
     update = {
@@ -71,8 +94,10 @@ def classify(state: GraphState, llm: BaseChatModel) -> dict:
         "data_source": data_source,
         "route": route,
         "doc_hints": hints if intent == Intent.ADMISSIONS else [],
-        "search_query": state["question"],
-        "history": step(Node.CLASSIFY, f"route={route}, complexity={complexity}", started),
+        "search_query": english_question,
+        "language": language,
+        "english_question": english_question,
+        "history": step(Node.CLASSIFY, f"route={route}, complexity={complexity}, language={language}", started),
     }
     if intent == Intent.ESCALATION:
         try:
@@ -85,16 +110,19 @@ def classify(state: GraphState, llm: BaseChatModel) -> dict:
 
 def converse(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
-    answer = ask(llm, templates.CONVERSE, templates.data_block("question", state["question"]))
+    prompt = templates.for_language(templates.CONVERSE, state.get("language", "en"))
+    answer = ask(llm, prompt, templates.data_block("question", state["question"]))
     return {"final_answer": answer, "history": step(Node.CONVERSE, "replied", started)}
 
 
 def out_of_scope_reply(state: GraphState) -> dict:
     started = time.perf_counter()
+    arabic = state.get("language", "en") == ARABIC
     if state["status"] == WorkflowStatus.INVALID_INPUT:
-        answer = templates.INVALID_INPUT_REPLY.format(reason=state["error"])
+        reply = templates.INVALID_INPUT_REPLY_ARABIC if arabic else templates.INVALID_INPUT_REPLY
+        answer = reply.format(reason=state["error"])
     else:
-        answer = templates.OUT_OF_SCOPE_REPLY
+        answer = templates.fixed_reply(templates.OUT_OF_SCOPE_REPLY, state.get("language", "en"))
     return {"final_answer": answer, "history": step(Node.OUT_OF_SCOPE_REPLY, "fixed reply", started)}
 
 

@@ -76,7 +76,8 @@ def review_decision(state: GraphState) -> dict:
     elif action == ReviewAction.EDIT:
         answer, review_status, status = decision["edited_answer"].strip(), ReviewStatus.EDITED, WorkflowStatus.RESOLVED_BY_REVIEWER
     elif action == ReviewAction.REJECT:
-        answer, review_status, status = templates.REVIEW_DECLINED_REPLY, ReviewStatus.REJECTED, WorkflowStatus.DECLINED
+        answer = templates.fixed_reply(templates.REVIEW_DECLINED_REPLY, state.get("language", "en"))
+        review_status, status = ReviewStatus.REJECTED, WorkflowStatus.DECLINED
     else:  # CLARIFY: the reviewer's question is what the applicant sees next
         answer = decision["clarification_question"].strip()
         review_status, status = ReviewStatus.CLARIFICATION_REQUESTED, WorkflowStatus.AWAITING_APPLICANT
@@ -103,7 +104,7 @@ def await_clarification(state: GraphState) -> dict:
     return {
         "question": question,
         "intent": None, "complexity": None, "data_source": None, "route": None, "doc_hints": [],
-        "search_query": "", "documents": [], "draft_answer": "", "final_answer": "",
+        "english_question": "", "search_query": "", "documents": [], "draft_answer": "", "final_answer": "",
         "sources": [], "warnings": [], "evaluation": None, "retry_count": 0,
         "review": {"status": ReviewStatus.NOT_REQUIRED, "reason": None, "allowed_actions": [], "decision": None},
         "status": WorkflowStatus.RUNNING, "error": None,

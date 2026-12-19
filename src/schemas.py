@@ -237,6 +237,10 @@ class GraphState(TypedDict):
     # Input
     question: str  # the applicant's words after validation; never overwritten
     user_role: UserRole
+    language: str  # "en" or "ar" (src/language.py); answers and fixed replies use it
+    # The question in English: the question itself, or the classifier's translation of an
+    # Arabic one. Search and the code checks read this, because the documents are English.
+    english_question: str
     # Classification
     intent: Intent | None
     complexity: Complexity | None
@@ -280,6 +284,7 @@ class GraphResult(TypedDict):
 
     thread_id: str
     question: str  # the applicant's question (with any clarification), so a reviewer sees what was asked
+    language: str  # "en" or "ar": the language of the answer, for the UI and its voice
     status: WorkflowStatus
     intent: Intent | None
     complexity: Complexity | None
