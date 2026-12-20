@@ -28,8 +28,6 @@ chroma_db/
 vectorstore/
 *.faiss
 *.pkl
-data/processed/*
-!data/processed/.gitkeep
 
 # Editor / OS
 .vscode/
