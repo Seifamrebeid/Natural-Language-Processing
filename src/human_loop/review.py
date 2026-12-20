@@ -12,9 +12,11 @@ so nothing before the interrupt() call may have side effects.
 
 import time
 
+from langchain_core.language_models import BaseChatModel
 from langgraph.types import interrupt
 
 from src.nodes.routing import step
+from src.nodes.translation import arabic, is_arabic, localize, to_arabic, to_english
 from src.prompts import templates
 from src.schemas import (
     GraphState,
@@ -26,7 +28,7 @@ from src.schemas import (
     UserRole,
     WorkflowStatus,
 )
-from src.security.validation import check_question
+from src.security.validation import check_question, looks_like_injection
 
 
 class ReviewError(ValueError):
@@ -55,8 +57,11 @@ def check_applicant_reply(reply: str, max_chars: int) -> str | None:
     return check_question(reply, max_chars)
 
 
-def review_decision(state: GraphState) -> dict:
-    """Pause for a reviewer, then apply their decision."""
+def review_decision(state: GraphState, llm: BaseChatModel | None = None) -> dict:
+    """Pause for a reviewer, then apply their decision.
+
+    For an Arabic applicant the text that reaches them is Arabic (decision D19). The
+    reviewer's own screen keeps the English draft."""
     review = state["review"]
     decision: ReviewDecision = interrupt({
         "kind": "review",
@@ -81,7 +86,17 @@ def review_decision(state: GraphState) -> dict:
         answer = decision["clarification_question"].strip()
         review_status, status = ReviewStatus.CLARIFICATION_REQUESTED, WorkflowStatus.AWAITING_APPLICANT
 
+    update: dict = {}
+    if arabic(state) and llm is not None:
+        if action == ReviewAction.REJECT:
+            answer = templates.REVIEW_DECLINED_REPLY_AR
+        elif action == ReviewAction.CLARIFY:
+            answer = to_arabic(llm, answer) or answer
+        else:  # approve or edit: the answer and its warnings
+            answer, update["warnings"] = localize(llm, answer, state["warnings"])
+
     return {
+        **update,
         "review": {**review, "status": review_status, "decision": decision},
         "status": status,
         "final_answer": answer,
@@ -89,17 +104,24 @@ def review_decision(state: GraphState) -> dict:
     }
 
 
-def await_clarification(state: GraphState) -> dict:
+def await_clarification(state: GraphState, llm: BaseChatModel | None = None) -> dict:
     """Pause until the applicant answers the reviewer, then start the question again.
 
     The reply is added to `question` because it is the applicant's own words
     (decision D2 only forbids overwriting it with a model rewrite). Every field
     of the previous attempt is reset so the new pass is judged on its own.
     """
-    clarification = state["final_answer"]
-    reply: str = interrupt({"kind": "clarification", "question": clarification})
+    shown = state["final_answer"]  # what the applicant sees (Arabic for an Arabic applicant)
+    reply: str = interrupt({"kind": "clarification", "question": shown})
     started = time.perf_counter()
-    question = f'{state["question"]}\n\nReviewer asked: "{clarification}"\nApplicant replied: {reply.strip()}'
+    clarification = (state["review"]["decision"] or {}).get("clarification_question", "").strip() or shown
+    reply = reply.strip()
+    if arabic(state) and llm is not None:
+        # The graph reads English: the staff question and the reply are translated, with their numbers checked.
+        clarification = (to_english(llm, clarification) if is_arabic(clarification) else clarification) or clarification
+        english = to_english(llm, reply)
+        reply = english if english and not looks_like_injection(english) else "(the reply could not be translated)"
+    question = f'{state["question"]}\n\nReviewer asked: "{clarification}"\nApplicant replied: {reply}'
     return {
         "question": question,
         "intent": None, "complexity": None, "data_source": None, "route": None, "doc_hints": [],

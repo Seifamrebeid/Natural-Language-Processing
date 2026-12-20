@@ -23,6 +23,7 @@ from src.schemas import (
     Step,
     WorkflowStatus,
 )
+from src.nodes.translation import arabic, localize
 from src.security.validation import check_question
 
 # The route and data source follow from the intent (ARCHITECTURE.md, section 5).
@@ -91,7 +92,11 @@ def converse(state: GraphState, llm: BaseChatModel) -> dict:
 
 def out_of_scope_reply(state: GraphState) -> dict:
     started = time.perf_counter()
-    if state["status"] == WorkflowStatus.INVALID_INPUT:
+    if arabic(state):
+        # Fixed Arabic wording, so a refused question needs no model call (decision D19).
+        invalid = state["status"] == WorkflowStatus.INVALID_INPUT
+        answer = templates.INVALID_INPUT_REPLY_AR if invalid else templates.OUT_OF_SCOPE_REPLY_AR
+    elif state["status"] == WorkflowStatus.INVALID_INPUT:
         answer = templates.INVALID_INPUT_REPLY.format(reason=state["error"])
     else:
         answer = templates.OUT_OF_SCOPE_REPLY
@@ -123,7 +128,7 @@ def human_review(state: GraphState) -> dict:
     }
 
 
-def finalize(state: GraphState) -> dict:
+def finalize(state: GraphState, llm: BaseChatModel | None = None) -> dict:
     started = time.perf_counter()
     if state["status"] == WorkflowStatus.INVALID_INPUT:
         return {"history": step(Node.FINALIZE, "invalid input", started)}
@@ -131,8 +136,10 @@ def finalize(state: GraphState) -> dict:
         # The reviewer already chose the answer and the outcome (Task 12).
         return {"history": step(Node.FINALIZE, state["status"], started)}
     answer = state["final_answer"] or state["draft_answer"]
-    return {
-        "final_answer": answer,
-        "status": WorkflowStatus.ANSWERED,
-        "history": step(Node.FINALIZE, "answered", started),
-    }
+    update = {"final_answer": answer, "status": WorkflowStatus.ANSWERED}
+    summary = "answered"
+    if llm is not None and arabic(state):
+        # The graph worked in English; the applicant reads Arabic (decision D19).
+        update["final_answer"], update["warnings"] = localize(llm, answer, state["warnings"])
+        summary = "answered, translated to Arabic"
+    return {**update, "history": step(Node.FINALIZE, summary, started)}
