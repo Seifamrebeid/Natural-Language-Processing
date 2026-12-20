@@ -27,7 +27,10 @@ The assistant is a LangGraph state graph. Each node reads the shared state, does
 flowchart TD
     START([Applicant question]) --> V[validate_input]
     V -->|invalid| O[out_of_scope_reply]
-    V -->|valid| C[classify]
+    V -->|valid, English| C[classify]
+    V -->|valid, Arabic| T[translate_input]
+    T -->|translated and checked| C
+    T -->|not reliable| O
 
     C -->|route = retrieve| R[retrieve]
     C -->|route = converse| CV[converse]
@@ -51,7 +54,7 @@ flowchart TD
 
     CV --> F
     O --> F
-    F --> END([GraphResult to UI])
+    F -->|Arabic: translate answer and warnings| END([GraphResult to UI])
 ```
 
 **Loops:** `retrieve → generate → evaluate → refine_query → retrieve`, and the shorter `retrieve → refine_query → retrieve` when nothing is found (both bounded by `MAX_RETRIES`), and `review_decision → await_clarification → classify` after a `clarify` decision (bounded because each pass needs a new reviewer decision and a new applicant reply).
@@ -63,6 +66,7 @@ flowchart TD
 | Node | Reads | Writes | Calls the model? |
 |---|---|---|---|
 | `validate_input` | `question` | `status = invalid_input` on failure | No |
+| `translate_input` (Arabic only, D19) | `question` (Arabic) | `question` (English translation), `original_question`; `status = invalid_input` if the translation cannot be trusted or looks like an attack | Yes |
 | `classify` | `question` | `intent`, `complexity`, `data_source`, `route`, `doc_hints`, `search_query` | Yes (structured output) |
 | `retrieve` | `question`, `search_query`, `user_role`, `doc_hints` | `documents` (without Aswan branch chunks unless the question names Aswan, and without the score table for a certificate the question rules out); when empty, also a failed `evaluation` with reason "No documents found for the search query" | Embeddings only |
 | `generate` | `question`, `documents` | `draft_answer`, `sources`, `warnings` | Yes |
@@ -72,8 +76,8 @@ flowchart TD
 | `review_decision` | `review`, `draft_answer`, the reviewer's `ReviewDecision` | `review` (status, decision), `status`, `final_answer` | No (pauses) |
 | `await_clarification` | `question`, `final_answer` (the reviewer's question), the applicant's reply | `question` (reply appended); resets the answer, retrieval, evaluation, retry and review fields | No (pauses) |
 | `converse` | `question` | `final_answer` | Yes |
-| `out_of_scope_reply` | `question` or the validation result | `final_answer` | No (fixed text) |
-| `finalize` | everything | `final_answer`, `status` | No |
+| `out_of_scope_reply` | `question` or the validation result | `final_answer` (fixed text, in Arabic for an Arabic question) | No |
+| `finalize` | everything | `final_answer`, `warnings` (translated for an Arabic question, D19), `status` | Only for Arabic |
 
 Every node also appends one `Step` (node name, short summary, duration) to `history`. The UI shows it as the route trace, and Task 14 reads latency from it.
 
@@ -81,7 +85,8 @@ Every node also appends one `Step` (node name, short summary, duration) to `hist
 
 | After | Function | Rule |
 |---|---|---|
-| `validate_input` | `after_validation` | `status == invalid_input` → `out_of_scope_reply`; else `classify` |
+| `validate_input` | `after_validation` | `status == invalid_input` → `out_of_scope_reply`; Arabic question → `translate_input`; else `classify` |
+| `translate_input` | `after_translation` | `status == invalid_input` → `out_of_scope_reply`; else `classify` |
 | `classify` | `route_question` | Follows `route`: `retrieve`, `converse`, `out_of_scope`, `human_review` |
 | `retrieve` | `after_retrieval` | Documents found → `generate`. None found → the same retry rule as a failed evaluation: `refine_query` while `retry_count < MAX_RETRIES`, otherwise `human_review` (reason `insufficient_evidence`) |
 | `evaluate` | `after_evaluation` | Passed and no "needs confirmation" source → `finalize`. Passed but a **cited** source (in `sources`) has `needs_confirmation` → `human_review` (reason `needs_confirmation`). Failed and `retry_count < MAX_RETRIES` → `refine_query`. Failed at the limit → `human_review` (reason `insufficient_evidence`) |
@@ -115,6 +120,8 @@ For `multi_step` questions the classifier fills `doc_hints` with the documents i
 classDiagram
     class GraphState {
         question: str
+        original_question: str
+        language: Language
         user_role: UserRole
         intent: Intent
         complexity: Complexity
@@ -166,7 +173,7 @@ classDiagram
 
 Rules:
 
-- `question` is never overwritten. `refine_query` changes only `search_query`, so the answer and the evaluation always judge against what the applicant actually asked.
+- `question` is never overwritten by a model rewrite. `refine_query` changes only `search_query`, so the answer and the evaluation always judge against what the applicant actually asked. The one exception is `translate_input` (D19): for an Arabic question, `question` becomes its checked English translation and `original_question` keeps the Arabic words.
 - `documents` holds only the latest retrieval. Earlier queries are kept in `refined_queries`.
 - `refined_queries` and `history` are append-only (LangGraph `operator.add` reducer).
 - `retry_count` counts refinements, starts at 0, and is the only thing the retry edge reads to stop the loop.
@@ -223,13 +230,14 @@ get_result(thread_id: str, viewer_role: UserRole) -> GraphResult      # read a t
 
 All four must use the same compiled graph, because the in-memory checkpointer lives inside it; by default they share `get_graph()`. They raise `ReviewError` (and leave a paused run paused) when the thread is not waiting for that step, the decision is refused, or a `thread_id` is reused. Only a reviewer gets `draft_answer`, the reviewer's `note`, and the evaluation reason of a draft that was not sent.
 
-**`GraphInput`:** `question`, `thread_id` (a new one for every question, D16), `user_role`.
+**`GraphInput`:** `question`, `thread_id` (a new one for every question, D16), `user_role`, and an optional `language` (`en` by default, or `ar`, D19).
 
 **`GraphResult`:**
 
 | Field | UI uses it for |
 |---|---|
-| `question` | The question as asked, including any clarification reply; the reviewer panel shows it |
+| `question` | The question as asked, including any clarification reply; the reviewer panel shows it. For an Arabic question, its English translation |
+| `language`, `original_question` | The language chosen, and the applicant's own Arabic words (the reviewer panel shows them under the question) |
 | `status` | The status badge, and whether to show the review panel |
 | `intent`, `complexity`, `route` | "Routing decision" panel |
 | `answer` | The answer shown to the applicant (empty while waiting for review) |
@@ -251,7 +259,7 @@ The React app cannot call Python, so `src/api/app.py` wraps the four functions (
 | Endpoint | Calls | Access |
 |---|---|---|
 | `GET /api/providers` | The models this server offers: `default`, `available`, `models` | Applicant |
-| `POST /api/questions` with `question` and an optional `provider` (`ollama` or `gemini`) | `run()` | Applicant |
+| `POST /api/questions` with `question`, an optional `provider` (`ollama` or `gemini`) and an optional `language` (`en` or `ar`) | `run()` | Applicant |
 | `GET /api/questions/{thread_id}` | `get_result(..., "applicant")` | Applicant |
 | `POST /api/questions/{thread_id}/clarification` with `reply` | `answer_clarification()` | Applicant |
 | `GET /api/reviews` | `get_result(..., "reviewer")` for each waiting thread | Reviewer |

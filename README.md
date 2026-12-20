@@ -64,6 +64,8 @@ flowchart TD
     I --> Z
 ```
 
+Arabic questions (chosen with the English | العربية button) take one more step: they are translated into English after validation, run through this same graph, and the answer is translated back (decision D19, [details](DOCS/evaluation/ARABIC.md)).
+
 The full diagram, the state schema, the data formats and the API are in [Architecture](DOCS/architecture/ARCHITECTURE.md). The reasons and tradeoffs are in the [decision log](DOCS/architecture/DECISIONS.md).
 
 ## Sample Queries
@@ -204,6 +206,7 @@ The test set is `data/sample_queries.json` (used while tuning) plus `data/evalua
 - [Final review: submission, contributions, demonstration and setup check](DOCS/testing/FINAL_REVIEW.md)
 - [Evaluation: test set, metrics and results](DOCS/evaluation/EVALUATION.md)
 - [PEFT bonus: LoRA fine-tuned question classifier](DOCS/evaluation/PEFT.md)
+- [Arabic support: how it works, tests and limits](DOCS/evaluation/ARABIC.md)
 - [Technical report (PDF)](DOCS/reports/final_report.pdf) and [how to rebuild it](DOCS/reports/README.md)
 - [Interface demo, step by step](DOCS/evaluation/UI_DEMO.md)
 - [Course project specification](DOCS/requirements/Agentic%20RAG%20System%20Project.pdf)

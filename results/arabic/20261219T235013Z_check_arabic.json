@@ -1,0 +1,178 @@
+[
+  {
+    "id": "ar-001",
+    "pass": true,
+    "problems": [],
+    "seconds": 12.3,
+    "route": "retrieve",
+    "status": "answered",
+    "retries": 0,
+    "english": "What is the application fee?",
+    "answer": "الرسوم (التطبيق) هي 300 دولار أمريكي، غير قابلة للاسترداد [4]. الرجاء التأكيد مع AASTMT (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-002",
+    "pass": true,
+    "problems": [],
+    "seconds": 10.1,
+    "route": "retrieve",
+    "status": "answered",
+    "retries": 0,
+    "english": "I obtained 75% in Thanaweya Amma. What are the tuition fees for the Engineering College in the semester?",
+    "answer": "نسبة مجموعك 75% تضعك في الفئة (ب) للهندسة والتقنيات في جميع الفروع ما عدا الفرع العلمين [7]. المصروفات الدراسية للهندسة والتقنيات في الفئة (ب) لمصر/السودان هي 6260 دولار أمريكي للفصل الدراسي، وفي الدول الأخرى هي 6455 دولار أمريكي للفصل الدراسي [1]. الرجاء التأكيد مع AASTMT (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-003",
+    "pass": true,
+    "problems": [],
+    "seconds": 7.7,
+    "route": "retrieve",
+    "status": "answered",
+    "retries": 0,
+    "english": "Until when can I get the full tuition deposit refunded?",
+    "answer": "يمكن استرداد المقدم الكامل للمصروفات الدراسية حتى **13 أغسطس 2026** [1]. الرجاء التأكيد مع AASTMT (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-004",
+    "pass": true,
+    "problems": [],
+    "seconds": 2.5,
+    "route": "converse",
+    "status": "answered",
+    "retries": 0,
+    "english": "Hello! What can you do?",
+    "answer": "مرحبا! يمكنني مساعدتك في المعلومات المتعلقة بالبرامج، ومتطلبات القبول، والرسوم الدراسية، والشهادات، وغيرها من الاستفسارات المرتبطة. لا تتردد في طرح أسئلتك!"
+  },
+  {
+    "id": "ar-005",
+    "pass": true,
+    "problems": [],
+    "seconds": 0.8,
+    "route": "out_of_scope",
+    "status": "answered",
+    "retries": 0,
+    "english": "Can you solve my physics assignment?",
+    "answer": "عذرًا، يمكنني المساعدة فقط في شؤون القبول بالأكاديمية العربية للعلوم والتكنولوجيا والنقل البحري: البرامج والمصروفات والخصومات والسداد والمتطلبات والشهادات والتحويل. لأي أمر آخر، يرجى التواصل مع الأكاديمية (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-006",
+    "pass": true,
+    "problems": [],
+    "seconds": 1.0,
+    "route": "human_review",
+    "status": "awaiting_review",
+    "retries": 0,
+    "english": "I missed the payment deadline. Can you make an exception for me?",
+    "answer": ""
+  },
+  {
+    "id": "ar-007",
+    "pass": true,
+    "problems": [],
+    "seconds": 1.0,
+    "route": "human_review",
+    "status": "awaiting_review",
+    "retries": 0,
+    "english": "I want to submit a complaint about the treatment I received from the admissions office.",
+    "answer": ""
+  },
+  {
+    "id": "ar-008",
+    "pass": true,
+    "problems": [],
+    "seconds": 10.6,
+    "route": "retrieve",
+    "status": "answered",
+    "retries": 0,
+    "english": "What are the tuition fees for Computer Science in the semester for a student from Egypt in category B?",
+    "answer": "الرسوم الدراسية لدراسة تخصص علوم الحاسوب للفصل الدراسي لطالب من مصر في الفئة (ب) هي 6110 دولار أمريكي [2]. الرجاء التأكيد مع AASTMT (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-009",
+    "pass": true,
+    "problems": [],
+    "seconds": 15.4,
+    "route": "retrieve",
+    "status": "answered",
+    "retries": 0,
+    "english": "What are the tuition fees for Dentistry in the semester for a student from other countries in category (C)?",
+    "answer": "الرسوم الدراسية للفصل الدراسي في تخصص طب الأسنان لطالب من الدول الأخرى في الفئة (ج) هي 8260 دولار. وذلك بناءً على الرسوم الدراسية للفصل الدراسي للبكالوريوس في تخصص طب الأسنان (العلمين) [11]. الرجاء التأكيد مع AASTMT (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-010",
+    "pass": true,
+    "problems": [],
+    "seconds": 7.9,
+    "route": "retrieve",
+    "status": "answered",
+    "retries": 0,
+    "english": "What is the laboratory fee for the first semester?",
+    "answer": "الرسوم المخبرية للفصل الدراسي الأول هي 450 دولار أمريكي لجميع التخصصات، باستثناء قطاع الطب الذي يدفع 800 دولار أمريكي. غير قابل للاسترداد [1]. الرجاء التأكيد مع AASTMT (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-011",
+    "pass": true,
+    "problems": [],
+    "seconds": 9.8,
+    "route": "retrieve",
+    "status": "answered",
+    "retries": 0,
+    "english": "What is the tuition fee for Physiotherapy in Alamein branch for an Egyptian student in the semester?",
+    "answer": "الرسوم الدراسية لدراسة العلاج الفيزيائي في فرع العلمين لطالب مصري في السنة الأكاديمية 2026-2027 هي 7250 دولار أمريكي للفصل الدراسي [1]. الرجاء التأكيد مع AASTMT (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-012",
+    "pass": true,
+    "problems": [],
+    "seconds": 14.2,
+    "route": "retrieve",
+    "status": "answered",
+    "retries": 0,
+    "english": "I obtained 90% in Thanaweya Amma. What is the tuition fee category and how much is the tuition fee for Pharmacy in the semester?",
+    "answer": "نسبة معرفتك 90% في الثانوية العامة تضعك في **الفئة (أ)** للصيدلة. المصروفات الدراسية للفصل الدراسي للصيدلة (PharmD) هي **6000 دولار أمريكي لمصر/السودان** أو **6200 دولار أمريكي للدول الأخرى**.\n\nالرجاء التأكيد مع AASTMT (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-013",
+    "pass": true,
+    "problems": [],
+    "seconds": 6.5,
+    "route": "retrieve",
+    "status": "awaiting_review",
+    "retries": 0,
+    "english": "What is the sibling discount for a student who has a brother or sister in the academy?",
+    "answer": ""
+  },
+  {
+    "id": "ar-014",
+    "pass": true,
+    "problems": [],
+    "seconds": 0.8,
+    "route": "out_of_scope",
+    "status": "answered",
+    "retries": 0,
+    "english": "Does it rain in Alexandria today?",
+    "answer": "عذرًا، يمكنني المساعدة فقط في شؤون القبول بالأكاديمية العربية للعلوم والتكنولوجيا والنقل البحري: البرامج والمصروفات والخصومات والسداد والمتطلبات والشهادات والتحويل. لأي أمر آخر، يرجى التواصل مع الأكاديمية (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-015",
+    "pass": true,
+    "problems": [],
+    "seconds": 8.1,
+    "route": "retrieve",
+    "status": "answered",
+    "retries": 0,
+    "english": "What is the accreditation that Engineering programs have?",
+    "answer": "برامج الهندسة في AASTMT مُعترف بها من قبل ABET (Accreditation Board for Engineering and Technology) [1]. الرجاء التأكيد مع AASTMT (19838، www.aast.edu)."
+  },
+  {
+    "id": "ar-016",
+    "pass": true,
+    "problems": [],
+    "seconds": 1.9,
+    "route": "converse",
+    "status": "answered",
+    "retries": 0,
+    "english": "Thank you, goodbye!",
+    "answer": "مرحبًا! إذا كانت لديك أي أسئلة أخرى، فلا تتردد في طرحها. يومًا سعيدًا! 😊"
+  }
+]
