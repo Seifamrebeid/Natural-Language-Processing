@@ -55,6 +55,7 @@ class Node(StrEnum):
     """Graph node names. The UI shows them in the step history."""
 
     VALIDATE_INPUT = "validate_input"
+    TRANSLATE_INPUT = "translate_input"  # only for language == "ar": the question becomes English
     CLASSIFY = "classify"
     RETRIEVE = "retrieve"
     GENERATE = "generate"
@@ -110,6 +111,13 @@ class EscalationReason(StrEnum):
     STAFF_REFERRAL = "staff_referral"  # a case escalation.md says staff must decide
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"  # retry limit reached
     NEEDS_CONFIRMATION = "needs_confirmation"  # the evidence is marked "needs confirmation"
+
+
+class Language(StrEnum):
+    """The language the applicant writes in and reads answers in (decision D19)."""
+
+    ENGLISH = "en"
+    ARABIC = "ar"  # the question is translated to English for the graph, and the answer back
 
 
 class UserRole(StrEnum):
@@ -235,8 +243,10 @@ class GraphState(TypedDict):
     """
 
     # Input
-    question: str  # the applicant's words after validation; never overwritten
+    question: str  # the applicant's words after validation; never overwritten (Arabic: its English translation)
     user_role: UserRole
+    language: Language  # "ar": the question was translated, and the answer is translated back (D19)
+    original_question: str  # the Arabic question as typed; "" when the applicant wrote English
     # Classification
     intent: Intent | None
     complexity: Complexity | None
@@ -273,6 +283,7 @@ class GraphInput(TypedDict):
     question: str
     thread_id: str  # one per conversation; the checkpointer stores state under it
     user_role: UserRole
+    language: NotRequired[Language]  # default English
 
 
 class GraphResult(TypedDict):
@@ -280,6 +291,8 @@ class GraphResult(TypedDict):
 
     thread_id: str
     question: str  # the applicant's question (with any clarification), so a reviewer sees what was asked
+    language: Language
+    original_question: str  # the Arabic text as typed; "" for English questions
     status: WorkflowStatus
     intent: Intent | None
     complexity: Complexity | None

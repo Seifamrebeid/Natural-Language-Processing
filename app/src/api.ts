@@ -4,7 +4,7 @@
 // is an HttpOnly cookie that the browser sends itself (credentials: "include");
 // this code never sees it.
 
-import type { DecisionInput, GraphResult, HistoryItem, ProvidersInfo } from "./types";
+import type { DecisionInput, GraphResult, HistoryItem, Language, ProvidersInfo } from "./types";
 
 const BASE = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
@@ -49,8 +49,8 @@ const thread = (id: string) => encodeURIComponent(id);
 export const api = {
   providers: () => call<ProvidersInfo>("/api/providers"),
 
-  ask: (question: string, provider?: string) =>
-    call<GraphResult>("/api/questions", { method: "POST", body: JSON.stringify({ question, provider }) }),
+  ask: (question: string, provider?: string, language: Language = "en") =>
+    call<GraphResult>("/api/questions", { method: "POST", body: JSON.stringify({ question, provider, language }) }),
 
   get: (threadId: string) => call<GraphResult>(`/api/questions/${thread(threadId)}`),
 

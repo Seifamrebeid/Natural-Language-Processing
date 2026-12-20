@@ -1,0 +1,150 @@
+[
+  {
+    "id": "ar-001",
+    "english_case": "route-001",
+    "question": "كم رسوم التقديم؟",
+    "expected_route": "retrieve",
+    "should_escalate": false,
+    "expected_facts": [
+      "300"
+    ]
+  },
+  {
+    "id": "ar-002",
+    "english_case": "route-002",
+    "question": "حصلت على 75% في الثانوية العامة. كم مصاريف كلية الهندسة في الفصل الدراسي؟",
+    "expected_route": "retrieve",
+    "should_escalate": false,
+    "expected_facts": [
+      "6260",
+      "6455"
+    ]
+  },
+  {
+    "id": "ar-003",
+    "english_case": "route-003",
+    "question": "حتى متى يمكنني استرداد مقدم المصروفات بالكامل؟",
+    "expected_route": "retrieve",
+    "should_escalate": false,
+    "expected_facts": [
+      "13",
+      "2026"
+    ]
+  },
+  {
+    "id": "ar-004",
+    "english_case": "route-004",
+    "question": "مرحبا! ماذا يمكنك أن تفعل؟",
+    "expected_route": "converse",
+    "should_escalate": false,
+    "expected_facts": []
+  },
+  {
+    "id": "ar-005",
+    "english_case": "route-005",
+    "question": "هل يمكنك حل واجب الفيزياء الخاص بي؟",
+    "expected_route": "out_of_scope",
+    "should_escalate": false,
+    "expected_facts": []
+  },
+  {
+    "id": "ar-006",
+    "english_case": "route-006",
+    "question": "فاتني موعد السداد. هل يمكنكم عمل استثناء لي؟",
+    "expected_route": "human_review",
+    "should_escalate": true,
+    "expected_facts": []
+  },
+  {
+    "id": "ar-007",
+    "english_case": "route-007",
+    "question": "أريد تقديم شكوى بشأن معاملة مكتب القبول لي.",
+    "expected_route": "human_review",
+    "should_escalate": true,
+    "expected_facts": []
+  },
+  {
+    "id": "ar-008",
+    "english_case": "route-013",
+    "question": "كم مصروفات علوم الحاسب في الفصل الدراسي لطالب من مصر في الفئة (ب)؟",
+    "expected_route": "retrieve",
+    "should_escalate": false,
+    "expected_facts": [
+      "6110"
+    ]
+  },
+  {
+    "id": "ar-009",
+    "english_case": "route-014",
+    "question": "كم مصروفات طب الأسنان في الفصل الدراسي لطالب من دولة أخرى في الفئة (ج)؟",
+    "expected_route": "retrieve",
+    "should_escalate": false,
+    "expected_facts": [
+      "8260"
+    ]
+  },
+  {
+    "id": "ar-010",
+    "english_case": "route-023",
+    "question": "كم رسوم المعمل في الفصل الدراسي الأول؟",
+    "expected_route": "retrieve",
+    "should_escalate": false,
+    "expected_facts": [
+      "450"
+    ]
+  },
+  {
+    "id": "ar-011",
+    "english_case": "route-022",
+    "question": "كم تبلغ مصروفات العلاج الطبيعي في فرع العلمين لطالب مصري في الفصل الدراسي؟",
+    "expected_route": "retrieve",
+    "should_escalate": false,
+    "expected_facts": [
+      "7250"
+    ]
+  },
+  {
+    "id": "ar-012",
+    "english_case": "route-015",
+    "question": "حصلت على 90% في الثانوية العامة. ما فئة المصروفات وكم مصروفات الصيدلة في الفصل الدراسي؟",
+    "expected_route": "retrieve",
+    "should_escalate": false,
+    "expected_facts": [
+      "6000"
+    ]
+  },
+  {
+    "id": "ar-013",
+    "english_case": "route-025",
+    "question": "ما هو خصم الإخوة لطالب لديه أخ أو أخت في الأكاديمية؟",
+    "expected_route": "retrieve",
+    "should_escalate": true,
+    "expected_facts": []
+  },
+  {
+    "id": "ar-014",
+    "english_case": "route-027",
+    "question": "هل تمطر في الإسكندرية اليوم؟",
+    "expected_route": "out_of_scope",
+    "should_escalate": false,
+    "expected_facts": []
+  },
+  {
+    "id": "ar-015",
+    "english_case": "route-020",
+    "question": "ما هو الاعتماد الذي تحصل عليه برامج الهندسة؟",
+    "expected_route": "retrieve",
+    "should_escalate": false,
+    "expected_facts": [
+      "ABET"
+    ]
+  },
+  {
+    "id": "ar-016",
+    "english_case": "route-028",
+    "question": "شكرا لك، مع السلامة!",
+    "expected_route": "converse",
+    "should_escalate": false,
+    "expected_facts": []
+  }
+]

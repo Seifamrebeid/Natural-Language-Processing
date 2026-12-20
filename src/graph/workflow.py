@@ -27,7 +27,14 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command
 
 from src.config import Settings, load_settings
-from src.edges.conditions import after_evaluation, after_retrieval, after_review, after_validation, route_question
+from src.edges.conditions import (
+    after_evaluation,
+    after_retrieval,
+    after_review,
+    after_translation,
+    after_validation,
+    route_question,
+)
 from src.human_loop.review import (
     ReviewError,
     await_clarification,
@@ -36,12 +43,13 @@ from src.human_loop.review import (
     review_decision,
 )
 from src.llm.client import LLMError, get_llm
-from src.nodes import answering, routing
+from src.nodes import answering, routing, translation
 from src.retrieval.store import RetrievalError, retrieve
 from src.schemas import (
     GraphInput,
     GraphResult,
     GraphState,
+    Language,
     Node,
     ReviewDecision,
     ReviewStatus,
@@ -63,6 +71,7 @@ def build_graph(
 
     graph = StateGraph(GraphState)
     graph.add_node(Node.VALIDATE_INPUT, partial(routing.validate_input, max_chars=settings.max_query_chars))
+    graph.add_node(Node.TRANSLATE_INPUT, partial(translation.translate_input, llm=llm))
     graph.add_node(Node.CLASSIFY, partial(routing.classify, llm=llm))
     graph.add_node(Node.CONVERSE, partial(routing.converse, llm=llm))
     graph.add_node(Node.OUT_OF_SCOPE_REPLY, routing.out_of_scope_reply)
@@ -71,12 +80,13 @@ def build_graph(
     graph.add_node(Node.EVALUATE, partial(answering.evaluate, llm=llm, threshold=settings.quality_threshold))
     graph.add_node(Node.REFINE_QUERY, partial(answering.refine_query, llm=llm))
     graph.add_node(Node.HUMAN_REVIEW, routing.human_review)
-    graph.add_node(Node.REVIEW_DECISION, review_decision)
-    graph.add_node(Node.AWAIT_CLARIFICATION, await_clarification)
-    graph.add_node(Node.FINALIZE, routing.finalize)
+    graph.add_node(Node.REVIEW_DECISION, partial(review_decision, llm=llm))
+    graph.add_node(Node.AWAIT_CLARIFICATION, partial(await_clarification, llm=llm))
+    graph.add_node(Node.FINALIZE, partial(routing.finalize, llm=llm))
 
     graph.add_edge(START, Node.VALIDATE_INPUT)
     graph.add_conditional_edges(Node.VALIDATE_INPUT, after_validation)
+    graph.add_conditional_edges(Node.TRANSLATE_INPUT, after_translation)
     graph.add_conditional_edges(Node.CLASSIFY, route_question)
     graph.add_conditional_edges(Node.RETRIEVE, partial(after_retrieval, max_retries=settings.max_retries))
     graph.add_edge(Node.GENERATE, Node.EVALUATE)
@@ -95,6 +105,7 @@ def build_graph(
 def initial_state(request: GraphInput) -> GraphState:
     return GraphState(
         question=request["question"], user_role=UserRole(request["user_role"]),
+        language=Language(request.get("language", Language.ENGLISH)), original_question="",
         intent=None, complexity=None, data_source=None, route=None, doc_hints=[],
         search_query="", documents=[], draft_answer="", final_answer="", sources=[],
         warnings=[], evaluation=None, retry_count=0, refined_queries=[],
@@ -216,7 +227,8 @@ def to_result(thread_id: str, state: GraphState, viewer_role: UserRole = UserRol
             review = {**review, "decision": {k: v for k, v in review["decision"].items() if k != "note"}}
         draft = ""
     return GraphResult(
-        thread_id=thread_id, question=state["question"], status=state["status"], intent=state["intent"],
+        thread_id=thread_id, question=state["question"], language=state.get("language", Language.ENGLISH),
+        original_question=state.get("original_question", ""), status=state["status"], intent=state["intent"],
         complexity=state["complexity"], route=state["route"], answer=state["final_answer"],
         draft_answer=draft, sources=state["sources"], warnings=state["warnings"],
         evaluation=evaluation, retry_count=state["retry_count"],

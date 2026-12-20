@@ -1,11 +1,19 @@
 """Conditional edges: each reads the state and names the next node
 (ARCHITECTURE.md, section 4)."""
 
-from src.schemas import GraphState, Node, ReviewAction, Route, WorkflowStatus
+from src.schemas import GraphState, Language, Node, ReviewAction, Route, WorkflowStatus
 
 
 def after_validation(state: GraphState) -> str:
     if state["status"] == WorkflowStatus.INVALID_INPUT:
+        return Node.OUT_OF_SCOPE_REPLY
+    if state.get("language") == Language.ARABIC:
+        return Node.TRANSLATE_INPUT  # the rest of the graph works in English (decision D19)
+    return Node.CLASSIFY
+
+
+def after_translation(state: GraphState) -> str:
+    if state["status"] == WorkflowStatus.INVALID_INPUT:  # the translation failed its number check
         return Node.OUT_OF_SCOPE_REPLY
     return Node.CLASSIFY
 

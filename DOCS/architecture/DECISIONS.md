@@ -26,6 +26,7 @@ The design these decisions produce is in [ARCHITECTURE.md](ARCHITECTURE.md).
 | D16 | Pause in a separate node, one shared graph, one thread per question | Accepted 2026-12-14 |
 | D17 | React interface with a FastAPI service in front of the graph | Proposed 2026-12-14 |
 | D18 | Optional applicant accounts with saved chat history | Proposed 2026-12-14 |
+| D19 | Arabic questions are translated in, answered in English, and translated back | Proposed 2026-12-20 |
 
 ---
 
@@ -174,3 +175,19 @@ Closes the gap noted in `DOCS/planning/HANDOFF.md`: nothing carried the applican
 
 **Tradeoffs:** Saving chats means storing what applicants type, which can include personal details, so it is opt-in, collects no email or name, lets the applicant delete it, and stays out of the repository and the logs. Browser-only storage would keep nothing on the server but would not follow the applicant to another device and could not show staff decisions made after the tab closed. Email or Google sign-in would allow password reset but collects more personal data and needs an email service or OAuth setup; without it, a forgotten password means a new account. The store uses only Python's standard library (sqlite3, hashlib), so it adds no dependency. Saved history does not change D14: each question is still answered on its own. Paused runs are still lost on restart (D10); a SQLite checkpointer would fix that and could share the same file later.
 
+## D19: Arabic questions are translated in, answered in English, and translated back
+
+**Decision:** An applicant can choose Arabic in the interface (`language: "ar"` in the request). The graph, the knowledge base and the code checks (fee tables, score categories, deadlines) stay in English. A new node, `translate_input`, runs after `validate_input` for an Arabic question and writes the English translation to `question` and what the applicant typed to `original_question`. The graph then runs unchanged. `finalize` translates the answer and the warnings into Modern Standard Arabic (`review_decision` and `await_clarification` do the same for staff replies). Replies that are fixed text (out of scope, invalid input, staff rejection) exist as Arabic constants and need no model call.
+
+**Every translation is checked in code**, because a wrong number is worse than an English answer:
+
+- it must contain exactly the same numbers as the text it came from (digit style and thousands separators are ignored);
+- it must name the same campuses (the model once turned "Alamein" into "10th of October");
+- it must be in the target language;
+- one retry is allowed. If an Arabic question still cannot be translated reliably, it is refused politely and nothing is guessed. If an answer cannot be translated, it stays in English with a warning in both languages.
+
+The translated question is checked again with `looks_like_injection`, so a question cannot hide an instruction in Arabic that the filter would catch in English. Staff see the English question and the draft in English, with the applicant's Arabic words under the question. If staff write in English, the applicant gets an Arabic version; if they write in Arabic, it is sent as written. A staff question to the applicant and the applicant's reply are translated the same way.
+
+**Options:** English only; a multilingual embedding model and a bilingual knowledge base (the Arabic documents, re-indexed); translate at the edges and keep the English pipeline (chosen).
+
+**Tradeoffs:** Re-indexing the Arabic documents would avoid translating answers, but it means a second knowledge base to keep in step, new embeddings and a new evaluation of retrieval, prompts and the code checks (they read English text). Translating at the edges reuses everything that was measured, and the number and campus checks protect the facts that matter. The cost is two or three more model calls per Arabic question (about 2 to 4 seconds), and a translation can still be awkward: the checks protect numbers and campuses, not wording. D2 is kept in spirit: `question` is no longer what the applicant typed, but `original_question` is, and only a verified translation replaces it. The sources, tab names and technical labels stay in English. Arabic quality was checked on 16 questions by rules, not by a native speaker ([results](../evaluation/ARABIC.md)).

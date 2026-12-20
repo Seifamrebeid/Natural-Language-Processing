@@ -52,7 +52,7 @@ from src.api.accounts import AccountError, AccountStore
 from src.config import Settings, load_settings
 from src.graph import workflow
 from src.human_loop.review import ReviewError
-from src.schemas import GraphResult, ReviewAction, ReviewDecision, UserRole, WorkflowStatus
+from src.schemas import GraphResult, Language, ReviewAction, ReviewDecision, UserRole, WorkflowStatus
 
 Provider = Literal["ollama", "gemini"]
 PROVIDERS: tuple[Provider, ...] = ("ollama", "gemini")
@@ -70,6 +70,7 @@ MAX_CREDENTIAL = 200
 class QuestionIn(BaseModel):
     question: str = Field(max_length=MAX_TEXT)
     provider: Provider | None = None  # None: the server's LLM_PROVIDER
+    language: Language = Language.ENGLISH  # "ar": translated to English for the graph, answered in Arabic (D19)
 
 
 class ClarificationIn(BaseModel):
@@ -214,7 +215,12 @@ def create_app(
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST, f"{provider} is not available on this server (no GOOGLE_API_KEY)."
             )
-        request = {"question": body.question, "thread_id": str(uuid.uuid4()), "user_role": UserRole.APPLICANT}
+        request = {
+            "question": body.question,
+            "thread_id": str(uuid.uuid4()),
+            "user_role": UserRole.APPLICANT,
+            "language": body.language,
+        }
         response = respond(workflow.run(request, graph=graph_for(provider)), provider)
         if user:
             accounts.add_message(user[0], response["thread_id"], "user", text=body.question)

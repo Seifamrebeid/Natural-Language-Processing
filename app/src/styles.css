@@ -938,6 +938,18 @@ input:focus {
   background: #e7ebf2;
 }
 
+.chat-bar .bar-gap {
+  margin-inline-start: 10px;
+}
+
+/* The applicant's own Arabic wording, shown under its English translation for staff */
+.question-original {
+  margin: 4px 0 0;
+  color: var(--muted, #5b6577);
+  font-size: 0.92rem;
+  text-align: start;
+}
+
 .seg:disabled {
   opacity: 0.45;
   cursor: not-allowed;
