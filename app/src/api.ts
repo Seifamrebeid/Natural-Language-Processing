@@ -4,7 +4,7 @@
 // is an HttpOnly cookie that the browser sends itself (credentials: "include");
 // this code never sees it.
 
-import type { DecisionInput, GraphResult, HistoryItem, ProvidersInfo, Step, StreamEvent } from "./types";
+import type { DecisionInput, GraphResult, HistoryItem, ProvidersInfo, Step, StreamEvent, Turn } from "./types";
 
 const BASE = (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
@@ -59,14 +59,19 @@ async function errorDetail(response: Response): Promise<string> {
 
 // POST /api/questions/stream: the server writes one JSON object per line as each
 // step of the graph finishes, then the result. onStep sees every step on arrival.
-async function askStream(question: string, provider: string | undefined, onStep: (step: Step) => void): Promise<GraphResult> {
+async function askStream(
+  question: string,
+  provider: string | undefined,
+  onStep: (step: Step) => void,
+  history: Turn[] = [],
+): Promise<GraphResult> {
   let response: Response;
   try {
     response = await fetch(`${BASE}/api/questions/stream`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, provider }),
+      body: JSON.stringify({ question, provider, history }),
     });
   } catch {
     throw new ApiError(0, `Cannot reach the API at ${BASE}. Is it running?`);

@@ -253,7 +253,7 @@ The React app cannot call Python, so `src/api/app.py` wraps the four functions (
 | Endpoint | Calls | Access |
 |---|---|---|
 | `GET /api/providers` | The models this server offers: `default`, `available`, `models` | Applicant |
-| `POST /api/questions` with `question` and an optional `provider` (`ollama` or `gemini`) | `run()` | Applicant |
+| `POST /api/questions` with `question`, an optional `provider` (`ollama` or `gemini`) and an optional `history` (earlier `{question, answer}` pairs, at most 10) | `run()`; with `history`, a follow-up is first completed into a full question (`src/follow_up.py`, D21) and the result has `asked`, what the applicant typed | Applicant |
 | `POST /api/questions/stream`, same body | `run_stream()`: one JSON object per line, `{"type": "step", "step": ...}` as each node finishes, then `{"type": "result", "result": ...}` (or `{"type": "error", "message": ...}` if the server fails part-way) (D20) | Applicant |
 | `POST /api/warmup` | Loads the Ollama models and Whisper in the background; returns `{"started": bool}` (D20) | Applicant |
 | `GET /api/voice` | What voice the server offers: `{"transcribe": bool, "voices": ["ar", "en"]}` | Applicant |

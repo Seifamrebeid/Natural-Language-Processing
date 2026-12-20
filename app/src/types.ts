@@ -50,9 +50,16 @@ export interface ReviewState {
   decision: ReviewDecision | null;
 }
 
+// One earlier exchange, sent with a new question so a follow-up can be understood (D21).
+export interface Turn {
+  question: string;
+  answer: string;
+}
+
 export interface GraphResult {
   thread_id: string;
-  question: string;
+  question: string; // the question the graph answered: a follow-up is completed first (D21)
+  asked?: string; // what the applicant typed, when that differs from `question`
   language?: "en" | "ar"; // the language of the question and its answer (older saved chats have none)
   status: WorkflowStatus;
   intent: string | null;

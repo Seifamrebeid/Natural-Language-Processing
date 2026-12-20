@@ -4,6 +4,7 @@ Every node takes the state, returns only the fields it changes, and appends
 one Step to `history` for the UI.
 """
 
+import json
 import time
 
 from langchain_core.language_models import BaseChatModel
@@ -110,9 +111,33 @@ def classify(state: GraphState, llm: BaseChatModel) -> dict:
 
 def converse(state: GraphState, llm: BaseChatModel) -> dict:
     started = time.perf_counter()
-    prompt = templates.for_language(templates.CONVERSE, state.get("language", "en"))
-    answer = ask(llm, prompt, templates.data_block("question", state["question"]))
-    return {"final_answer": answer, "history": step(Node.CONVERSE, "replied", started)}
+    language = state.get("language", "en")
+    prompt = templates.for_language(templates.CONVERSE, language)
+    text = ask(llm, prompt, templates.data_block("question", state["question"]))
+    kind, answer = _small_talk(text, language)
+    return {"final_answer": answer, "history": step(Node.CONVERSE, f"replied ({kind})", started)}
+
+
+def _small_talk(text: str, language: str) -> tuple[str, str]:
+    """The kind CONVERSE named and the reply to send.
+
+    A known kind gets its fixed reply; "other" gets the model's own reply. A reply
+    that is not the expected JSON is sent as it is, as before this format existed.
+    """
+    start = text.find("{")
+    try:
+        reply = json.JSONDecoder().raw_decode(text, start)[0] if start >= 0 else None
+    except json.JSONDecodeError:
+        reply = None
+    if not isinstance(reply, dict):
+        return "other", text
+    kind = str(reply.get("kind", "other"))
+    fixed = templates.small_talk_reply(kind, language)
+    if fixed:
+        return kind, fixed
+    written = str(reply.get("reply") or "").strip()
+    # "other" without a reply of its own: say what the assistant can do.
+    return "other", written or templates.small_talk_reply("capabilities", language)
 
 
 def out_of_scope_reply(state: GraphState) -> dict:

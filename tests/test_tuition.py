@@ -79,6 +79,10 @@ def test_note_names_only_the_applicants_price_group() -> None:
         (PHARMACY, "Category A, 6200 USD.", "for other countries, not Egypt/Sudan"),
         ("Dentistry in category C for another country?", "7,990 USD.", "for Egypt/Sudan, not other countries"),
         (ENGINEERING, "Alamein: $5810. Other branches: $6455 for category B.", "does not say so"),
+        # Seen in an Arabic answer: "except Alamein" lost, so 6260 became Alamein's price.
+        (ENGINEERING, "الفئة B لجميع الفروع عدا العلمين. المصاريف للفرع العلمين هي 6260 USD و6455 USD لطلاب الدول الأخرى.",
+         "gives it for Alamein"),
+        (ENGINEERING, "At the Alamein branch, category B is 6260 USD for Egypt/Sudan.", "gives it for Alamein"),
     ],
 )
 def test_an_amount_from_the_wrong_column_is_reported(question: str, answer: str, problem: str) -> None:
@@ -94,6 +98,9 @@ def test_an_amount_from_the_wrong_column_is_reported(question: str, answer: str,
         ("How much is Engineering?", "5360 to 7175 USD."),
         ("Pharmacy PharmD in category A with an Egyptian secondary certificate?", "6200 USD for other countries."),
         ("Pharmacy PharmD in category A for a non-Egyptian?", "6200 USD."),
+        (ENGINEERING, "Category B at all branches except Alamein: 6260 USD for Egypt/Sudan or 6455 USD for other countries."),
+        (ENGINEERING, "المصروفات لجميع الفروع عدا العلمين 6260 USD لطلاب مصر والسودان و6455 USD لطلاب الدول الأخرى."),
+        (ENGINEERING, "6260 USD for Egypt/Sudan, or at Alamein 5810 USD (6455 USD for other countries)."),
     ],
 )
 def test_right_amounts_are_not_reported(question: str, answer: str) -> None:

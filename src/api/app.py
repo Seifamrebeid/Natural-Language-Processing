@@ -6,6 +6,7 @@ Endpoints (DOCS/architecture/ARCHITECTURE.md, section 9):
 
     GET    /api/providers                           which models can answer
     POST   /api/questions                           applicant asks          -> run()
+                                                    (with "history", a follow-up is completed first: D21)
     POST   /api/questions/stream                    the same, with live steps -> run_stream()
     POST   /api/warmup                              load the local models before the first question
     GET    /api/voice                               what speech this server offers
@@ -59,9 +60,10 @@ from pydantic import BaseModel, Field
 
 from src.api.accounts import AccountError, AccountStore
 from src.config import Settings, load_settings
+from src import follow_up
 from src.graph import workflow
 from src.human_loop.review import ReviewError
-from src.llm.client import warm_up
+from src.llm.client import LLMError, get_llm, warm_up
 from src.speech import LANGUAGES, Speech, SpeechError
 from src.schemas import GraphResult, ReviewAction, ReviewDecision, UserRole, WorkflowStatus
 
@@ -80,11 +82,20 @@ MAX_TEXT = 20_000
 MAX_CREDENTIAL = 200
 MAX_AUDIO_BYTES = 4_000_000  # about two minutes of 16 kHz WAV; the chat stops recording at one
 MAX_SPOKEN_TEXT = 4_000
+MAX_HISTORY = 10  # exchanges a question may carry; follow_up uses the last few
+
+
+class TurnIn(BaseModel):
+    """One earlier exchange the chat shows, for follow-up questions (D21)."""
+
+    question: str = Field(max_length=MAX_TEXT)
+    answer: str = Field(max_length=MAX_TEXT)
 
 
 class QuestionIn(BaseModel):
     question: str = Field(max_length=MAX_TEXT)
     provider: Provider | None = None  # None: the server's LLM_PROVIDER
+    history: list[TurnIn] = Field(default_factory=list, max_length=MAX_HISTORY)  # oldest first
 
 
 class SpeakIn(BaseModel):
@@ -148,11 +159,13 @@ def create_app(
     graphs: dict | None = None,
     accounts: AccountStore | None = None,
     speech: Speech | None = None,
+    follow_up_llm=None,
 ) -> FastAPI:
     """Build the API.
 
     Tests pass `graph` (one stand-in graph for every provider) or `graphs` (one
-    per provider), and an `accounts` store in a temporary folder. Otherwise each
+    per provider), an `accounts` store in a temporary folder, and a stand-in
+    `follow_up_llm` that rewrites follow-up questions (src/follow_up.py). Otherwise each
     provider's graph is built on first use, so the server starts even before
     Ollama is running.
     """
@@ -280,8 +293,31 @@ def create_app(
             )
         return provider
 
-    def new_request(body: QuestionIn) -> dict:
-        return {"question": body.question, "thread_id": str(uuid.uuid4()), "user_role": UserRole.APPLICANT}
+    condensers: dict[str, object] = {}
+
+    def condenser(provider: str):
+        """The model that completes follow-up questions; the graph has its own."""
+        if follow_up_llm is not None:
+            return follow_up_llm
+        with build_lock:
+            if provider not in condensers:
+                condensers[provider] = get_llm(replace(settings, llm_provider=provider))
+            return condensers[provider]
+
+    def new_request(body: QuestionIn, provider: str) -> dict:
+        """The graph's input. A follow-up is first written as a complete question (D21)."""
+        question = body.question
+        if body.history:
+            history = [follow_up.Turn(question=t.question, answer=t.answer) for t in body.history]
+            try:
+                question = follow_up.standalone_question(condenser(provider), body.question, history)
+            except LLMError as error:
+                raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(error)) from error
+        return {"question": question, "thread_id": str(uuid.uuid4()), "user_role": UserRole.APPLICANT}
+
+    def with_asked(response: dict, body: QuestionIn) -> dict:
+        """`asked` is what the applicant typed, when the graph answered a completed version of it."""
+        return {**response, "asked": body.question} if response["question"] != body.question else response
 
     def save_question(user: User, question: str, response: dict) -> None:
         if user:
@@ -291,7 +327,7 @@ def create_app(
     @app.post("/api/questions")
     def ask(body: QuestionIn, user: User = Depends(current_user)) -> dict:
         provider = chosen_provider(body)
-        response = respond(workflow.run(new_request(body), graph=graph_for(provider)), provider)
+        response = with_asked(respond(workflow.run(new_request(body, provider), graph=graph_for(provider)), provider), body)
         save_question(user, body.question, response)
         return response
 
@@ -305,17 +341,22 @@ def create_app(
         {"type": "error", "message": "..."} instead of a result.
         """
         provider = chosen_provider(body)
-        request = new_request(body)
         provider_graph = graph_for(provider)
 
         def lines():
             try:
+                if body.history:
+                    # Said before the follow-up is completed, which takes a second.
+                    yield json.dumps({"type": "step", "step": {"node": "follow_up", "summary": "", "duration_ms": 0}}) + "\n"
+                request = new_request(body, provider)
                 for event in workflow.run_stream(request, graph=provider_graph):
                     if event["type"] == "result":
-                        response = respond(event["result"], provider)
+                        response = with_asked(respond(event["result"], provider), body)
                         save_question(user, body.question, response)
                         event = {"type": "result", "result": response}
                     yield json.dumps(event, ensure_ascii=False) + "\n"
+            except HTTPException as error:  # the follow-up could not be completed
+                yield json.dumps({"type": "error", "message": error.detail}) + "\n"
             except Exception:
                 # The status line was already sent, so the failure is reported in the stream.
                 # Model and retrieval failures never get here: the graph returns them as status "error".

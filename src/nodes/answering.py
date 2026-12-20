@@ -103,11 +103,17 @@ def uncited_marked(
     ]
 
 
-def source_warnings(sources: list[SourceRef]) -> list[str]:
-    """Notices about the cited sections; a section path already starts with the title."""
-    warnings = [f"Needs confirmation: {s['section']}" for s in sources if s["needs_confirmation"]]
+def source_warnings(sources: list[SourceRef], language: str = "en") -> list[str]:
+    """Notices about the cited sections; a section path already starts with the title.
+
+    Section names stay English in an Arabic notice: they name the English documents."""
+    confirm, preliminary = (
+        ("يحتاج إلى تأكيد", "أرقام قديمة ومبدئية") if language == ARABIC
+        else ("Needs confirmation", "Older, preliminary figures")
+    )
+    warnings = [f"{confirm}: {s['section']}" for s in sources if s["needs_confirmation"]]
     # Preliminary figures are delivered without review, but never without saying so.
-    warnings += [f"Older, preliminary figures: {s['section']}" for s in sources if "preliminary" in s["section"]]
+    warnings += [f"{preliminary}: {s['section']}" for s in sources if "preliminary" in s["section"]]
     return warnings
 
 
@@ -167,7 +173,8 @@ def generate(state: GraphState, llm: BaseChatModel) -> dict:
         )
         if source not in sources:
             sources.append(source)
-    warnings = source_warnings(sources) + passed_dates(answer, date.today())
+    language = state.get("language", "en")
+    warnings = source_warnings(sources, language) + passed_dates(answer, date.today(), language)
     return {
         "draft_answer": answer,
         "sources": sources,

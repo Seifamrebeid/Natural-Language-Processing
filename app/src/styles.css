@@ -1960,3 +1960,10 @@ body {
   border-color: rgba(31, 95, 174, 0.25);
   border-top-color: var(--primary);
 }
+
+/* "Understood as: ..." under a follow-up's answer (D21) */
+.understood-as {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  color: var(--muted, #6b7280);
+}

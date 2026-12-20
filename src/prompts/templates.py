@@ -53,7 +53,8 @@ Choose one intent. Check "escalation" first:
   rules, campuses, international programs, visiting and exchange students, and what
   AASTMT charges for student housing, meals or buses. Choose this even if you doubt
   that the documents have the answer.
-- "conversation": greetings, thanks, "what can you do?".
+- "conversation": greetings, thanks, "what can you do?", and text with no clear
+  meaning, such as random letters or keys typed by mistake.
 - "out_of_scope": anything not about AASTMT admissions.
 
 Choose complexity: "simple" (one fact from one section) or "multi_step" (several
@@ -110,10 +111,21 @@ Reply with the query only, on one line."""
 CONVERSE = f"""You are the AASTMT admissions assistant, a student project, not an
 official AASTMT service. {DATA_RULE}
 
-Reply briefly and politely to greetings or general chat. You can help with programs,
-tuition fees, fee categories, discounts, payment and refunds, admission
-requirements, certificates, transfers and international programs. Do not state any
-fee, score or rule here."""
+Decide what kind of message this is:
+- "greeting": a greeting, such as good morning or peace be upon you.
+- "thanks": thanks or thank you.
+- "capabilities": what can you do, how can you help, who are you.
+- "unclear": no clear meaning: random letters, keys typed by mistake, words that do
+  not form a sentence. Do not guess what was meant.
+- "other": any other general chat, such as "how are you?".
+
+Fixed replies are sent for the first four kinds. Only for "other", write a brief, polite
+reply in "reply". You can help with programs, tuition fees, fee categories, discounts,
+payment and refunds, admission requirements, certificates, transfers and
+international programs. Do not state any fee, score or rule.
+
+Reply with JSON only:
+{{"kind": "...", "reply": ""}}"""
 
 # --- Arabic questions ---------------------------------------------------------
 # The English prompts above are used unchanged for English questions. An Arabic
@@ -149,8 +161,10 @@ _ARABIC_ANSWER = """- Answer in Arabic (Modern Standard Arabic), briefly. Write 
   - The two price groups as "لطلاب مصر والسودان" (Egypt/Sudan) and "لطلاب الدول الأخرى"
     (other countries).
   - The branches as "العلمين" (Alamein), "أسوان" (Aswan), "الإسكندرية" (Alexandria) and
-    "القاهرة" (Cairo).
-  Use only Arabic, these Latin codes and names, and digits: never Chinese or any other language."""
+    "القاهرة" (Cairo); "all branches except Alamein" as "جميع الفروع عدا العلمين".
+  Use only Arabic, these Latin codes and names, and digits: never Chinese or any other language.
+- Keep every condition the document gives with a fact, as an English answer would, for
+  example "non-refundable" (غير قابلة للاسترداد)."""
 GENERATE_ARABIC = GENERATE.replace(
     'End with: "Please confirm with AASTMT (19838, www.aast.edu)."',
     'End with: "يرجى التأكد من الأكاديمية (19838، www.aast.edu)."',
@@ -162,7 +176,14 @@ EVALUATE_ARABIC = EVALUATE.replace(
     "translation of the question follows it. Compare meanings, numbers and amounts.\n\nDecide:",
 )
 
-CONVERSE_ARABIC = CONVERSE + "\nReply in Arabic (Modern Standard Arabic)."
+CONVERSE_ARABIC = CONVERSE.replace(
+    "Reply with JSON only:",
+    "The message is in Arabic, often Egyptian Arabic: ازيك or عامل ايه or كيف حالك (how are\n"
+    "you) is \"other\"; بتعمل ايه or تقدر تساعدني في ايه (what do you do) is \"capabilities\".\n"
+    "Choose \"unclear\" only when the words are not Arabic words or do not form a sentence.\n"
+    "Write \"reply\" in Arabic (Modern Standard Arabic) and call the Academy\n"
+    "\"الأكاديمية العربية للعلوم والتكنولوجيا والنقل البحري\".\n\nReply with JSON only:",
+)
 
 ARABIC_PROMPTS = {
     CLASSIFY: CLASSIFY_ARABIC,
@@ -223,6 +244,50 @@ FIXED_REPLIES_ARABIC = {
     OUT_OF_SCOPE_REPLY: OUT_OF_SCOPE_REPLY_ARABIC,
     REVIEW_DECLINED_REPLY: REVIEW_DECLINED_REPLY_ARABIC,
 }
+
+
+# Replies to small talk, by the kind CONVERSE names. Written here rather than by the
+# model, because the local model's Arabic small talk greeted applicants who had typed
+# random keys, answered "thanks" with "hello" and invented a name for the Academy.
+_TOPICS = (
+    "programs, tuition fees, fee categories, discounts, payment and refunds, "
+    "admission requirements, certificates, transfers and international programs"
+)
+_TOPICS_ARABIC = (
+    "البرامج والمصروفات الدراسية وفئات المصروفات والخصومات والدفع والاسترداد "
+    "وشروط القبول والشهادات والتحويل والبرامج الدولية"
+)
+SMALL_TALK_REPLIES = {
+    "greeting": (
+        f"Hello! I am the AASTMT admissions assistant, a student project. I can help with "
+        f"{_TOPICS}. What would you like to know?"
+    ),
+    "thanks": "You're welcome! If you have another admissions question, just ask.",
+    "capabilities": (
+        f"I answer questions about AASTMT admissions: {_TOPICS}. For example: "
+        '"What is the application fee?"'
+    ),
+    "unclear": (
+        "Sorry, I did not understand that. Please write your admissions question again, "
+        'for example: "How much is Engineering per semester?"'
+    ),
+}
+SMALL_TALK_REPLIES_ARABIC = {
+    "greeting": (
+        "أهلًا بك! أنا مساعد القبول بالأكاديمية العربية للعلوم والتكنولوجيا والنقل البحري، "
+        f"وهو مشروع طلابي. يمكنني المساعدة في {_TOPICS_ARABIC}. ماذا تريد أن تعرف؟"
+    ),
+    "thanks": "عفوًا! إذا كان لديك سؤال آخر عن القبول، فاسألني.",
+    "capabilities": (
+        f"أجيب عن أسئلة القبول بالأكاديمية: {_TOPICS_ARABIC}. مثلًا: «كم رسوم التقديم؟»"
+    ),
+    "unclear": "عذرًا، لم أفهم ما كتبته. يرجى كتابة سؤالك عن القبول مرة أخرى، مثلًا: «كم مصروفات الهندسة في الترم؟»",
+}
+
+
+def small_talk_reply(kind: str, language: str) -> str | None:
+    """The fixed reply for a kind of small talk, or None for "other" and unknown kinds."""
+    return (SMALL_TALK_REPLIES_ARABIC if language == "ar" else SMALL_TALK_REPLIES).get(kind)
 
 
 def fixed_reply(reply: str, language: str) -> str:

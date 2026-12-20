@@ -39,6 +39,17 @@ _SAYS_OTHER = re.compile(
 
 _ALAMEIN, _NOT_ALAMEIN = "Alamein", "all branches except Alamein"
 _SAYS_ALAMEIN = re.compile(r"alamein|العلمين", re.IGNORECASE)
+# "except Alamein" names Alamein only to leave it out.
+_EXCEPT_ALAMEIN = re.compile(
+    r"(?:except|other than|excluding|outside|عدا|ماعدا|ما عدا|باستثناء|غير|خارج)\s+"
+    r"(?:the\s+|for\s+|at\s+)?(?:فرع\s+|ال?فرع\s+)?(?:alamein|العلمين)",
+    re.IGNORECASE,
+)
+
+
+def _places_alamein(answer: str) -> bool:
+    """True when the answer names Alamein as a place a price is for, not only to leave it out."""
+    return len(_SAYS_ALAMEIN.findall(answer)) > len(_EXCEPT_ALAMEIN.findall(answer))
 
 
 class TuitionOption(NamedTuple):
@@ -109,6 +120,16 @@ def wrong_column(question: str, answer: str, documents: list[RetrievedChunk]) ->
     in_rows = {number for row in named for name, cell in row.items() if name != "Program"
                for number in re.findall(r"\d{3,}", cell)}
     country = _country(question)
+    amounts = [(found.group(1) or found.group(2)).replace(",", "") for found in AMOUNT.finditer(answer)]
+    places = {amount: {o.place for o in options if amount in (o.supporting, o.other)} for amount in amounts}
+    # "6260 USD at the Alamein branch" when 6260 is the price everywhere but Alamein, and
+    # no price in the answer is Alamein's alone: seen in Arabic answers, where "all
+    # branches except Alamein" lost its "except".
+    if (_places_alamein(answer) and not _SAYS_ALAMEIN.search(question)
+            and {_ALAMEIN} not in places.values()):
+        for amount, where in places.items():
+            if where == {_NOT_ALAMEIN}:
+                return f"{amount} USD is the tuition at all branches except Alamein, and the answer gives it for Alamein"
     for found in AMOUNT.finditer(answer):
         amount = (found.group(1) or found.group(2)).replace(",", "")
         if amount not in in_rows:

@@ -18,14 +18,19 @@ _LATIN_LETTER = re.compile(r"[A-Za-z]")
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٫٬٪", "01234567890123456789.,%")
 
 
-# Chinese, Japanese and Korean characters. The local model (qwen3) sometimes switches
-# to Chinese in the middle of a non-English answer; such an answer must not be shown.
-_CJK = re.compile(r"[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]")
+# Scripts neither Arabic nor English answers use. The local model (qwen3) sometimes
+# switches to Chinese, and was seen writing Russian letters, in the middle of an Arabic
+# answer; such an answer must not be shown. Greek, Cyrillic, Hebrew, Devanagari, Thai,
+# then Chinese, Japanese and Korean.
+_FOREIGN = re.compile(
+    r"[\u0370-\u03FF\u0400-\u052F\u0590-\u05FF\u0900-\u097F\u0E00-\u0E7F"
+    r"\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFFEF]"
+)
 
 
 def has_foreign_script(text: str) -> bool:
     """True when the answer contains text in a script neither Arabic nor English uses."""
-    return bool(_CJK.search(text))
+    return bool(_FOREIGN.search(text))
 
 
 def detect_language(text: str) -> str:

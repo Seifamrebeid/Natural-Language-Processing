@@ -206,3 +206,14 @@ def test_warmup_also_loads_speech() -> None:
     speech = FakeSpeech()
     client(speech).post("/api/warmup")
     assert ("warm_up",) in speech.calls
+
+
+def test_recordings_and_transcripts_are_not_logged(caplog) -> None:
+    import logging
+
+    caplog.set_level(logging.DEBUG)
+    api = client(FakeSpeech())
+    assert api.post("/api/voice/transcribe?hint=ar", content=wav(1.0)).json()["text"] == "كم رسوم التقديم؟"
+    assert api.post("/api/voice/speak", json={"text": "رسوم التقديم 300 USD", "language": "ar"}).status_code == 200
+    logged = "\n".join(record.getMessage() for record in caplog.records)
+    assert "رسوم" not in logged

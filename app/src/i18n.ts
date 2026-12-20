@@ -40,6 +40,7 @@ interface Strings {
   welcomeText: string;
   loadingHistory: string;
   placeholder: string;
+  understoodAs: string;
   replyPlaceholder: string;
   listeningPlaceholder: string;
   askLabel: string;
@@ -96,7 +97,8 @@ const en: Strings = {
   welcomeText:
     "Programs, tuition fees, fee categories, discounts, payment, requirements and transfers. Every answer shows its sources and how it was checked. Type, or press the microphone and speak, in English or Arabic.",
   loadingHistory: "Loading your saved chat…",
-  placeholder: "Ask a complete question, e.g. How much is Law per semester?",
+  placeholder: "Ask a question, e.g. How much is Law per semester?",
+  understoodAs: "Understood as:",
   replyPlaceholder: "Type your reply to staff…",
   listeningPlaceholder: "Listening… speak now",
   askLabel: "Your admissions question",
@@ -106,7 +108,7 @@ const en: Strings = {
   replyToStaff: "Reply to staff",
   cancel: "Cancel",
   model: "Model",
-  note: "Answers can be wrong. Confirm with AASTMT: 19838 · www.aast.edu. Ask one complete question at a time.",
+  note: "Answers can be wrong. Confirm with AASTMT: 19838 · www.aast.edu. You can ask follow-up questions.",
   assistant: "Assistant",
   expiredBadge: "Expired",
   expiredText:
@@ -121,6 +123,7 @@ const en: Strings = {
   working: "Working on it…",
   progress: {
     start: "Checking your question…",
+    follow_up: "Reading the conversation…",
     validate_input: "Understanding your question…",
     "classify:retrieve": "Searching the documents…",
     "classify:converse": "Replying…",
@@ -195,7 +198,8 @@ const ar: Strings = {
   welcomeText:
     "البرامج والمصروفات الدراسية وفئات المصروفات والخصومات والدفع والشروط والتحويل. كل إجابة تعرض مصادرها وكيف تم التحقق منها. اكتب سؤالك، أو اضغط على الميكروفون وتحدث بالعربية أو الإنجليزية.",
   loadingHistory: "جارٍ تحميل محادثتك المحفوظة…",
-  placeholder: "اكتب سؤالًا كاملًا، مثل: كم مصروفات كلية الحقوق في الفصل الدراسي؟",
+  placeholder: "اكتب سؤالك، مثل: كم مصروفات كلية الحقوق في الفصل الدراسي؟",
+  understoodAs: "فهمت سؤالك هكذا:",
   replyPlaceholder: "اكتب ردك على الموظف…",
   listeningPlaceholder: "أستمع إليك… تحدث الآن",
   askLabel: "سؤالك عن القبول",
@@ -205,7 +209,7 @@ const ar: Strings = {
   replyToStaff: "رد على الموظف",
   cancel: "إلغاء",
   model: "النموذج",
-  note: "قد تكون الإجابات غير دقيقة. تأكد من الأكاديمية: 19838 · www.aast.edu. اسأل سؤالًا كاملًا واحدًا في كل مرة.",
+  note: "قد تكون الإجابات غير دقيقة. تأكد من الأكاديمية: 19838 · www.aast.edu. يمكنك طرح أسئلة متابعة.",
   assistant: "المساعد",
   expiredBadge: "منتهي",
   expiredText:
@@ -220,6 +224,7 @@ const ar: Strings = {
   working: "جارٍ العمل…",
   progress: {
     start: "أتحقق من سؤالك…",
+    follow_up: "أقرأ المحادثة…",
     validate_input: "أفهم سؤالك…",
     "classify:retrieve": "أبحث في المستندات…",
     "classify:converse": "أكتب الرد…",

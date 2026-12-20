@@ -9,6 +9,8 @@ real Arabic answers, which must be measured with the real model.
 import json
 from datetime import date
 
+import pytest
+
 from langchain_core.messages import AIMessage
 
 from src.graph.workflow import build_graph, get_result, run, run_stream
@@ -120,7 +122,7 @@ def test_arabic_conversation_and_fixed_replies_are_arabic() -> None:
 
 def test_checks_read_amounts_categories_and_dates_in_arabic() -> None:
     assert [m.group(2) for m in AMOUNT.finditer("6260 دولار أو 5360 جنيه")] == ["6260", "5360"]
-    assert passed_dates("آخر موعد 15 يوليو 2026", date(2026, 12, 19)) == ["15 يوليو 2026 has already passed."]
+    assert passed_dates("آخر موعد 15 يوليو 2026", date(2026, 12, 19), "ar") == ["موعد 15 يوليو 2026 قد فات."]
 
     table = dict(chunk())
     table["metadata"] = {**chunk()["metadata"], "doc_id": "fee_categories",
@@ -175,3 +177,61 @@ def test_an_answer_that_slips_into_chinese_fails_the_check() -> None:
     assert result["status"] == "awaiting_review" and result["answer"] == ""
     staff_view = get_result("cjk", UserRole.REVIEWER, graph=graph)
     assert staff_view["evaluation"]["reason"] == "the answer contains text in another language"
+
+
+def test_russian_or_greek_letters_in_an_answer_are_foreign() -> None:
+    from src.language import has_foreign_script
+
+    assert has_foreign_script("الحاسبات وال информات")  # seen in a real Arabic answer
+    assert has_foreign_script("رسوم α")
+    assert not has_foreign_script("رسوم التقديم 300 USD [1]، الفئة A، AASTMT – café")
+
+
+def test_source_warnings_are_in_the_answers_language() -> None:
+    from src.nodes.answering import source_warnings
+
+    source = {"doc_id": "discounts", "title": "Discounts", "section": "Discounts > Percentages",
+              "source_pages": "page 7", "version": "2026-2027", "needs_confirmation": True}
+    assert source_warnings([source], "ar") == ["يحتاج إلى تأكيد: Discounts > Percentages"]
+    assert source_warnings([source]) == ["Needs confirmation: Discounts > Percentages"]
+
+
+class _OneReply:
+    """Test stand-in that gives the same reply to every prompt."""
+
+    def __init__(self, text: str):
+        self.text = text
+
+    def invoke(self, messages):
+        return AIMessage(self.text)
+
+
+@pytest.mark.parametrize(
+    ("language", "kind", "start"),
+    [
+        ("ar", "unclear", "عذرًا، لم أفهم"),  # "اتن نتا شسي", keys typed in the Arabic layout
+        ("ar", "greeting", "أهلًا بك"),
+        ("ar", "thanks", "عفوًا"),
+        ("ar", "capabilities", "أجيب عن أسئلة القبول"),
+        ("en", "unclear", "Sorry, I did not understand"),
+        ("en", "thanks", "You're welcome"),
+    ],
+)
+def test_small_talk_gets_the_fixed_reply_for_its_kind(language: str, kind: str, start: str) -> None:
+    from src.nodes.routing import converse
+
+    reply = json.dumps({"kind": kind, "reply": "مرحبا!"})
+    out = converse({"question": "...", "language": language}, _OneReply(reply))
+    assert out["final_answer"].startswith(start)
+    assert out["history"][0]["summary"] == f"replied ({kind})"
+
+
+def test_other_small_talk_uses_the_models_own_reply_or_a_safe_default() -> None:
+    from src.nodes.routing import converse
+
+    own = converse({"question": "how are you?", "language": "en"}, _OneReply('{"kind": "other", "reply": "Fine, thanks!"}'))
+    assert own["final_answer"] == "Fine, thanks!"
+    empty = converse({"question": "?", "language": "ar"}, _OneReply('{"kind": "other", "reply": ""}'))
+    assert empty["final_answer"].startswith("أجيب عن أسئلة القبول")
+    plain = converse({"question": "hi", "language": "en"}, _OneReply("Hello there!"))  # not JSON: sent as it is
+    assert plain["final_answer"] == "Hello there!"

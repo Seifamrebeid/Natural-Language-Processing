@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { ApiError, api } from "../api";
 import { STRINGS, SPEECH_LANG, tr, useStrings, type Lang } from "../i18n";
 import { PROVIDER_LABELS, withoutConfirmLine } from "../labels";
-import type { GraphResult, HistoryItem, ProvidersInfo, Step } from "../types";
+import type { GraphResult, HistoryItem, ProvidersInfo, Step, Turn } from "../types";
 import { useRecorder, useSpeaker, type VoiceProblem } from "../voice";
 import { Answer } from "./Answer";
 import { Logo } from "./Header";
@@ -33,6 +33,20 @@ type Entry =
   | { id: number; role: "failed"; text: string };
 
 let nextId = 1;
+
+// The answered exchanges a follow-up may refer to, oldest first (D21). Only what the
+// chat shows is sent; questions waiting for staff or a reply, and failures, are left out.
+const FOLLOW_UP_TURNS = 3;
+function recentTurns(entries: Entry[]): Turn[] {
+  const turns: Turn[] = [];
+  entries.forEach((entry, index) => {
+    const asked = entries[index - 1];
+    if (entry.role !== "assistant" || entry.expired || asked?.role !== "user" || asked.replyTo) return;
+    const { status, answer, question } = entry.result;
+    if ((status === "answered" || status === "resolved_by_reviewer") && answer) turns.push({ question, answer });
+  });
+  return turns.slice(-FOLLOW_UP_TURNS);
+}
 
 // Saved messages from GET /api/history, shown as chat entries.
 function fromHistory(items: HistoryItem[]): Entry[] {
@@ -51,8 +65,16 @@ function spokenReply(result: GraphResult): string {
   const s = STRINGS[resultLang(result)];
   if (result.status === "awaiting_review") return s.passedToStaff(tr(s.reasons, result.review.reason));
   if (result.status === "awaiting_applicant") return `${s.staffAsks} ${result.answer}`;
-  return withoutConfirmLine(result.answer) || result.error || "";
+  const answer = withoutConfirmLine(result.answer) || result.error || "";
+  // A listener cannot see the warnings under the answer, so a passed deadline is read too
+  // (PROJECT_INSTRUCTIONS.md: say when a deadline has passed). Only these: the other
+  // warnings name document sections, which do not read well aloud.
+  const passed = result.warnings.filter((warning) => PASSED_DEADLINE.test(warning));
+  return [answer, ...passed].filter(Boolean).join(" ");
 }
+
+// The wording of passed_dates() in src/nodes/deadlines.py, in English and Arabic.
+const PASSED_DEADLINE = /has already passed\.$|قد فات\.$/;
 
 // What the assistant is doing, from the step that has just finished.
 function progressKey(step: Step): string {
@@ -242,9 +264,12 @@ export function ChatView({
       // A reply continues on the model that started the thread; the server knows which.
       const result = target
         ? await api.clarify(target.thread_id, message)
-        : await api.askStream(message, provider || undefined, (step) => {
-            setProgress(s.progress[progressKey(step)] ?? s.working);
-          });
+        : await api.askStream(
+            message,
+            provider || undefined,
+            (step) => setProgress(s.progress[progressKey(step)] ?? s.working),
+            recentTurns(entries),
+          );
       if (target) setReplyTo(null);
       setEntries((current) => [...current, { id: answerId, role: "assistant", result }]);
       answered = result;
@@ -632,6 +657,13 @@ function AssistantMessage({
             </button>
           )}
         </div>
+
+        {result.asked && (
+          // A follow-up was completed before it was answered: show how, so a wrong guess is seen.
+          <p className="understood-as" dir="auto">
+            {s.understoodAs} <em>{result.question}</em>
+          </p>
+        )}
 
         {result.status === "awaiting_review" && (
           <p className="bubble-text" dir="auto">
