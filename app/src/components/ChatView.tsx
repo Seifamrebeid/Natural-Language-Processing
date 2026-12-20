@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "../api";
 import { PROVIDER_LABELS, REASON_LABELS, ROUTE_LABELS, label, withoutConfirmLine } from "../labels";
-import type { GraphResult, HistoryItem, ProvidersInfo } from "../types";
+import type { GraphResult, HistoryItem, Language, ProvidersInfo } from "../types";
 import { Answer } from "./Answer";
 import { Logo } from "./Header";
 import { DetailTabs, ReviewSummary, StatusBadge, Warnings } from "./ResultView";
@@ -27,6 +27,46 @@ const SUGGESTIONS = [
   { tag: "Out of scope", text: "What is the weather in Cairo today?" },
   { tag: "Staff review", text: "I missed the payment deadline. Can you make an exception for me?" },
 ];
+
+// Arabic questions are translated, answered and translated back (decision D19). The
+// switch changes the language of the answer and of the texts around the composer;
+// the tabs and technical labels stay in English.
+const LANGUAGE_KEY = "aastmt.language";
+
+const SUGGESTIONS_AR = [
+  { tag: "الرسوم", text: "كم رسوم التقديم؟" },
+  { tag: "عدة خطوات", text: "حصلت على 75% في الثانوية العامة. كم مصاريف كلية الهندسة في الفصل الدراسي؟" },
+  { tag: "محادثة", text: "مرحبا! ماذا يمكنك أن تفعل؟" },
+  { tag: "خارج النطاق", text: "ما حالة الطقس في القاهرة اليوم؟" },
+  { tag: "مراجعة الموظفين", text: "فاتني موعد السداد. هل يمكنكم عمل استثناء لي؟" },
+];
+
+const TEXT = {
+  en: {
+    ask: "Your admissions question",
+    reply: "Your reply to staff",
+    placeholderReply: "Type your reply to staff…",
+    placeholder: "Ask a complete question, e.g. How much is Law per semester?",
+    note: "Answers can be wrong. Confirm with AASTMT: 19838 · www.aast.edu. Ask one complete question at a time.",
+    language: "Language",
+  },
+  ar: {
+    ask: "سؤالك عن القبول",
+    reply: "ردك على الموظف",
+    placeholderReply: "اكتب ردك على الموظف…",
+    placeholder: "اكتب سؤالاً كاملاً، مثال: كم مصروفات كلية الحقوق في الفصل الدراسي؟",
+    note: "قد تكون الإجابات خاطئة. تأكد من الأكاديمية: 19838 · www.aast.edu. اسأل سؤالاً كاملاً واحداً في كل مرة.",
+    language: "اللغة",
+  },
+} as const;
+
+function savedLanguage(): Language {
+  try {
+    return localStorage.getItem(LANGUAGE_KEY) === "ar" ? "ar" : "en";
+  } catch {
+    return "en"; // storage can be blocked; the choice then lasts until the page is closed
+  }
+}
 
 type Entry =
   | { id: number; role: "user"; text: string; replyTo?: string }
@@ -54,6 +94,7 @@ export function ChatView({ username }: { username: string | null }) {
   const [replyTo, setReplyTo] = useState<GraphResult | null>(null);
   const [providers, setProviders] = useState<ProvidersInfo | null>(null);
   const [provider, setProvider] = useState<string>("");
+  const [language, setLanguage] = useState<Language>(savedLanguage);
   const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -149,6 +190,18 @@ export function ChatView({ username }: { username: string | null }) {
     sent?.[sent.length - 1]?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [entries.length, working]);
 
+  function chooseLanguage(next: Language) {
+    setLanguage(next);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, next);
+    } catch {
+      // not saved; the choice still applies to this page
+    }
+    inputRef.current?.focus();
+  }
+
+  const ui = TEXT[language];
+
   async function send(text: string) {
     const message = text.trim();
     if (!message || working) return;
@@ -163,7 +216,7 @@ export function ChatView({ username }: { username: string | null }) {
       // A reply continues on the model that started the thread; the server knows which.
       const result = target
         ? await api.clarify(target.thread_id, message)
-        : await api.ask(message, provider || undefined);
+        : await api.ask(message, provider || undefined, language);
       if (target) setReplyTo(null);
       setEntries((current) => [...current, { id: nextId++, role: "assistant", result }]);
     } catch (err) {
@@ -203,8 +256,8 @@ export function ChatView({ username }: { username: string | null }) {
               its sources and how it was checked.
             </p>
             <div className="suggestions">
-              {SUGGESTIONS.map((s) => (
-                <button key={s.text} type="button" className="suggestion" onClick={() => send(s.text)}>
+              {(language === "ar" ? SUGGESTIONS_AR : SUGGESTIONS).map((s) => (
+                <button key={s.text} type="button" className="suggestion" dir="auto" onClick={() => send(s.text)}>
                   <span className="example-tag">{s.tag}</span>
                   {s.text}
                 </button>
@@ -283,41 +336,63 @@ export function ChatView({ username }: { username: string | null }) {
             </button>
           </div>
         )}
-        {providers && (
-          <div className="chat-bar">
-            <span className="muted">Model</span>
-            <div className="segmented" role="radiogroup" aria-label="Model">
-              {(["ollama", "gemini"] as const).map((name) => {
-                const available = providers.available.includes(name);
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    role="radio"
-                    aria-checked={provider === name}
-                    disabled={!available}
-                    title={available ? providers.models[name] : "Not configured: set GOOGLE_API_KEY in the server's .env"}
-                    className={provider === name ? "seg active" : "seg"}
-                    onClick={() => setProvider(name)}
-                  >
-                    {PROVIDER_LABELS[name]}
-                  </button>
-                );
-              })}
-            </div>
+        <div className="chat-bar">
+          <span className="muted">{ui.language}</span>
+          <div className="segmented" role="radiogroup" aria-label="Language">
+            {(
+              [
+                ["en", "English"],
+                ["ar", "العربية"],
+              ] as const
+            ).map(([code, name]) => (
+              <button
+                key={code}
+                type="button"
+                role="radio"
+                aria-checked={language === code}
+                lang={code}
+                className={language === code ? "seg active" : "seg"}
+                onClick={() => chooseLanguage(code)}
+              >
+                {name}
+              </button>
+            ))}
           </div>
-        )}
+          {providers && (
+            <>
+              <span className="muted bar-gap">Model</span>
+              <div className="segmented" role="radiogroup" aria-label="Model">
+                {(["ollama", "gemini"] as const).map((name) => {
+                  const available = providers.available.includes(name);
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      role="radio"
+                      aria-checked={provider === name}
+                      disabled={!available}
+                      title={available ? providers.models[name] : "Not configured: set GOOGLE_API_KEY in the server's .env"}
+                      className={provider === name ? "seg active" : "seg"}
+                      onClick={() => setProvider(name)}
+                    >
+                      {PROVIDER_LABELS[name]}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
         <div className="composer-row">
           <textarea
             ref={inputRef}
             dir="auto"
-            aria-label={replyTo ? "Your reply to staff" : "Your admissions question"}
+            lang={language}
+            aria-label={replyTo ? ui.reply : ui.ask}
             value={draft}
             rows={1}
             maxLength={MAX_CHARS}
-            placeholder={
-              replyTo ? "Type your reply to staff…" : "Ask a complete question, e.g. How much is Law per semester?"
-            }
+            placeholder={replyTo ? ui.placeholderReply : ui.placeholder}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
@@ -336,8 +411,8 @@ export function ChatView({ username }: { username: string | null }) {
             )}
           </button>
         </div>
-        <p className="composer-note">
-          Answers can be wrong. Confirm with AASTMT: 19838 · www.aast.edu. Ask one complete question at a time.
+        <p className="composer-note" dir={language === "ar" ? "rtl" : "ltr"} lang={language}>
+          {ui.note}
           {draft.length > MAX_CHARS * 0.8 && ` ${draft.length}/${MAX_CHARS}`}
         </p>
       </form>

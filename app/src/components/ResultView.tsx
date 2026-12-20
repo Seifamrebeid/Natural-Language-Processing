@@ -44,6 +44,11 @@ export function ResultCard({ result, firstTab, className = "" }: ResultCardProps
       <header className="result-head">
         <div className="result-title">
           <p className="question">{result.question}</p>
+          {result.original_question && (
+            <p className="question-original" dir="rtl" lang="ar">
+              {result.original_question}
+            </p>
+          )}
           <div className="meta">
             <span className={`tag tag-route-${result.route ?? "none"}`}>{label(ROUTE_LABELS, result.route)}</span>
             {result.complexity && <span className="tag">{result.complexity.replaceAll("_", "-")}</span>}
@@ -105,7 +110,9 @@ export function Warnings({ result }: { result: GraphResult }) {
   return (
     <ul className="warnings">
       {result.warnings.map((warning) => (
-        <li key={warning}>{warning}</li>
+        <li key={warning} dir="auto">
+          {warning}
+        </li>
       ))}
     </ul>
   );

@@ -31,6 +31,7 @@ export const REASON_LABELS: Record<string, string> = {
 
 export const NODE_LABELS: Record<string, string> = {
   validate_input: "Validate input",
+  translate_input: "Translate question",
   classify: "Classify question",
   retrieve: "Search knowledge base",
   generate: "Draft answer",

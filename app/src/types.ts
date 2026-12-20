@@ -68,7 +68,11 @@ export interface GraphResult {
   history: Step[];
   error: string | null;
   provider?: string; // added by the API: which model answered ("ollama" or "gemini")
+  language?: Language; // the language the applicant asked in; the answer is in the same language
+  original_question?: string; // what the applicant typed, when `question` is its English translation
 }
+
+export type Language = "en" | "ar";
 
 // One saved chat message of a signed-in applicant (GET /api/history).
 export interface HistoryItem {
